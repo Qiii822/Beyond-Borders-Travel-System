@@ -41,6 +41,17 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
         <div class="top-nav-links">
             <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/">Documentation</a>
             <a target="_blank" rel="noopener" href="https://api.cakephp.org/">API</a>
+
+            <?php if ($this->Identity->isLoggedIn()): ?>
+                <?= $this->Html->link(
+                    'Logout',
+                    ['controller' => 'Auth', 'action' => 'logout']) ?>
+            <?php else: ?>
+                <?= $this->Html->link(
+                    'Log in',
+                    ['controller' => 'Auth', 'action' => 'login'],
+                    ['class' => 'button button']) ?>
+            <?php endif; ?>
         </div>
     </nav>
     <main class="main">
