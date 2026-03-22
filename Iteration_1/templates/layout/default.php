@@ -39,8 +39,7 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
             <a href="<?= $this->Url->build('/') ?>"><span>TEAM</span>145</a>
         </div>
         <div class="top-nav-links">
-            <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/">Documentation</a>
-            <a target="_blank" rel="noopener" href="https://api.cakephp.org/">API</a>
+            <a rel="noopener" href="<?= $this->Url->build(['controller' => 'enquiries', 'action' => 'add'])?>">Contact Us</a>
 
             <?php if ($this->Identity->isLoggedIn()): ?>
                 <?= $this->Html->link(

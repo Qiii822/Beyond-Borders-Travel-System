@@ -81,7 +81,6 @@
       <path value="$PROJECT_DIR$/Iteration_1/vendor/phar-io/version" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/sebastian/version" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/phpstan/phpdoc-parser" />
-      <path value="$PROJECT_DIR$/Iteration_1/vendor/squizlabs/php_codesniffer" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/phpunit/php-code-coverage" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/dealerdirect/phpcodesniffer-composer-installer" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/phpunit/php-file-iterator" />
@@ -102,6 +101,7 @@
       <path value="$PROJECT_DIR$/Iteration_1/vendor/symfony/polyfill-intl-normalizer" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/cakephp/cakephp" />
       <path value="$PROJECT_DIR$/Iteration_1/vendor/cakephp/authentication" />
+      <path value="$PROJECT_DIR$/Iteration_1/vendor/squizlabs/php_codesniffer" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2">

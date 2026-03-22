@@ -1,0 +1,146 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use Cake\Core\Configure;
+use Cake\Mailer\Mailer;
+
+/**
+ * Enquiries Controller
+ *
+ * @property \App\Model\Table\EnquiriesTable $Enquiries
+ */
+class EnquiriesController extends AppController
+{
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->Authentication->addUnauthenticatedActions(['add']);
+    }
+
+    /**
+     * Index method
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function index()
+    {
+        $query = $this->Enquiries->find();
+        $enquiries = $this->paginate($query);
+
+        $this->set(compact('enquiries'));
+    }
+
+    /**
+     * View method
+     *
+     * @param string|null $id Enquiry id.
+     * @return \Cake\Http\Response|null|void Renders view
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function view($id = null)
+    {
+        $enquiry = $this->Enquiries->get($id, contain: []);
+        $this->set(compact('enquiry'));
+    }
+
+    /**
+     * Add method
+     *
+     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
+     */
+    public function add()
+    {
+        $enquiry = $this->Enquiries->newEmptyEntity();
+        if ($this->request->is('post')) {
+            // All data from the view template form are being patched against the new Enquiry entity
+            // except 'email_sent' field as we don't want users to tamper with a field for internal-use
+            $enquiry = $this->Enquiries->patchEntity($enquiry, $this->request->getData());
+            if ($this->Enquiries->save($enquiry)) {
+                // Send email
+                $mailer = new Mailer('default');
+                // Setup email parameters
+                $mailer
+                    ->setEmailFormat('html')
+                    ->setTo(Configure::read('EnquiryMail.to'))
+                    ->setFrom(Configure::read('EnquiryMail.from'))
+                    ->setReplyTo($enquiry->email)
+                    ->setSubject('New enquiry from ' . h($enquiry->full_name) . ' <' . h($enquiry->email) . '>')
+                    ->viewBuilder()
+                    ->disableAutoLayout()
+                    ->setTemplate('enquiry');
+
+                // Send data to the email template
+                $mailer->setViewVars([
+                    'content' => $enquiry->body,
+                    'full_name' => $enquiry->full_name,
+                    'email' => $enquiry->email,
+                    'created' => $enquiry->created,
+                    'id' => $enquiry->id,
+                ]);
+                //Send email
+                $email_result = $mailer->deliver();
+
+                if ($email_result) {
+                    // Notice that the value of 'email_sent' is directly modified against the entity, instead of
+                    // being patched using patchEntity()? Means this change is immune from the accessibility
+                    // settings in Enquiries Model's entity file.
+                    $enquiry->email_sent = $email_result ? true : false;
+                    $this->Enquiries->save($enquiry);
+                    $this->Flash->success(__('Thank you for your enquiry. We will get back to you as soon as possible!'));
+                } else {
+                    $this->Flash->error(__('Email failed to send. Please check the enquiry in the system later. ')); // Should update message to be more user friendly
+                }
+
+                return $this->redirect(['action' => 'add']);
+            }
+            $this->Flash->error(__('The enquiry could not be saved. Please, try again.'));
+        }
+        $this->set(compact('enquiry'));
+    }
+
+    /**
+     * Mark as sent method
+     *
+     * @param string|null $id Enquiry id.
+     * @return \Cake\Http\Response|null|void Redirects to index.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function mark($id = null)
+    {
+        $enquiry = $this->Enquiries->get($id);
+        if ($enquiry->email_sent) {
+            $this->Flash->error(__('This enquiry is already marked as sent. '));
+        } else {
+            $enquiry->email_sent = true;
+            if ($this->Enquiries->save($enquiry)) {
+                $this->Flash->success(__('The enquiry has been marked as sent.'));
+            } else {
+                $this->Flash->error(__('The enquiry could not be marked as sent. Please, try again.'));
+            }
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+    /**
+     * Delete method
+     *
+     * @param string|null $id Enquiry id.
+     * @return \Cake\Http\Response|null Redirects to index.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function delete($id = null)
+    {
+        $this->request->allowMethod(['post', 'delete']);
+        $enquiry = $this->Enquiries->get($id);
+        if ($this->Enquiries->delete($enquiry)) {
+            $this->Flash->success(__('The enquiry has been deleted.'));
+        } else {
+            $this->Flash->error(__('The enquiry could not be deleted. Please, try again.'));
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+}
