@@ -55,6 +55,6 @@ ConnectionHelper::addTestAliases();
 // hook into your migration tool of choice here or
 // load schema from a SQL dump file with
 // use Cake\TestSuite\Fixture\SchemaLoader;
-// (new SchemaLoader())->loadSqlFiles('./tests/schema.sql', 'test');
+// (new SchemaLoader())->loadSqlFiles('./tests/db_schema.sql', 'test');
 
 (new Migrator())->run();
