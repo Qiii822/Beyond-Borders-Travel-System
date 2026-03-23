@@ -94,4 +94,9 @@ return [
             'url' => env('EMAIL_TRANSPORT_DEFAULT_URL', null),
         ],
     ],
+
+    'EnquiryMail' => [
+        'to' => '-- Set receiver email address here --',
+        'from' => '-- Set sender email address here --',
+    ]
 ];
