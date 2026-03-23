@@ -25,21 +25,10 @@ $this->Html->meta([
             <fieldset>
                 <legend><?= __('Contact Us') ?></legend>
                 <br>
-                <div class="row">
                 <?php
                     echo $this->Form->control('full_name', ['label' => 'Full Name']);
                     echo $this->Form->control('email', ['label' => 'Email Address']);
-                ?>
-                </div>
-                <div class="row">
-                    <?php
-                        echo $this->Form->control('body', ['label' => 'Message']);
-                    ?>
-                </div>
-
-                <?php
-                echo $this->Form->control('address', ['type' => 'text']);
-                echo $this->Form->control('messages', ['rows' => 10, 'style' => 'height: 15rem;']);
+                    echo $this->Form->control('body', ['label' => 'Message']);
                 ?>
                 <div class="cf-turnstile"
                      data-theme="light"
