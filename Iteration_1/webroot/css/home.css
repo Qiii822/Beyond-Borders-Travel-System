@@ -1,0 +1,21 @@
+/* Home page styles */
+
+* {background: grey}
+
+.heading {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.heading h1 {
+    font-size: 100px;
+    color: white;
+}
+
+h2 {
+    font-size: 65px;
+    color: black;
+}
