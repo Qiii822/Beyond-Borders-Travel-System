@@ -17,6 +17,9 @@ class EnquiriesController extends AppController
     {
         parent::initialize();
 
+        // Load Turnstile component for CAPTCHA
+        $this->loadComponent('Turnstile');
+
         $this->Authentication->addUnauthenticatedActions(['add']);
     }
 
@@ -58,6 +61,22 @@ class EnquiriesController extends AppController
             // All data from the view template form are being patched against the new Enquiry entity
             // except 'email_sent' field as we don't want users to tamper with a field for internal-use
             $enquiry = $this->Enquiries->patchEntity($enquiry, $this->request->getData());
+
+            // Validate Turnstile response with CloudFlare
+            $turnstileToken = $this->request->getData('cf-turnstile-response');
+            if ($turnstileToken) {
+                $turnstileResponse = $this->Turnstile->validateTurnstile($turnstileToken, $this->request->clientIp());
+                // On failed validation, send user back to reset password page and try again
+                if (!$turnstileResponse || !$turnstileResponse['success']) {
+                    $this->log('Turnstile Response Error: ' . json_encode($turnstileResponse));
+                    $this->Flash->error('CAPTCHA challenge failed. Please try again.');
+
+                    $this->set(compact('enquiry')); // Need to return the $user entity so the form is autofilled
+
+                    return $this->render(); // Skip the rest of the controller and render the view
+                }
+            }
+
             if ($this->Enquiries->save($enquiry)) {
                 // Send email
                 $mailer = new Mailer('default');
