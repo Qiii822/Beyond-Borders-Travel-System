@@ -28,7 +28,7 @@ $this->Html->meta([
                 <?php
                     echo $this->Form->control('full_name', ['label' => 'Full Name']);
                     echo $this->Form->control('email', ['label' => 'Email Address']);
-                    echo $this->Form->control('body', ['label' => 'Message']);
+                    echo $this->Form->control('body', ['label' => 'Message','maxLength' => '300']);
                 ?>
                 <div class="cf-turnstile"
                      data-theme="light"
@@ -45,6 +45,27 @@ $this->Html->meta([
         </div>
     </div>
 </div>
+
+
+
+
+<?php
+if ($this->Identity->isLoggedIn()) {
+    echo $this->Html->link('Logout', ['controller' => 'Auth', 'action' => 'logout']);
+}
+
+debug($this->Identity->get()->email);
+
+debug($this->request->getSession());
+debug($this->Identity->isLoggedIn());
+debug($this->Identity);
+
+debug($this->request->Attributes->identity);
+
+//print_r($this->request);
+
+debug($this->request);
+?>
 
 <script>
     // Callbacks for Turnstile. Login button is disabled until Turnstile passes.
