@@ -69,8 +69,8 @@ class EnquiriesTable extends Table
             ->scalar('body')
             ->requirePresence('body', 'create')
             ->notEmptyString('body')
-            ->minLength('body', 10, 'Message must be at least 10 characters long');
-
+            ->minLength('body', 10, 'Message must be at least 10 characters long')
+            ->maxLength('body', 300, 'Message must not exceed 300 characters');
         $validator
             ->boolean('email_sent')
             ->notEmptyString('email_sent');

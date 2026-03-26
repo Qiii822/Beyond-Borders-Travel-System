@@ -27,16 +27,15 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     </title>
     <?= $this->Html->meta('icon') ?>
 
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake']) ?>
+    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'home']) ?>
 
     <?= $this->fetch('meta') ?>
-    <?= $this->fetch('css') ?>
     <?= $this->fetch('script') ?>
 </head>
 <body>
     <nav class="top-nav">
         <div class="top-nav-title">
-            <a href="<?= $this->Url->build('/') ?>"><span>TEAM</span>145</a>
+            <a href="<?= $this->Url->build('/') ?>"><span>Travel Borders</span></a>
         </div>
         <div class="top-nav-links">
             <a rel="noopener" href="<?= $this->Url->build(['controller' => 'enquiries', 'action' => 'add'])?>">Contact Us</a>
@@ -54,6 +53,8 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
         </div>
     </nav>
     <main class="main">
+        <?= $this->fetch('hero') ?>
+
         <div class="container">
             <?= $this->Flash->render() ?>
             <?= $this->fetch('content') ?>
