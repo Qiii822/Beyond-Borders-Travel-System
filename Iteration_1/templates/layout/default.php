@@ -27,7 +27,7 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     </title>
     <?= $this->Html->meta('icon') ?>
 
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'home']) ?>
+    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'home', 'style']) ?>
 
     <?= $this->fetch('meta') ?>
     <?= $this->fetch('script') ?>
@@ -35,20 +35,17 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
 <body>
     <nav class="top-nav">
         <div class="top-nav-title">
-            <a href="<?= $this->Url->build('/') ?>"><span>Travel Borders</span></a>
+            <?= $this->Html->link('Travel Borders', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
         </div>
+
         <div class="top-nav-links">
-            <a rel="noopener" href="<?= $this->Url->build(['controller' => 'enquiries', 'action' => 'add'])?>">Contact Us</a>
+            <?= $this->Html->link('Home', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
+            <?= $this->Html->link('Contact Us', ['controller' => 'Enquiries', 'action' => 'add']) ?>
 
             <?php if ($this->Identity->isLoggedIn()): ?>
-                <?= $this->Html->link(
-                    'Logout',
-                    ['controller' => 'Auth', 'action' => 'logout']) ?>
+                <?= $this->Html->link('Logout', ['controller' => 'Auth', 'action' => 'logout'], ['class' => 'nav-button']) ?>
             <?php else: ?>
-                <?= $this->Html->link(
-                    'Log in',
-                    ['controller' => 'Auth', 'action' => 'login'],
-                    ['class' => 'button button']) ?>
+                <?= $this->Html->link('Log in', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'nav-button']) ?>
             <?php endif; ?>
         </div>
     </nav>
