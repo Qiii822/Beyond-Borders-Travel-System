@@ -40,12 +40,11 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
 
         <div class="top-nav-links">
             <?= $this->Html->link('Home', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
-            <?= $this->Html->link('Contact Us', ['controller' => 'Enquiries', 'action' => 'add']) ?>
-
+            <?= $this->Html->link('Contact Us', '/contact') ?>
             <?php if ($this->Identity->isLoggedIn()): ?>
-                <?= $this->Html->link('Logout', ['controller' => 'Auth', 'action' => 'logout'], ['class' => 'nav-button']) ?>
+                <?= $this->Html->link('Logout', '/logout', ['class' => 'nav-button']) ?>
             <?php else: ?>
-                <?= $this->Html->link('Log in', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'nav-button']) ?>
+                <?= $this->Html->link('Log in', '/login', ['class' => 'nav-button']) ?>
             <?php endif; ?>
         </div>
     </nav>
