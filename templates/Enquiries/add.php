@@ -54,17 +54,6 @@ if ($this->Identity->isLoggedIn()) {
     echo $this->Html->link('Logout', ['controller' => 'Auth', 'action' => 'logout']);
 }
 
-debug($this->Identity->get()->email);
-
-debug($this->request->getSession());
-debug($this->Identity->isLoggedIn());
-debug($this->Identity);
-
-debug($this->request->Attributes->identity);
-
-//print_r($this->request);
-
-debug($this->request);
 ?>
 
 <script>
