@@ -24,7 +24,7 @@ $this->Html->meta([
 ?>
 <div class="container login">
     <div class="row">
-        <div class="column column-50 column-offset-25">
+        <div class="column">
             <div class="users form content">
 
                 <?= $this->Form->create() ?>

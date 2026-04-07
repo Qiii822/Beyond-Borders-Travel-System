@@ -12,7 +12,7 @@ use Cake\Core\Configure;
 $appLocale = Configure::read('App.defaultLocale');
 ?>
 <!DOCTYPE html>
-<html lang="<?= $appLocale ?>">
+<html lang="<?= h($appLocale) ?>">
 <head>
     <?= $this->Html->charset() ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,9 +33,9 @@ $appLocale = Configure::read('App.defaultLocale');
 <main class="login-main">
     <?= $this->fetch('content') ?>
 </main>
-<footer>
-    <?= $this->element('footer_copyright', [], ['ignoreMissing' => true]); ?>
 
+<footer>
+    <?= $this->element('footer_copyright', [], ['ignoreMissing' => true]) ?>
     <?= $this->fetch('footer_script') ?>
 </footer>
 </body>

@@ -337,7 +337,6 @@
     color: #ffffff !important;
 }
 
-
 /*
    FLIGHT RESULTS PAGE
    Flight result cards and pricing
@@ -365,6 +364,136 @@
     color: #e74c3c;
 }
 
+/* ---------- Login page ---------- */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    background: #f3f4f6;
+    margin: 0;
+}
+
+.login-page .container {
+    max-width: 100% !important;
+    width: 100%;
+    padding: 0;
+}
+
+.login-page .container.login {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.login-page .row {
+    justify-content: center;
+    margin: 0;
+}
+
+.login-page .column {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.login-page .users.form.content {
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.login-page input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ---------- Contact page ---------- */
+
+.contact-page {
+    padding-top: 2rem;
+}
+
+/* ---------- Register page ---------- */
+
+.register-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    background: #f3f4f6;
+}
+
+.register-page .container {
+    max-width: 100% !important;
+    width: 100%;
+    padding: 0;
+}
+
+.register-page .users.form.content {
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem;
+    box-sizing: border-box;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+}
+
+.register-page legend {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin-bottom: 1.5rem;
+}
+
+.register-page label {
+    display: block;
+    font-weight: 700;
+    color: #5b6773;
+    margin-bottom: 0.4rem;
+}
+
+.register-page .input {
+    margin-bottom: 1.25rem;
+}
+
+.register-page input,
+.register-page select,
+.register-page textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 10px;
+    min-height: 48px;
+}
+
+.register-page .form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.register-page .form-actions .button,
+.register-page .form-actions button {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin: 0;
+}
+
+@media (min-width: 992px) {
+    .register-page .row.two-column {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1rem;
+        row-gap: 0;
+    }
+}
 
 /*
    MOBILE RESPONSIVE STYLES
@@ -432,5 +561,69 @@
 
     .booking-tabs {
         flex-direction: column;
+    }
+
+    .container {
+        width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    input,
+    select,
+    textarea,
+    button,
+    .button {
+        width: 100%;
+    }
+
+    .login-page {
+        padding: 1rem;
+        align-items: center;
+    }
+
+    .login-page .container.login,
+    .login-page .column,
+    .login-page .users.form.content {
+        max-width: 100%;
+    }
+
+    .login-page .users.form.content {
+        padding: 1.5rem;
+    }
+
+    .login-page .users.form.content .button,
+    .login-page .users.form.content button {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    .login-page .users.form.content .button.button-outline,
+    .login-page .users.form.content .button.button-clear {
+        display: block;
+        text-align: center;
+    }
+
+    .contact-page {
+        padding-top: 1rem;
+    }
+
+    .register-page {
+        padding: 1rem;
+    }
+
+    .register-page .users.form.content {
+        max-width: 100%;
+        width: 100%;
+        margin: 0 auto;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        border-radius: 12px;
+    }
+
+    .register-page .row.two-column,
+    .register-page .form-actions {
+        grid-template-columns: 1fr;
+        gap: 1rem;
     }
 }
