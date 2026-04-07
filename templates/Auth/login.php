@@ -72,7 +72,6 @@ $this->Html->meta([
                     ></div>
                     <blockquote id="turnstile-message" style="display:none"></blockquote>
                 </fieldset>
-                </fieldset>
 
                 <?= $this->Form->button('Login', ['class' => 'action-button', 'disabled' => true]) ?>
                 <?= $this->Html->link('Forgot password?', [
