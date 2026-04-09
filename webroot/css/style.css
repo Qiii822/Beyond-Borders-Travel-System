@@ -78,7 +78,7 @@
 }
 
 .account-page {
-    padding: 2rem 1rem;
+    padding: 1rem 1rem;
 }
 
 .account-card {
@@ -88,6 +88,7 @@
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     padding: 2rem;
+    margin-top: 0;
 }
 
 .account-card h1 {
@@ -109,4 +110,33 @@
     padding: 1rem;
     background: #f8fafc;
     border-radius: 10px;
+}
+
+.account-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.edit-btn {
+    display: inline-block;
+    background-color: #1e3a5f !important;
+    color: #ffffff !important;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.6rem;
+    line-height: 1.2;
+
+    border: none !important;
+    outline: none;
+}
+
+.edit-btn:hover {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
 }
