@@ -47,6 +47,7 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
                 <?= $this->Html->link('Log in', '/login', ['class' => 'nav-button']) ?>
             <?php endif; ?>
         </div>
+        <?= $this->Html->link('Account', ['controller' => 'Users', 'action' => 'profile']) ?>
     </nav>
     <main class="main">
         <?= $this->fetch('hero') ?>

@@ -76,3 +76,37 @@
         font-size: 2.2rem;
     }
 }
+
+.account-page {
+    padding: 2rem 1rem;
+}
+
+.account-card {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+}
+
+.account-card h1 {
+    margin-bottom: 0.5rem;
+    color: #1e3a5f;
+}
+
+.account-subtitle {
+    color: #5b6773;
+    margin-bottom: 1.5rem;
+}
+
+.account-info {
+    display: grid;
+    gap: 1rem;
+}
+
+.account-info div {
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 10px;
+}
