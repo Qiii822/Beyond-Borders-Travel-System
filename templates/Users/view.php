@@ -3,46 +3,39 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\User $user
  */
+// Use the same layout as login/register for consistency
+$this->layout = 'login';
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('Edit User'), ['action' => 'edit', $user->id], ['class' => 'side-nav-item']) ?>
-            <?= $this->Form->postLink(__('Delete User'), ['action' => 'delete', $user->id], ['confirm' => __('Are you sure you want to delete # {0}?', $user->id), 'class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('List Users'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('New User'), ['action' => 'add'], ['class' => 'side-nav-item']) ?>
+<div class="register-page">
+    <div class="users form content">
+        <legend>Your Profile</legend>
+
+        <div class="profile-info" style="margin-top: 1rem;">
+            <div class="input">
+                <label>Email Address</label>
+                <p style="padding: 10px; background: #f3f4f6; border-radius: 8px;">
+                    <?= h($user->email) ?>
+                </p>
+            </div>
+
+            <div class="input">
+                <label>First Name</label>
+                <p style="padding: 10px; background: #f3f4f6; border-radius: 8px;">
+                    <?= h($user->first_name ?: 'Not set') ?>
+                </p>
+            </div>
+
+            <div class="input">
+                <label>Last Name</label>
+                <p style="padding: 10px; background: #f3f4f6; border-radius: 8px;">
+                    <?= h($user->last_name ?: 'Not set') ?>
+                </p>
+            </div>
         </div>
-    </aside>
-    <div class="column column-80">
-        <div class="users view content">
-            <h3><?= h($user->email) ?></h3>
-            <table>
-                <tr>
-                    <th><?= __('Email') ?></th>
-                    <td><?= h($user->email) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Nonce') ?></th>
-                    <td><?= h($user->nonce) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Id') ?></th>
-                    <td><?= $this->Number->format($user->id) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Nonce Expiry') ?></th>
-                    <td><?= h($user->nonce_expiry) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Created') ?></th>
-                    <td><?= h($user->created) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Modified') ?></th>
-                    <td><?= h($user->modified) ?></td>
-                </tr>
-            </table>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <?= $this->Html->link(__('EDIT PROFILE'), ['action' => 'edit', $user->id], ['class' => 'button']) ?>
+            <?= $this->Html->link(__('LOGOUT'), ['controller' => 'Auth', 'action' => 'logout'], ['class' => 'button button-outline']) ?>
         </div>
     </div>
 </div>
