@@ -29,12 +29,19 @@ class User extends Entity
      * @var array<string, bool>
      */
     protected array $_accessible = [
+        'first_name' => true,
+        'last_name' => true,
+        'date_of_birth' => true,
+        'gender' => true,
         'email' => true,
+        'phone_number' => true,
         'password' => true,
+        'password_confirm' => true,
+        'avatar' => true,
+        'roles' => true,
+        'created_at' => true,
         'nonce' => true,
         'nonce_expiry' => true,
-        'created' => true,
-        'modified' => true,
     ];
 
     /**

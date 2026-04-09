@@ -33,6 +33,25 @@ $this->Html->meta([
 
             <?= $this->Form->control('email'); ?>
 
+            <?= $this->Form->control('date_of_birth', [
+                'type' => 'date',
+                'label' => 'Date of Birth'
+            ]) ?>
+
+            <?= $this->Form->control('gender', [
+                'type' => 'select',
+                'options' => [
+                    'male' => 'Male',
+                    'female' => 'Female',
+                    'prefer not to say' => 'Prefer not to say'
+                ],
+                'label' => 'Gender'
+            ]) ?>
+
+            <?= $this->Form->control('phone_number', [
+                'label' => 'Phone Number'
+            ]) ?>
+
             <div class="row">
                 <?= $this->Form->control('first_name', ['templateVars' => ['container_class' => 'column']]); ?>
                 <?= $this->Form->control('last_name', ['templateVars' => ['container_class' => 'column']]); ?>

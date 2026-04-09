@@ -76,6 +76,10 @@ class UsersTable extends Table
             ->dateTime('nonce_expiry')
             ->allowEmptyDateTime('nonce_expiry');
 
+        $validator
+            ->date('date_of_birth')
+            ->allowEmptyDate('date_of_birth');
+
         return $validator;
     }
 

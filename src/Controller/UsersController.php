@@ -32,7 +32,12 @@ class UsersController extends AppController
      */
     public function view($id = null)
     {
-        $user = $this->Users->get($id, contain: []);
+        // If no ID is provided, get the ID of the person currently logged in
+        if (!$id) {
+            $id = $this->Authentication->getIdentity()->getIdentifier();
+        }
+
+        $user = $this->Users->get($id);
         $this->set(compact('user'));
     }
 
