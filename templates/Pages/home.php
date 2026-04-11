@@ -41,7 +41,11 @@ $deals = [
 
             <!-- Flights Tab -->
             <div class="tab-panel active" id="tab-flights">
-                <?= $this->Form->create(null, ['url' => ['controller' => 'Flights', 'action' => 'search'], 'class' => 'booking-form']) ?>
+                <?= $this->Form->create(null, [
+                    'url' => ['controller' => 'Flights', 'action' => 'results'],
+                    'class' => 'booking-form',
+                    'type' => 'get'
+                ]) ?>
                 <div class="form-row">
                     <div class="form-group">
                         <label>From</label>
