@@ -25,7 +25,7 @@ $deals = [
         <div class="global-search">
             <?= $this->Form->create(null, ['url' => ['controller' => 'Flights', 'action' => 'search'], 'class' => 'search-form', 'type' => 'get']) ?>
             <div class="search-row">
-                <input type="text" name="q" placeholder="Search destinations, flights, hotels..." class="search-input" />
+                <input type="text" name="to" placeholder="Search destinations, flights, hotels..." class="search-input" required />
                 <button type="submit" class="button search-btn">Search</button>
             </div>
             <?= $this->Form->end() ?>

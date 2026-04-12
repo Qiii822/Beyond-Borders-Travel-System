@@ -12,6 +12,7 @@ class FlightsController extends AppController
 
         $this->Authentication->allowUnauthenticated(['search', 'results']);
     }
+
     public function results()
     {
         $query = $this->request->getQuery();
@@ -21,7 +22,12 @@ class FlightsController extends AppController
         $departure_date = $query['depart'] ?? '';
         $passengers = $query['passengers'] ?? '1';
 
-        // Fake flight data (for now)
+        if (empty($from) || empty($to) || empty($departure_date)) {
+            $this->Flash->error('Please fill in all required fields.');
+
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
         $flights = [
             [
                 'airline' => 'Qantas',
@@ -46,24 +52,27 @@ class FlightsController extends AppController
             ]
         ];
 
-        $this->set(compact('flights', 'from', 'to', 'departure_date', 'passengers'));    }
+        $this->set(compact('flights', 'from', 'to', 'departure_date', 'passengers'));
+    }
 
     public function search()
     {
         $query = $this->request->getQuery();
 
-        $from = $query['from'] ?? '';
         $to = $query['to'] ?? '';
-        $departure_date = $query['depart'] ?? '';
-        $passengers = $query['passengers'] ?? 1;
 
-        // Fake data (for now)
+        if (empty($to)) {
+            $this->Flash->error('Please enter a destination.');
+
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
         $flights = [
-            ['airline' => 'Qantas', 'time' => '08:00 - 10:00', 'price' => 320],
-            ['airline' => 'Jetstar', 'time' => '12:00 - 14:00', 'price' => 250],
-            ['airline' => 'Virgin', 'time' => '18:00 - 20:00', 'price' => 300],
+            ['airline' => 'Qantas', 'from' => 'Melbourne', 'to' => $to, 'time' => '08:00 - 10:00', 'price' => 320],
+            ['airline' => 'Jetstar', 'from' => 'Sydney', 'to' => $to, 'time' => '12:00 - 14:00', 'price' => 250],
+            ['airline' => 'Virgin Australia', 'from' => 'Brisbane', 'to' => $to, 'time' => '18:00 - 20:00', 'price' => 300],
         ];
 
-        $this->set(compact('from', 'to', 'departure_date', 'passengers', 'flights'));
+        $this->set(compact('to', 'flights'));
     }
 }
