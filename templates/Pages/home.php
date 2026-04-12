@@ -49,16 +49,16 @@ $deals = [
                 <div class="form-row">
                     <div class="form-group">
                         <label>From</label>
-                        <input type="text" name="from" placeholder="City or airport" class="form-input" />
+                        <input type="text" name="from" placeholder="City or airport" class="form-input" required />
                     </div>
                     <button type="button" class="swap-btn" title="Swap">⇄</button>
                     <div class="form-group">
                         <label>To</label>
-                        <input type="text" name="to" placeholder="City or airport" class="form-input" />
+                        <input type="text" name="to" placeholder="City or airport" class="form-input" required />
                     </div>
                     <div class="form-group">
                         <label>Depart</label>
-                        <input type="date" name="depart" class="form-input" />
+                        <input type="date" name="depart" class="form-input" required />
                     </div>
                     <div class="form-group">
                         <label>Passengers</label>
