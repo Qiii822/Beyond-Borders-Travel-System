@@ -18,9 +18,10 @@ $this->Html->meta([
     'rel' => 'preconnect',
 ]);
 ?>
-<div class="row">
-    <div class="column">
-        <div class="enquiries form content">
+<div class="contact-page">
+    <div class="row">
+        <div class="column">
+            <div class="enquiries form content">
             <?= $this->Form->create($enquiry) ?>
             <fieldset>
                 <legend><?= __('Contact Us') ?></legend>
@@ -42,9 +43,11 @@ $this->Html->meta([
             </fieldset>
             <?= $this->Form->button(__('Submit'), ['class' => 'action-button', 'disabled' => true]) ?>
             <?= $this->Form->end() ?>
+            </div>
         </div>
     </div>
 </div>
+
 
 
 

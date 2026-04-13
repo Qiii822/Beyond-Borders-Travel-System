@@ -24,7 +24,7 @@ $this->Html->meta([
 ?>
 <div class="container login">
     <div class="row">
-        <div class="column column-50 column-offset-25">
+        <div class="column">
             <div class="users form content">
 
                 <?= $this->Form->create() ?>
@@ -71,7 +71,6 @@ $this->Html->meta([
                          data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
                     ></div>
                     <blockquote id="turnstile-message" style="display:none"></blockquote>
-                </fieldset>
                 </fieldset>
 
                 <?= $this->Form->button('Login', ['class' => 'action-button', 'disabled' => true]) ?>

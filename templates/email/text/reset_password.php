@@ -10,7 +10,6 @@
  */
 ?>
 Reset your account password
-==========
 
 Hi <?= h($first_name) ?>,
 
@@ -20,7 +19,7 @@ To reset your account password, use the button below to access the reset passwor
 <?= $this->Url->build(['controller' => 'Users', 'action' => 'resetPassword', $nonce], ['fullBase' => true]) ?>
 
 
-==========
+
 This email is addressed to <?= $first_name ?>  <?= $last_name ?> <<?= $email ?>>
 Please discard this email if it not meant for you
 

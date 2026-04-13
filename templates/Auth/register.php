@@ -21,42 +21,19 @@ $this->Html->meta([
     'rel' => 'preconnect',
 ]);
 ?>
-<div class="container register">
+
+<div class="container register-page">
     <div class="users form content">
-
-        <?= $this->Form->create($user) ?>
-
+        <?= $this->Form->create($user, ['type' => 'file']) ?>
         <fieldset>
-            <legend>Register new user</legend>
+            <legend>Registration Form</legend>
+            <p class="register-subtitle">Create your account by filling in the details below.</p>
 
             <?= $this->Flash->render() ?>
 
-            <?= $this->Form->control('email'); ?>
-            <div class="row">
-                <?= $this->Form->control('date_of_birth', [
-                    'type' => 'date',
-                    'label' => 'Date of Birth'
-                ]); ?>
-            </div>
-
-            <div class="row">
-                <?= $this->Form->control('gender', [
-                    'type' => 'select',
-                    'options' => [
-                        'male' => 'Male',
-                        'female' => 'Female',
-                        'prefer not to say' => 'Prefer not to say'
-                    ],
-                    'empty' => 'Select Gender',
-                    'label' => 'Gender'
-                ]); ?>
-            </div>
-
-            <div class="row">
-                <?= $this->Form->control('phone_number', [
-                    'label' => 'Phone Number'
-                ]); ?>
-            </div>
+            <?= $this->Form->control('email', ['label' => 'Email Address']) ?>
+            <?= $this->Form->control('first_name', ['label' => 'First Name']) ?>
+            <?= $this->Form->control('last_name', ['label' => 'Last Name']) ?>
 
             <?= $this->Form->control('date_of_birth', [
                 'type' => 'date',
@@ -70,6 +47,7 @@ $this->Html->meta([
                     'female' => 'Female',
                     'prefer not to say' => 'Prefer not to say'
                 ],
+                'empty' => 'Select Gender',
                 'label' => 'Gender'
             ]) ?>
 
@@ -77,73 +55,75 @@ $this->Html->meta([
                 'label' => 'Phone Number'
             ]) ?>
 
-            <div class="row">
-                <?= $this->Form->control('first_name', ['templateVars' => ['container_class' => 'column']]); ?>
-                <?= $this->Form->control('last_name', ['templateVars' => ['container_class' => 'column']]); ?>
+            <?= $this->Form->control('password', [
+                'label' => 'Password',
+                'value' => ''
+            ]) ?>
+
+            <?= $this->Form->control('password_confirm', [
+                'type' => 'password',
+                'label' => 'Retype Password',
+                'value' => ''
+            ]) ?>
+
+            <?= $this->Form->control('avatar', [
+                'type' => 'file',
+                'label' => 'Profile Image'
+            ]) ?>
+
+            <div class="form-actions">
+                <?= $this->Form->button('REGISTER', ['class' => 'action-button']) ?>
+                <?= $this->Html->link(
+                    'BACK TO LOGIN',
+                    ['controller' => 'Auth', 'action' => 'login'],
+                    ['class' => 'button button-outline']
+                ) ?>
             </div>
-
-            <div class="row">
-                <?php
-                echo $this->Form->control('password', [
-                    'value' => '',  // Ensure password is not sending back to the client side
-                    'templateVars' => ['container_class' => 'column']
-                ]);
-                // Validate password by repeating it
-                echo $this->Form->control('password_confirm', [
-                    'type' => 'password',
-                    'value' => '',  // Ensure password is not sending back to the client side
-                    'label' => 'Retype Password',
-                    'templateVars' => ['container_class' => 'column']
-                ]);
-                ?>
-            </div>
-
-            <?= $this->Form->control('avatar', ['type' => 'file']); ?>
-
-            <div class="cf-turnstile"
-                 data-size="flexible"
-                 data-theme="light"
-                 data-callback="turnstileOnSuccess"
-                 data-error-callback="turnstileOnError"
-                 data-expired-callback="turnstileOnExpired"
-                 data-timeout-callback="turnstileOnTimeout"
-                 data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
-            ></div>
-            <blockquote id="turnstile-message" style="display:none"></blockquote>
         </fieldset>
-
-        <?= $this->Form->button('Register') ?>
-        <?= $this->Html->link('Back to login', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'button button-outline float-right']) ?>
         <?= $this->Form->end() ?>
-
     </div>
 </div>
 
 <script>
-    // Callbacks for Turnstile. Login button is disabled until Turnstile passes.
     var turnstileMessageBlock = document.querySelector('#turnstile-message');
     var actionButton = document.querySelector('button.action-button');
 
     function turnstileOnSuccess(token) {
-        turnstileMessageBlock.style.display = 'none';
-        actionButton.removeAttribute('disabled');
+        if (turnstileMessageBlock) {
+            turnstileMessageBlock.style.display = 'none';
+        }
+        if (actionButton) {
+            actionButton.removeAttribute('disabled');
+        }
     }
 
     function turnstileOnError(errorCode) {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge error. Please refresh the webpage and try again.";
-        actionButton.setAttribute('disabled');
+        if (turnstileMessageBlock) {
+            turnstileMessageBlock.style.display = 'block';
+            turnstileMessageBlock.innerText = "Challenge error. Please refresh the webpage and try again.";
+        }
+        if (actionButton) {
+            actionButton.setAttribute('disabled', 'disabled');
+        }
     }
 
     function turnstileOnExpired() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge token expired. Please validate again.";
-        actionButton.setAttribute('disabled');
+        if (turnstileMessageBlock) {
+            turnstileMessageBlock.style.display = 'block';
+            turnstileMessageBlock.innerText = "Challenge token expired. Please validate again.";
+        }
+        if (actionButton) {
+            actionButton.setAttribute('disabled', 'disabled');
+        }
     }
 
     function turnstileOnTimeout() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge timed out. Please validate again.";
-        actionButton.setAttribute('disabled');
+        if (turnstileMessageBlock) {
+            turnstileMessageBlock.style.display = 'block';
+            turnstileMessageBlock.innerText = "Challenge timed out. Please validate again.";
+        }
+        if (actionButton) {
+            actionButton.setAttribute('disabled', 'disabled');
+        }
     }
 </script>
