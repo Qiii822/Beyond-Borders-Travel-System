@@ -59,22 +59,24 @@ class UsersTable extends Table
         $validator
             ->email('email')
             ->requirePresence('email', 'create')
-            ->notEmptyString('email');
+            ->notEmptyString('email', 'Email is required');
+
+        $validator
+            ->scalar('first_name')
+            ->maxLength('first_name', 50)
+            ->requirePresence('first_name', 'create')
+            ->notEmptyString('first_name', 'First name is required');
+
+        $validator
+            ->scalar('last_name')
+            ->maxLength('last_name', 50)
+            ->requirePresence('last_name', 'create')
+            ->notEmptyString('last_name', 'Last name is required');
 
         $validator
             ->scalar('password')
-            ->maxLength('password', 255)
             ->requirePresence('password', 'create')
-            ->notEmptyString('password');
-
-        $validator
-            ->scalar('nonce')
-            ->maxLength('nonce', 255)
-            ->allowEmptyString('nonce');
-
-        $validator
-            ->dateTime('nonce_expiry')
-            ->allowEmptyDateTime('nonce_expiry');
+            ->notEmptyString('password', 'Password is required');
 
         $validator
             ->date('date_of_birth')

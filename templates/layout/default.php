@@ -33,21 +33,23 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     <?= $this->fetch('script') ?>
 </head>
 <body>
-    <nav class="top-nav">
-        <div class="top-nav-title">
-            <?= $this->Html->link('Travel Borders', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
-        </div>
+<nav class="top-nav">
+    <div class="top-nav-title">
+        <?= $this->Html->link('Travel Borders', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
+    </div>
 
-        <div class="top-nav-links">
-            <?= $this->Html->link('Home', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
-            <?= $this->Html->link('Contact Us', '/contact') ?>
-            <?php if ($this->Identity->isLoggedIn()): ?>
-                <?= $this->Html->link('Logout', '/logout', ['class' => 'nav-button']) ?>
-            <?php else: ?>
-                <?= $this->Html->link('Log in', '/login', ['class' => 'nav-button']) ?>
-            <?php endif; ?>
-        </div>
-    </nav>
+    <div class="top-nav-links">
+        <?= $this->Html->link('Home', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
+        <?= $this->Html->link('Contact Us', '/contact') ?>
+
+        <?php if ($this->Identity->isLoggedIn()): ?>
+            <?= $this->Html->link('Account', ['controller' => 'Users', 'action' => 'profile']) ?>
+            <?= $this->Html->link('Logout', '/logout', ['class' => 'nav-button']) ?>
+        <?php else: ?>
+            <?= $this->Html->link('Log in', '/login', ['class' => 'nav-button']) ?>
+        <?php endif; ?>
+    </div>
+</nav>
     <main class="main">
         <?= $this->fetch('hero') ?>
 

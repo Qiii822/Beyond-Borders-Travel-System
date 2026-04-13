@@ -23,10 +23,14 @@ $deals = [
     <div class="hero-content">
         <!-- Global Search -->
         <div class="global-search">
-            <?= $this->Form->create(null, ['url' => ['controller' => 'Flights', 'action' => 'search'], 'class' => 'search-form', 'type' => 'get']) ?>
+            <?= $this->Form->create(null, [
+                'url' => ['controller' => 'Flights', 'action' => 'search'],
+                'class' => 'search-form',
+                'type' => 'get'
+            ]) ?>
             <div class="search-row">
-                <input type="text" name="q" placeholder="Search destinations, flights, hotels..." class="search-input" />
-                <button type="submit" class="button search-btn">Search</button>
+                <input type="text" name="to" placeholder="Search destinations, flights, hotels..." class="search-input" required />
+                <button type="submit" class="button top-search-btn">Search</button>
             </div>
             <?= $this->Form->end() ?>
         </div>
@@ -41,20 +45,24 @@ $deals = [
 
             <!-- Flights Tab -->
             <div class="tab-panel active" id="tab-flights">
-                <?= $this->Form->create(null, ['url' => ['controller' => 'Flights', 'action' => 'search'], 'class' => 'booking-form']) ?>
+                <?= $this->Form->create(null, [
+                    'url' => ['controller' => 'Flights', 'action' => 'results'],
+                    'class' => 'booking-form',
+                    'type' => 'get'
+                ]) ?>
                 <div class="form-row">
                     <div class="form-group">
                         <label>From</label>
-                        <input type="text" name="from" placeholder="City or airport" class="form-input" />
+                        <input type="text" name="from" placeholder="City or airport" class="form-input" required />
                     </div>
                     <button type="button" class="swap-btn" title="Swap">⇄</button>
                     <div class="form-group">
                         <label>To</label>
-                        <input type="text" name="to" placeholder="City or airport" class="form-input" />
+                        <input type="text" name="to" placeholder="City or airport" class="form-input" required />
                     </div>
                     <div class="form-group">
                         <label>Depart</label>
-                        <input type="date" name="depart" class="form-input" />
+                        <input type="date" name="depart" class="form-input" required />
                     </div>
                     <div class="form-group">
                         <label>Passengers</label>
@@ -65,7 +73,7 @@ $deals = [
                             <option value="4">4+ Adults</option>
                         </select>
                     </div>
-                    <button type="submit" class="button search-btn">Search Flights</button>
+                    <button type="submit" class="search-btn primary-btn">Search Flights</button>
                 </div>
                 <?= $this->Form->end() ?>
             </div>
@@ -95,7 +103,7 @@ $deals = [
                             <option value="4">4+ Guests</option>
                         </select>
                     </div>
-                    <button type="submit" class="button search-btn">Search Hotels</button>
+                    <button type="submit" class="search-btn primary-btn">Search Hotels</button>
                 </div>
                 <?= $this->Form->end() ?>
             </div>
@@ -120,8 +128,7 @@ $deals = [
                         <label>Return</label>
                         <input type="date" name="return" class="form-input" />
                     </div>
-                    <button type="submit" class="button search-btn">Search Packages</button>
-                </div>
+                    <button type="submit" class="search-btn primary-btn">Search Packages</button>                </div>
                 <?= $this->Form->end() ?>
             </div>
         </div>

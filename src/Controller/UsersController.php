@@ -102,4 +102,48 @@ class UsersController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+    public function profile()
+    {
+        $identity = $this->request->getAttribute('identity');
+
+        if (!$identity) {
+            return $this->redirect(['controller' => 'Auth', 'action' => 'login']);
+        }
+
+        $user = $this->Users->get($identity->id);
+
+        $this->set(compact('user'));
+    }
+
+    public function editProfile()
+    {
+        $identity = $this->request->getAttribute('identity');
+
+        if (!$identity) {
+            return $this->redirect(['controller' => 'Auth', 'action' => 'login']);
+        }
+
+        $user = $this->Users->get($identity->id);
+
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $data = $this->request->getData();
+
+            // normal users should not be able to change role
+            unset($data['roles']);
+            unset($data['email']);
+
+            $user = $this->Users->patchEntity($user, $data);
+
+            if ($this->Users->save($user)) {
+                $this->Flash->success('Your profile has been updated.');
+
+                return $this->redirect(['action' => 'profile']);
+            }
+
+            $this->Flash->error('Your profile could not be updated. Please try again.');
+        }
+
+        $this->set(compact('user'));
+    }
 }
