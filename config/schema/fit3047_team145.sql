@@ -1,0 +1,617 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.3
+-- https://www.phpmyadmin.net/
+--
+-- Host: localhost
+-- Generation Time: Apr 13, 2026 at 01:55 PM
+-- Server version: 12.2.2-MariaDB
+-- PHP Version: 8.4.18
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `fit3047_team145`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `airlines`
+--
+
+DROP TABLE IF EXISTS `airlines`;
+CREATE TABLE `airlines` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `code` char(2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `airports`
+--
+
+DROP TABLE IF EXISTS `airports`;
+CREATE TABLE `airports` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `city` varchar(255) NOT NULL,
+  `country_id` int(11) NOT NULL,
+  `code` char(3) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `bookings`
+--
+
+DROP TABLE IF EXISTS `bookings`;
+CREATE TABLE `bookings` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `date` datetime NOT NULL,
+  `status` enum('not paid','paid','waiting','cancelled','completed') DEFAULT 'waiting',
+  `total_price` decimal(10,0) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `contact_messages`
+--
+
+DROP TABLE IF EXISTS `contact_messages`;
+CREATE TABLE `contact_messages` (
+  `id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `subject` varchar(200) DEFAULT NULL,
+  `message` text NOT NULL,
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `countries`
+--
+
+DROP TABLE IF EXISTS `countries`;
+CREATE TABLE `countries` (
+  `id` int(11) NOT NULL,
+  `iso_code` char(2) NOT NULL,
+  `country_name` varchar(100) NOT NULL,
+  `continent` enum('africa','asia','europe','north america','oceania','south america','antarctica') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `countries`
+--
+
+INSERT INTO `countries` (`id`, `iso_code`, `country_name`, `continent`) VALUES
+(1, 'AF', 'Afghanistan', 'asia'),
+(2, 'AL', 'Albania', 'europe'),
+(3, 'DZ', 'Algeria', 'africa'),
+(4, 'AD', 'Andorra', 'europe'),
+(5, 'AO', 'Angola', 'africa'),
+(6, 'AG', 'Antigua and Barbuda', 'north america'),
+(7, 'AR', 'Argentina', 'south america'),
+(8, 'AM', 'Armenia', 'asia'),
+(9, 'AU', 'Australia', 'oceania'),
+(10, 'AT', 'Austria', 'europe'),
+(11, 'AZ', 'Azerbaijan', 'asia'),
+(12, 'BS', 'Bahamas', 'north america'),
+(13, 'BH', 'Bahrain', 'asia'),
+(14, 'BD', 'Bangladesh', 'asia'),
+(15, 'BB', 'Barbados', 'north america'),
+(16, 'BY', 'Belarus', 'europe'),
+(17, 'BE', 'Belgium', 'europe'),
+(18, 'BZ', 'Belize', 'north america'),
+(19, 'BJ', 'Benin', 'africa'),
+(20, 'BT', 'Bhutan', 'asia'),
+(21, 'BO', 'Bolivia', 'south america'),
+(22, 'BA', 'Bosnia and Herzegovina', 'europe'),
+(23, 'BW', 'Botswana', 'africa'),
+(24, 'BR', 'Brazil', 'south america'),
+(25, 'BN', 'Brunei', 'asia'),
+(26, 'BG', 'Bulgaria', 'europe'),
+(27, 'BF', 'Burkina Faso', 'africa'),
+(28, 'BI', 'Burundi', 'africa'),
+(29, 'CV', 'Cabo Verde', 'africa'),
+(30, 'KH', 'Cambodia', 'asia'),
+(31, 'CM', 'Cameroon', 'africa'),
+(32, 'CA', 'Canada', 'north america'),
+(33, 'CF', 'Central African Republic', 'africa'),
+(34, 'TD', 'Chad', 'africa'),
+(35, 'CL', 'Chile', 'south america'),
+(36, 'CN', 'China', 'asia'),
+(37, 'CO', 'Colombia', 'south america'),
+(38, 'KM', 'Comoros', 'africa'),
+(39, 'CG', 'Congo', 'africa'),
+(40, 'CD', 'Congo (DRC)', 'africa'),
+(41, 'CR', 'Costa Rica', 'north america'),
+(42, 'HR', 'Croatia', 'europe'),
+(43, 'CU', 'Cuba', 'north america'),
+(44, 'CY', 'Cyprus', 'asia'),
+(45, 'CZ', 'Czech Republic', 'europe'),
+(46, 'DK', 'Denmark', 'europe'),
+(47, 'DJ', 'Djibouti', 'africa'),
+(48, 'DM', 'Dominica', 'north america'),
+(49, 'DO', 'Dominican Republic', 'north america'),
+(50, 'EC', 'Ecuador', 'south america'),
+(51, 'EG', 'Egypt', 'africa'),
+(52, 'SV', 'El Salvador', 'north america'),
+(53, 'GQ', 'Equatorial Guinea', 'africa'),
+(54, 'ER', 'Eritrea', 'africa'),
+(55, 'EE', 'Estonia', 'europe'),
+(56, 'SZ', 'Eswatini', 'africa'),
+(57, 'ET', 'Ethiopia', 'africa'),
+(58, 'FJ', 'Fiji', 'oceania'),
+(59, 'FI', 'Finland', 'europe'),
+(60, 'FR', 'France', 'europe'),
+(61, 'GA', 'Gabon', 'africa'),
+(62, 'GM', 'Gambia', 'africa'),
+(63, 'GE', 'Georgia', 'asia'),
+(64, 'DE', 'Germany', 'europe'),
+(65, 'GH', 'Ghana', 'africa'),
+(66, 'GR', 'Greece', 'europe'),
+(67, 'GD', 'Grenada', 'north america'),
+(68, 'GT', 'Guatemala', 'north america'),
+(69, 'GN', 'Guinea', 'africa'),
+(70, 'GW', 'Guinea-Bissau', 'africa'),
+(71, 'GY', 'Guyana', 'south america'),
+(72, 'HT', 'Haiti', 'north america'),
+(73, 'HN', 'Honduras', 'north america'),
+(74, 'HU', 'Hungary', 'europe'),
+(75, 'IS', 'Iceland', 'europe'),
+(76, 'IN', 'India', 'asia'),
+(77, 'ID', 'Indonesia', 'asia'),
+(78, 'IR', 'Iran', 'asia'),
+(79, 'IQ', 'Iraq', 'asia'),
+(80, 'IE', 'Ireland', 'europe'),
+(81, 'IL', 'Israel', 'asia'),
+(82, 'IT', 'Italy', 'europe'),
+(83, 'JM', 'Jamaica', 'north america'),
+(84, 'JP', 'Japan', 'asia'),
+(85, 'JO', 'Jordan', 'asia'),
+(86, 'KZ', 'Kazakhstan', 'asia'),
+(87, 'KE', 'Kenya', 'africa'),
+(88, 'KI', 'Kiribati', 'oceania'),
+(89, 'KW', 'Kuwait', 'asia'),
+(90, 'KG', 'Kyrgyzstan', 'asia'),
+(91, 'LA', 'Laos', 'asia'),
+(92, 'LV', 'Latvia', 'europe'),
+(93, 'LB', 'Lebanon', 'asia'),
+(94, 'LS', 'Lesotho', 'africa'),
+(95, 'LR', 'Liberia', 'africa'),
+(96, 'LY', 'Libya', 'africa'),
+(97, 'LI', 'Liechtenstein', 'europe'),
+(98, 'LT', 'Lithuania', 'europe'),
+(99, 'LU', 'Luxembourg', 'europe'),
+(100, 'MG', 'Madagascar', 'africa'),
+(101, 'MW', 'Malawi', 'africa'),
+(102, 'MY', 'Malaysia', 'asia'),
+(103, 'MV', 'Maldives', 'asia'),
+(104, 'ML', 'Mali', 'africa'),
+(105, 'MT', 'Malta', 'europe'),
+(106, 'MH', 'Marshall Islands', 'oceania'),
+(107, 'MR', 'Mauritania', 'africa'),
+(108, 'MU', 'Mauritius', 'africa'),
+(109, 'MX', 'Mexico', 'north america'),
+(110, 'FM', 'Micronesia', 'oceania'),
+(111, 'MD', 'Moldova', 'europe'),
+(112, 'MC', 'Monaco', 'europe'),
+(113, 'MN', 'Mongolia', 'asia'),
+(114, 'ME', 'Montenegro', 'europe'),
+(115, 'MA', 'Morocco', 'africa'),
+(116, 'MZ', 'Mozambique', 'africa'),
+(117, 'MM', 'Myanmar', 'asia'),
+(118, 'NA', 'Namibia', 'africa'),
+(119, 'NR', 'Nauru', 'oceania'),
+(120, 'NP', 'Nepal', 'asia'),
+(121, 'NL', 'Netherlands', 'europe'),
+(122, 'NZ', 'New Zealand', 'oceania'),
+(123, 'NI', 'Nicaragua', 'north america'),
+(124, 'NE', 'Niger', 'africa'),
+(125, 'NG', 'Nigeria', 'africa'),
+(126, 'KP', 'North Korea', 'asia'),
+(127, 'MK', 'North Macedonia', 'europe'),
+(128, 'NO', 'Norway', 'europe'),
+(129, 'OM', 'Oman', 'asia'),
+(130, 'PK', 'Pakistan', 'asia'),
+(131, 'PW', 'Palau', 'oceania'),
+(132, 'PA', 'Panama', 'north america'),
+(133, 'PG', 'Papua New Guinea', 'oceania'),
+(134, 'PY', 'Paraguay', 'south america'),
+(135, 'PE', 'Peru', 'south america'),
+(136, 'PH', 'Philippines', 'asia'),
+(137, 'PL', 'Poland', 'europe'),
+(138, 'PT', 'Portugal', 'europe'),
+(139, 'QA', 'Qatar', 'asia'),
+(140, 'RO', 'Romania', 'europe'),
+(141, 'RU', 'Russia', 'europe'),
+(142, 'RW', 'Rwanda', 'africa'),
+(143, 'KN', 'Saint Kitts and Nevis', 'north america'),
+(144, 'LC', 'Saint Lucia', 'north america'),
+(145, 'VC', 'Saint Vincent and the Grenadines', 'north america'),
+(146, 'WS', 'Samoa', 'oceania'),
+(147, 'SM', 'San Marino', 'europe'),
+(148, 'ST', 'Sao Tome and Principe', 'africa'),
+(149, 'SA', 'Saudi Arabia', 'asia'),
+(150, 'SN', 'Senegal', 'africa'),
+(151, 'RS', 'Serbia', 'europe'),
+(152, 'SC', 'Seychelles', 'africa'),
+(153, 'SL', 'Sierra Leone', 'africa'),
+(154, 'SG', 'Singapore', 'asia'),
+(155, 'SK', 'Slovakia', 'europe'),
+(156, 'SI', 'Slovenia', 'europe'),
+(157, 'SB', 'Solomon Islands', 'oceania'),
+(158, 'SO', 'Somalia', 'africa'),
+(159, 'ZA', 'South Africa', 'africa'),
+(160, 'KR', 'South Korea', 'asia'),
+(161, 'SS', 'South Sudan', 'africa'),
+(162, 'ES', 'Spain', 'europe'),
+(163, 'LK', 'Sri Lanka', 'asia'),
+(164, 'SD', 'Sudan', 'africa'),
+(165, 'SR', 'Suriname', 'south america'),
+(166, 'SE', 'Sweden', 'europe'),
+(167, 'CH', 'Switzerland', 'europe'),
+(168, 'SY', 'Syria', 'asia'),
+(169, 'TW', 'Taiwan', 'asia'),
+(170, 'TJ', 'Tajikistan', 'asia'),
+(171, 'TZ', 'Tanzania', 'africa'),
+(172, 'TH', 'Thailand', 'asia'),
+(173, 'TL', 'Timor-Leste', 'asia'),
+(174, 'TG', 'Togo', 'africa'),
+(175, 'TO', 'Tonga', 'oceania'),
+(176, 'TT', 'Trinidad and Tobago', 'north america'),
+(177, 'TN', 'Tunisia', 'africa'),
+(178, 'TR', 'Turkey', 'asia'),
+(179, 'TM', 'Turkmenistan', 'asia'),
+(180, 'TV', 'Tuvalu', 'oceania'),
+(181, 'UG', 'Uganda', 'africa'),
+(182, 'UA', 'Ukraine', 'europe'),
+(183, 'AE', 'United Arab Emirates', 'asia'),
+(184, 'GB', 'United Kingdom', 'europe'),
+(185, 'US', 'United States', 'north america'),
+(186, 'UY', 'Uruguay', 'south america'),
+(187, 'UZ', 'Uzbekistan', 'asia'),
+(188, 'VU', 'Vanuatu', 'oceania'),
+(189, 'VE', 'Venezuela', 'south america'),
+(190, 'VN', 'Vietnam', 'asia'),
+(191, 'YE', 'Yemen', 'asia'),
+(192, 'ZM', 'Zambia', 'africa'),
+(193, 'ZW', 'Zimbabwe', 'africa');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `enquiries`
+--
+
+DROP TABLE IF EXISTS `enquiries`;
+CREATE TABLE `enquiries` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `first_name` varchar(255) NOT NULL,
+  `last_name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `date` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `flights`
+--
+
+DROP TABLE IF EXISTS `flights`;
+CREATE TABLE `flights` (
+  `id` int(11) NOT NULL,
+  `airline_id` int(11) NOT NULL,
+  `departure_airport_id` int(11) NOT NULL,
+  `arrival_airport_id` int(11) NOT NULL,
+  `departure_time` datetime NOT NULL,
+  `arrival_time` datetime NOT NULL,
+  `price` decimal(10,0) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `flight_bookings`
+--
+
+DROP TABLE IF EXISTS `flight_bookings`;
+CREATE TABLE `flight_bookings` (
+  `id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
+  `flight_id` int(11) NOT NULL,
+  `seat_number` varchar(5) NOT NULL,
+  `passenger_name` varchar(255) NOT NULL,
+  `price` decimal(10,0) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payments`
+--
+
+DROP TABLE IF EXISTS `payments`;
+CREATE TABLE `payments` (
+  `id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
+  `payment_method_id` int(11) NOT NULL,
+  `amount` decimal(10,0) NOT NULL,
+  `status` enum('not paid','paid','waiting','cancelled','completed') DEFAULT 'waiting',
+  `date` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payment_methods`
+--
+
+DROP TABLE IF EXISTS `payment_methods`;
+CREATE TABLE `payment_methods` (
+  `id` int(11) NOT NULL,
+  `name` varchar(20) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `payment_methods`
+--
+
+INSERT INTO `payment_methods` (`id`, `name`) VALUES
+(7, 'Afterpay'),
+(4, 'Apple Pay'),
+(6, 'Bank Transfer'),
+(1, 'Credit Card'),
+(2, 'Debit Card'),
+(5, 'Google Pay'),
+(8, 'Klarna'),
+(3, 'PayPal');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL,
+  `first_name` varchar(255) NOT NULL,
+  `last_name` varchar(255) NOT NULL,
+  `date_of_birth` date NOT NULL,
+  `gender` enum('male','female','prefer not to say') NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `phone_number` varchar(20) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `roles` enum('customer','admin') NOT NULL,
+  `nonce` varchar(255) DEFAULT NULL,
+  `nonce_expiry` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `email`, `phone_number`, `password`, `created_at`, `roles`, `nonce`, `nonce_expiry`) VALUES
+(1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '1234567890', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-04-09 06:16:07', 'customer', NULL, NULL);
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `airlines`
+--
+ALTER TABLE `airlines`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `airports`
+--
+ALTER TABLE `airports`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `country_id` (`country_id`);
+
+--
+-- Indexes for table `bookings`
+--
+ALTER TABLE `bookings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `contact_messages`
+--
+ALTER TABLE `contact_messages`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `countries`
+--
+ALTER TABLE `countries`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `iso_code` (`iso_code`);
+
+--
+-- Indexes for table `enquiries`
+--
+ALTER TABLE `enquiries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `flights`
+--
+ALTER TABLE `flights`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `airline_id` (`airline_id`),
+  ADD KEY `departure_airport_id` (`departure_airport_id`),
+  ADD KEY `arrival_airport_id` (`arrival_airport_id`);
+
+--
+-- Indexes for table `flight_bookings`
+--
+ALTER TABLE `flight_bookings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `booking_id` (`booking_id`),
+  ADD KEY `flight_id` (`flight_id`);
+
+--
+-- Indexes for table `payments`
+--
+ALTER TABLE `payments`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `booking_id` (`booking_id`),
+  ADD KEY `payment_method_id` (`payment_method_id`);
+
+--
+-- Indexes for table `payment_methods`
+--
+ALTER TABLE `payment_methods`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `name` (`name`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `airlines`
+--
+ALTER TABLE `airlines`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `airports`
+--
+ALTER TABLE `airports`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `bookings`
+--
+ALTER TABLE `bookings`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `contact_messages`
+--
+ALTER TABLE `contact_messages`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `countries`
+--
+ALTER TABLE `countries`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=194;
+
+--
+-- AUTO_INCREMENT for table `enquiries`
+--
+ALTER TABLE `enquiries`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `flights`
+--
+ALTER TABLE `flights`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `flight_bookings`
+--
+ALTER TABLE `flight_bookings`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payments`
+--
+ALTER TABLE `payments`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payment_methods`
+--
+ALTER TABLE `payment_methods`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `airports`
+--
+ALTER TABLE `airports`
+  ADD CONSTRAINT `1` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
+
+--
+-- Constraints for table `bookings`
+--
+ALTER TABLE `bookings`
+  ADD CONSTRAINT `1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `enquiries`
+--
+ALTER TABLE `enquiries`
+  ADD CONSTRAINT `1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `flights`
+--
+ALTER TABLE `flights`
+  ADD CONSTRAINT `1` FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
+  ADD CONSTRAINT `2` FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`),
+  ADD CONSTRAINT `3` FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`);
+
+--
+-- Constraints for table `flight_bookings`
+--
+ALTER TABLE `flight_bookings`
+  ADD CONSTRAINT `1` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `2` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
+
+--
+-- Constraints for table `payments`
+--
+ALTER TABLE `payments`
+  ADD CONSTRAINT `1` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `2` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
