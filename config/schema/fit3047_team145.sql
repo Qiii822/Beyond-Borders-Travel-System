@@ -575,41 +575,45 @@ ALTER TABLE `users`
 -- Constraints for table `airports`
 --
 ALTER TABLE `airports`
-  ADD CONSTRAINT `1` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
+  ADD CONSTRAINT `fk_airports_countries.contry_id` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
 
 --
 -- Constraints for table `bookings`
 --
 ALTER TABLE `bookings`
-  ADD CONSTRAINT `1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+  ADD CONSTRAINT `fk_users_bookings.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `enquiries`
 --
 ALTER TABLE `enquiries`
-  ADD CONSTRAINT `1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+  ADD CONSTRAINT `fk_users_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `flights`
 --
+-- Constraints for table `flights`
 ALTER TABLE `flights`
-  ADD CONSTRAINT `1` FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
-  ADD CONSTRAINT `2` FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`),
-  ADD CONSTRAINT `3` FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`);
+    ADD CONSTRAINT `fk_flights_airline_id`
+        FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
+  ADD CONSTRAINT `fk_flights_departure_airport_id`
+    FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`),
+  ADD CONSTRAINT `fk_flights_arrival_airport_id`
+    FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`);
 
---
 -- Constraints for table `flight_bookings`
---
 ALTER TABLE `flight_bookings`
-  ADD CONSTRAINT `1` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `2` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
+    ADD CONSTRAINT `fk_flight_bookings_booking_id`
+        FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_flight_bookings_flight_id`
+    FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
 
---
 -- Constraints for table `payments`
---
 ALTER TABLE `payments`
-  ADD CONSTRAINT `1` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `2` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
+    ADD CONSTRAINT `fk_payments_booking_id`
+        FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_payments_payment_method_id`
+    FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
