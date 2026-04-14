@@ -50,16 +50,6 @@ $this->Html->meta([
 </div>
 
 
-
-
-
-<?php
-if ($this->Identity->isLoggedIn()) {
-    echo $this->Html->link('Logout', ['controller' => 'Auth', 'action' => 'logout']);
-}
-
-?>
-
 <script>
     // Callbacks for Turnstile. Login button is disabled until Turnstile passes.
     var turnstileMessageBlock = document.querySelector('#turnstile-message');

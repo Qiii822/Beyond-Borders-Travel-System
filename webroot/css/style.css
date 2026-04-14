@@ -529,6 +529,69 @@
 }
 
 /*
+   ============================================
+   ADMIN DASHBOARD
+   ============================================
+*/
+
+.admin-dashboard-page {
+    padding: 2.5rem 1.5rem 3rem;
+}
+
+.admin-dashboard-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.admin-dashboard-header {
+    margin-bottom: 2rem;
+}
+
+.admin-dashboard-header h1 {
+    margin: 0 0 0.75rem;
+    font-size: 3rem;
+    color: #1e293b;
+}
+
+.admin-dashboard-header p {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #64748b;
+}
+
+.admin-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.admin-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    border-top: 5px solid #1e3a5f;
+}
+
+.admin-card h2 {
+    margin: 0 0 12px;
+    font-size: 1.8rem;
+    color: #1e293b;
+}
+
+.admin-card p {
+    margin: 0 0 20px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.admin-card .primary-btn,
+.admin-card .secondary-btn {
+    min-width: 170px;
+}
+
+
+/*
    MOBILE RESPONSIVE STYLES
    Adjust layout for smaller screens
 */
@@ -680,5 +743,23 @@
     .flight-result-top .primary-btn {
         width: auto !important;
         min-width: 140px;
+    }
+
+    /* admin dashboard */
+    .admin-dashboard-page {
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .admin-dashboard-header h1 {
+        font-size: 2.3rem;
+    }
+
+    .admin-dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .admin-card {
+        padding: 22px;
     }
 }

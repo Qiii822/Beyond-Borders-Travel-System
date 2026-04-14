@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Http\Exception\ForbiddenException;
+
 /**
  * Users Controller
  *
@@ -17,6 +19,12 @@ class UsersController extends AppController
      */
     public function index()
     {
+        $user = $this->request->getAttribute('identity');
+
+        if (!$user || $user->roles !== 'admin') {
+            throw new ForbiddenException('Admin access only.');
+        }
+
         $query = $this->Users->find();
         $users = $this->paginate($query);
 

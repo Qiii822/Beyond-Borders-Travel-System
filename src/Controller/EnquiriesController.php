@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use Cake\Core\Configure;
 use Cake\Mailer\Mailer;
+use Cake\Http\Exception\ForbiddenException;
 
 /**
  * Enquiries Controller
@@ -30,6 +31,12 @@ class EnquiriesController extends AppController
      */
     public function index()
     {
+        $user = $this->request->getAttribute('identity');
+
+        if (!$user || $user->roles !== 'admin') {
+            throw new ForbiddenException('Admin access only.');
+        }
+
         $query = $this->Enquiries->find();
         $enquiries = $this->paginate($query);
 
