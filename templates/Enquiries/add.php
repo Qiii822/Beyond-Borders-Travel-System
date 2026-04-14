@@ -27,9 +27,10 @@ $this->Html->meta([
                 <legend><?= __('Contact Us') ?></legend>
                 <br>
                 <?php
-                    echo $this->Form->control('full_name', ['label' => 'Full Name']);
-                    echo $this->Form->control('email', ['label' => 'Email Address']);
-                    echo $this->Form->control('body', ['label' => 'Message','maxLength' => '300']);
+                echo $this->Form->control('first_name', ['label' => 'First Name']);
+                echo $this->Form->control('last_name', ['label' => 'Last Name']);
+                echo $this->Form->control('email', ['label' => 'Email Address']);
+                echo $this->Form->control('message', ['label' => 'Message', 'maxlength' => 300]);
                 ?>
                 <div class="cf-turnstile"
                      data-theme="light"

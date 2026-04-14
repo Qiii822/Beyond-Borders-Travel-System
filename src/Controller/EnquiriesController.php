@@ -61,6 +61,8 @@ class EnquiriesController extends AppController
             // All data from the view template form are being patched against the new Enquiry entity
             // except 'email_sent' field as we don't want users to tamper with a field for internal-use
             $enquiry = $this->Enquiries->patchEntity($enquiry, $this->request->getData());
+            $enquiry->user_id = 1;
+            $enquiry->date = date('Y-m-d H:i:s');
 
             // Validate Turnstile response with CloudFlare
             $turnstileToken = $this->request->getData('cf-turnstile-response');
@@ -86,17 +88,17 @@ class EnquiriesController extends AppController
                     ->setTo(Configure::read('EnquiryMail.to'))
                     ->setFrom(Configure::read('EnquiryMail.from'))
                     ->setReplyTo($enquiry->email)
-                    ->setSubject('New enquiry from ' . h($enquiry->full_name) . ' <' . h($enquiry->email) . '>')
+                    ->setSubject('New enquiry from ' . h($enquiry->first_name) . ' ' . h($enquiry->last_name) . ' <' . h($enquiry->email) . '>')
                     ->viewBuilder()
                     ->disableAutoLayout()
                     ->setTemplate('enquiry');
 
                 // Send data to the email template
                 $mailer->setViewVars([
-                    'content' => $enquiry->body,
-                    'full_name' => $enquiry->full_name,
+                    'content' => $enquiry->message,
+                    'full_name' => $enquiry->first_name . ' ' . $enquiry->last_name,
+                    'created' => $enquiry->date,
                     'email' => $enquiry->email,
-                    'created' => $enquiry->created,
                     'id' => $enquiry->id,
                 ]);
                 //Send email

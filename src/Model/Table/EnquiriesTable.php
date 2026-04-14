@@ -40,7 +40,7 @@ class EnquiriesTable extends Table
         parent::initialize($config);
 
         $this->setTable('enquiries');
-        $this->setDisplayField('full_name');
+        $this->setDisplayField('email');
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
@@ -55,10 +55,16 @@ class EnquiriesTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         $validator
-            ->scalar('full_name')
-            ->maxLength('full_name', 255)
-            ->requirePresence('full_name', 'create')
-            ->notEmptyString('full_name');
+            ->scalar('first_name')
+            ->maxLength('first_name', 255)
+            ->requirePresence('first_name', 'create')
+            ->notEmptyString('first_name');
+
+        $validator
+            ->scalar('last_name')
+            ->maxLength('last_name', 255)
+            ->requirePresence('last_name', 'create')
+            ->notEmptyString('last_name');
 
         $validator
             ->email('email')
@@ -66,14 +72,11 @@ class EnquiriesTable extends Table
             ->notEmptyString('email');
 
         $validator
-            ->scalar('body')
-            ->requirePresence('body', 'create')
-            ->notEmptyString('body')
-            ->minLength('body', 10, 'Message must be at least 10 characters long')
-            ->maxLength('body', 300, 'Message must not exceed 300 characters');
-        $validator
-            ->boolean('email_sent')
-            ->notEmptyString('email_sent');
+            ->scalar('message')
+            ->requirePresence('message', 'create')
+            ->notEmptyString('message')
+            ->minLength('message', 10, 'Message must be at least 10 characters long')
+            ->maxLength('message', 300, 'Message must not exceed 300 characters');
 
         return $validator;
     }
