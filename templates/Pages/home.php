@@ -30,7 +30,6 @@ $deals = [
             ]) ?>
             <div class="search-row">
                 <input type="text" name="to" placeholder="Search destinations, flights, hotels..." class="search-input" required />
-                <button type="submit" class="button top-search-btn">Search</button>
             </div>
             <?= $this->Form->end() ?>
         </div>

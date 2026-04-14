@@ -339,29 +339,62 @@
 
 /*
    FLIGHT RESULTS PAGE
-   Flight result cards and pricing
+   Hot deals cards and Book Now button
 */
+
+.hot-deals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
 
 .flight-result-card {
     background: #ffffff;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    padding: 20px;
+    border-radius: 16px;
+    padding: 22px;
     margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    border-top: 5px solid #2f84b3;
+}
+
+.flight-result-card h3 {
+    margin: 18px 0 8px;
+    font-size: 2rem;
+    color: #333333;
+}
+
+.flight-result-card p {
+    margin: 0;
+    color: #444444;
+    font-size: 1.1rem;
 }
 
 .flight-result-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
+    gap: 16px;
+    margin-top: 28px;
 }
 
 .flight-result-price {
-    font-size: 20px;
-    font-weight: bold;
-    color: #e74c3c;
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #2f84b3;
+    line-height: 1;
+}
+
+.flight-result-top .primary-btn {
+    width: auto !important;
+    min-width: 150px;
+    padding: 14px 24px;
+    min-height: 52px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 /* ---------- Login page ---------- */
@@ -571,9 +604,16 @@
 
     input,
     select,
-    textarea,
-    button,
-    .button {
+    textarea {
+        width: 100%;
+    }
+
+    .booking-card button,
+    .booking-card .button,
+    .login-page button,
+    .login-page .button,
+    .register-page button,
+    .register-page .button {
         width: 100%;
     }
 
@@ -625,5 +665,20 @@
     .register-page .form-actions {
         grid-template-columns: 1fr;
         gap: 1rem;
+    }
+
+    .hot-deals-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .flight-result-top {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .flight-result-top .primary-btn {
+        width: auto !important;
+        min-width: 140px;
     }
 }
