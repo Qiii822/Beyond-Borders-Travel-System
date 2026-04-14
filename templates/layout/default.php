@@ -40,7 +40,13 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
 
     <div class="top-nav-links">
         <?= $this->Html->link('Home', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
-        <?= $this->Html->link('Contact Us', '/contact') ?>
+        <?php if (!$this->Identity->isLoggedIn() || $this->Identity->get('roles') !== 'admin'): ?>
+            <a href="/contact">Contact Us</a>
+        <?php endif; ?>
+
+        <?php if ($this->Identity->isLoggedIn() && $this->Identity->get('roles') === 'admin'): ?>
+            <a href="/admin/dashboard">Admin Dashboard</a>
+        <?php endif; ?>
 
         <?php if ($this->Identity->isLoggedIn()): ?>
             <?= $this->Html->link('Account', ['controller' => 'Users', 'action' => 'profile']) ?>
