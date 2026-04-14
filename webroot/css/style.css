@@ -604,6 +604,145 @@
 
 
 /*
+   ============================================
+   ADMIN TABLE / ENQUIRIES PAGE
+   ============================================
+*/
+
+.admin-table-page {
+    padding: 2rem 0 3rem;
+}
+
+.admin-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.admin-table-header h1 {
+    margin: 0 0 0.4rem;
+    color: #1e293b;
+}
+
+.admin-table-header p {
+    margin: 0;
+    color: #64748b;
+}
+
+.admin-table-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+.admin-table th,
+.admin-table td {
+    text-align: left;
+    padding: 1rem 0.9rem;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    color: #475569;
+    font-weight: 700;
+    background: #f8fafc;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.status-read {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-unread {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.actions-column {
+    min-width: 240px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+}
+
+.action-view {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.action-mark {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.action-delete {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.action-disabled {
+    background: #e5e7eb;
+    color: #6b7280;
+    cursor: default;
+}
+
+.admin-pagination {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.admin-pagination a,
+.admin-pagination span {
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    text-decoration: none;
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+}
+
+
+/*
    MOBILE RESPONSIVE STYLES
    Adjust layout for smaller screens
 */

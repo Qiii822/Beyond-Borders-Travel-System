@@ -41,11 +41,11 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     <div class="top-nav-links">
         <?= $this->Html->link('Home', ['controller' => 'Pages', 'action' => 'display', 'home']) ?>
         <?php if (!$this->Identity->isLoggedIn() || $this->Identity->get('roles') !== 'admin'): ?>
-            <a href="/contact">Contact Us</a>
+            <?= $this->Html->link('Contact Us', ['controller' => 'Enquiries', 'action' => 'add']) ?>
         <?php endif; ?>
 
         <?php if ($this->Identity->isLoggedIn() && $this->Identity->get('roles') === 'admin'): ?>
-            <a href="/admin/dashboard">Admin Dashboard</a>
+            <?= $this->Html->link('Admin', ['controller' => 'Admin', 'action' => 'dashboard']) ?>
         <?php endif; ?>
 
         <?php if ($this->Identity->isLoggedIn()): ?>

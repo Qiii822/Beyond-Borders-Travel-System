@@ -1,55 +1,70 @@
-<?php
-/**
- * @var \App\View\AppView $this
- * @var iterable<\App\Model\Entity\Enquiry> $enquiries
- */
-?>
-<div class="enquiries index content">
-    <?= $this->Html->link(__('New Enquiry'), ['action' => 'add'], ['class' => 'button float-right']) ?>
-    <h3><?= __('Enquiries') ?></h3>
-    <div class="table-responsive">
-        <table>
+<div class="admin-table-page">
+    <div class="admin-table-header">
+        <div>
+            <h1>Enquiries</h1>
+            <p>Manage customer messages and update enquiry status.</p>
+        </div>
+
+        <?= $this->Html->link('New Enquiry', ['action' => 'add'], ['class' => 'primary-btn']) ?>
+    </div>
+
+    <div class="admin-table-card">
+        <table class="admin-table">
             <thead>
-                <tr>
-                    <th><?= $this->Paginator->sort('full_name', 'Name') ?></th>
-                    <th><?= $this->Paginator->sort('email', 'Email Address') ?></th>
-                    <th><?= $this->Paginator->sort('created', 'Added On') ?></th>
-                    <th><?= $this->Paginator->sort('email_sent', 'Email Sent?') ?></th>
-                    <th class="actions"><?= __('Actions') ?></th>
-                </tr>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th class="actions-column">Actions</th>
+            </tr>
             </thead>
             <tbody>
-                <?php foreach ($enquiries as $enquiry): ?>
+            <?php foreach ($enquiries as $enquiry): ?>
                 <tr>
-                    <td><?= h($enquiry->full_name) ?></td>
+                    <td><?= h($enquiry->id) ?></td>
+                    <td><?= h(($enquiry->first_name ?? '') . ' ' . ($enquiry->last_name ?? '')) ?></td>
                     <td><?= h($enquiry->email) ?></td>
-                    <td><?= h($enquiry->created) ?></td>
-                    <td><?= $enquiry->email_sent ? __('Yes') : __('No') ?></td>
-                    <td class="actions">
-                        <?= $this->Html->link(__('View'), ['action' => 'view', $enquiry->id]) ?>
-                        <?= $this->Html->link(__('Mark as sent'), ['action' => 'mark', $enquiry->id]) ?>
-                        <?= $this->Form->postLink(
-                            __('Delete'),
-                            ['action' => 'delete', $enquiry->id],
-                            [
-                                'method' => 'delete',
-                                'confirm' => __('Are you sure you want to delete this enquiry from {0} ({1})?', $enquiry->full_name, $enquiry->email),
-                            ]
-                        ) ?>
+                    <td><?= h($enquiry->date) ?></td>
+                    <td>
+                        <?php if (!empty($enquiry->email_sent)): ?>
+                            <span class="status-badge status-read">Handled</span>
+                        <?php else: ?>
+                            <span class="status-badge status-unread">Pending</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="actions-column">
+                        <div class="action-buttons">
+                            <?= $this->Html->link('View', ['action' => 'view', $enquiry->id], ['class' => 'action-btn action-view']) ?>
+
+                            <?php if (empty($enquiry->email_sent)): ?>
+                                <?= $this->Html->link('Mark Sent', ['action' => 'mark', $enquiry->id], ['class' => 'action-btn action-mark']) ?>
+                            <?php else: ?>
+                                <span class="action-btn action-disabled">Done</span>
+                            <?php endif; ?>
+
+                            <?= $this->Form->postLink(
+                                'Delete',
+                                ['action' => 'delete', $enquiry->id],
+                                [
+                                    'confirm' => 'Are you sure you want to delete this enquiry?',
+                                    'class' => 'action-btn action-delete',
+                                ]
+                            ) ?>
+                        </div>
                     </td>
                 </tr>
-                <?php endforeach; ?>
+            <?php endforeach; ?>
             </tbody>
         </table>
-    </div>
-    <div class="paginator">
-        <ul class="pagination">
-            <?= $this->Paginator->first('<< ' . __('first')) ?>
-            <?= $this->Paginator->prev('< ' . __('previous')) ?>
+
+        <div class="admin-pagination">
+            <?= $this->Paginator->first('<<') ?>
+            <?= $this->Paginator->prev('<') ?>
             <?= $this->Paginator->numbers() ?>
-            <?= $this->Paginator->next(__('next') . ' >') ?>
-            <?= $this->Paginator->last(__('last') . ' >>') ?>
-        </ul>
-        <p><?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?></p>
+            <?= $this->Paginator->next('>') ?>
+            <?= $this->Paginator->last('>>') ?>
+        </div>
     </div>
 </div>
