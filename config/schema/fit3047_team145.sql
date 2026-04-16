@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Apr 13, 2026 at 01:55 PM
+-- Generation Time: Apr 16, 2026 at 11:49 AM
 -- Server version: 12.2.2-MariaDB
 -- PHP Version: 8.4.18
 
@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Table structure for table `airlines`
 --
 
-DROP TABLE IF EXISTS `airlines`;
 CREATE TABLE `airlines` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -40,7 +39,6 @@ CREATE TABLE `airlines` (
 -- Table structure for table `airports`
 --
 
-DROP TABLE IF EXISTS `airports`;
 CREATE TABLE `airports` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -55,7 +53,6 @@ CREATE TABLE `airports` (
 -- Table structure for table `bookings`
 --
 
-DROP TABLE IF EXISTS `bookings`;
 CREATE TABLE `bookings` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
@@ -70,7 +67,6 @@ CREATE TABLE `bookings` (
 -- Table structure for table `contact_messages`
 --
 
-DROP TABLE IF EXISTS `contact_messages`;
 CREATE TABLE `contact_messages` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
@@ -86,7 +82,6 @@ CREATE TABLE `contact_messages` (
 -- Table structure for table `countries`
 --
 
-DROP TABLE IF EXISTS `countries`;
 CREATE TABLE `countries` (
   `id` int(11) NOT NULL,
   `iso_code` char(2) NOT NULL,
@@ -299,10 +294,9 @@ INSERT INTO `countries` (`id`, `iso_code`, `country_name`, `continent`) VALUES
 -- Table structure for table `enquiries`
 --
 
-DROP TABLE IF EXISTS `enquiries`;
 CREATE TABLE `enquiries` (
   `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
   `first_name` varchar(255) NOT NULL,
   `last_name` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
@@ -310,13 +304,20 @@ CREATE TABLE `enquiries` (
   `date` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `enquiries`
+--
+
+INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `message`, `date`) VALUES
+(1, 1, 'Test', 'User', 'testuser123@gmail.com', '1234567890', '2026-04-14 15:34:42'),
+(2, 1, 'Test', 'User', 'testuser123@gmail.com', 'dfgfgfvswfujtj', '2026-04-14 15:34:57');
+
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `flights`
 --
 
-DROP TABLE IF EXISTS `flights`;
 CREATE TABLE `flights` (
   `id` int(11) NOT NULL,
   `airline_id` int(11) NOT NULL,
@@ -333,7 +334,6 @@ CREATE TABLE `flights` (
 -- Table structure for table `flight_bookings`
 --
 
-DROP TABLE IF EXISTS `flight_bookings`;
 CREATE TABLE `flight_bookings` (
   `id` int(11) NOT NULL,
   `booking_id` int(11) NOT NULL,
@@ -349,7 +349,6 @@ CREATE TABLE `flight_bookings` (
 -- Table structure for table `payments`
 --
 
-DROP TABLE IF EXISTS `payments`;
 CREATE TABLE `payments` (
   `id` int(11) NOT NULL,
   `booking_id` int(11) NOT NULL,
@@ -365,7 +364,6 @@ CREATE TABLE `payments` (
 -- Table structure for table `payment_methods`
 --
 
-DROP TABLE IF EXISTS `payment_methods`;
 CREATE TABLE `payment_methods` (
   `id` int(11) NOT NULL,
   `name` varchar(20) NOT NULL
@@ -391,7 +389,6 @@ INSERT INTO `payment_methods` (`id`, `name`) VALUES
 -- Table structure for table `users`
 --
 
-DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `first_name` varchar(255) NOT NULL,
@@ -412,7 +409,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `email`, `phone_number`, `password`, `created_at`, `roles`, `nonce`, `nonce_expiry`) VALUES
-(1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '1234567890', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-04-09 06:16:07', 'customer', NULL, NULL);
+(1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '1234567890', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-04-09 06:16:07', 'customer', NULL, NULL),
+(2, 'admin', 'user', '1998-06-26', 'prefer not to say', 'admin@example.com', '1234567890', '$2y$12$aPC1zgtQ72XhWRc3eXoWJuer0PmrmIfTgD9Ut3cVOkUGQPY6SSoBO', '2026-04-14 05:50:48', 'admin', NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -535,7 +533,7 @@ ALTER TABLE `countries`
 -- AUTO_INCREMENT for table `enquiries`
 --
 ALTER TABLE `enquiries`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `flights`
@@ -565,7 +563,7 @@ ALTER TABLE `payment_methods`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Constraints for dumped tables
@@ -592,28 +590,24 @@ ALTER TABLE `enquiries`
 --
 -- Constraints for table `flights`
 --
--- Constraints for table `flights`
 ALTER TABLE `flights`
-    ADD CONSTRAINT `fk_flights_airline_id`
-        FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
-  ADD CONSTRAINT `fk_flights_departure_airport_id`
-    FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`),
-  ADD CONSTRAINT `fk_flights_arrival_airport_id`
-    FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`);
+  ADD CONSTRAINT `fk_flights_airline_id` FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
+  ADD CONSTRAINT `fk_flights_arrival_airport_id` FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`),
+  ADD CONSTRAINT `fk_flights_departure_airport_id` FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`);
 
+--
 -- Constraints for table `flight_bookings`
+--
 ALTER TABLE `flight_bookings`
-    ADD CONSTRAINT `fk_flight_bookings_booking_id`
-        FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `fk_flight_bookings_flight_id`
-    FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
+  ADD CONSTRAINT `fk_flight_bookings_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_flight_bookings_flight_id` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
 
+--
 -- Constraints for table `payments`
+--
 ALTER TABLE `payments`
-    ADD CONSTRAINT `fk_payments_booking_id`
-        FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `fk_payments_payment_method_id`
-    FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
+  ADD CONSTRAINT `fk_payments_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_payments_payment_method_id` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
