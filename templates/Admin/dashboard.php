@@ -17,7 +17,7 @@
             <div class="admin-card">
                 <h2>Manage Users</h2>
                 <p>View user details, manage accounts, and maintain user information.</p>
-                <a href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'index']) ?>" class="secondary-btn">
+                <a href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'index']) ?>" class="primary-btn">
                     Open Users
                 </a>
             </div>

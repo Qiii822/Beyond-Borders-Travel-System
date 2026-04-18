@@ -1,13 +1,14 @@
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h3">Admin: Enquiries</h1>
-            <p class="text-muted mb-0">Review incoming customer messages.</p>
+<div class="admin-table-page">
+
+    <div class="admin-dashboard-header">
+        <?= $this->Html->link('← Back to Admin Panel', ['controller' => 'Admin', 'action' => 'dashboard'], ['class' => 'back-link']) ?>
+        <div style="margin-top: 0.75rem;">
+            <h1>Enquiries</h1>
+            <p style="color: #6b7280; margin: 0;">Review incoming customer messages.</p>
         </div>
-        <?= $this->Html->link('Back to Dashboard', ['controller' => 'Admin', 'action' => 'dashboard'], ['class' => 'btn btn-outline-secondary']) ?>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="admin-table-card" style="margin-top: 1.5rem;">
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -33,4 +34,5 @@
             </table>
         </div>
     </div>
+
 </div>
