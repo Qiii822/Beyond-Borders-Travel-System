@@ -246,3 +246,60 @@ main {
         font-size: 1.6rem;
     }
 }
+
+/* =========================
+   ACCOUNT PAGE
+========================= */
+
+.account-page {
+    max-width: 700px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.account-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.account-header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    color: #0B1F3B;
+}
+
+.edit-btn {
+    padding: 8px 18px;
+    font-size: 0.875rem;
+    border-radius: 0.25rem;
+    white-space: nowrap;
+}
+
+.account-subtitle {
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+}
+
+.account-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 1.25rem;
+}
+
+.account-info div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+}
+
+.account-info strong {
+    color: #0B1F3B;
+    min-width: 140px;
+}
