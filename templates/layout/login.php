@@ -29,13 +29,13 @@ $appLocale = Configure::read('App.defaultLocale');
     <?= $this->fetch('css') ?>
 </head>
 
-<body class="login-page bg-light">
+<body class="login-page ">
 
     <?= $this->element('navigation') ?>
 
-    <main class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <main class="container d-flex align-items-start justify-content-center py-5" style="margin-top: 5rem;">
 
-        <div class="w-100" style="max-width: 420px;">
+        <div class="w-100" style="max-width: 720px;">
             <?= $this->fetch('content') ?>
         </div>
 
