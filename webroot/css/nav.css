@@ -37,7 +37,7 @@
     }
 
     main {
-        padding-top: 6rem;
+        padding-top: 4rem;
     }
 
     #cs-navigation:before {
@@ -274,6 +274,9 @@
 <--- -------------------------- -*/
 /* Small Desktop - 1024px */
 @media only screen and (min-width: 1024px) {
+    main {
+        padding-top: 4.0625rem;
+    }
     #cs-navigation {
         width: 100%;
         /* prevents padding and border from affecting height and width */
