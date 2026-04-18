@@ -4,6 +4,7 @@
     <option name="directories">
       <list>
         <option value="$PROJECT_DIR$/Iteration_1/tests/TestCase" />
+        <option value="$PROJECT_DIR$/tests/TestCase" />
       </list>
     </option>
   </component>

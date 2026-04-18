@@ -66,7 +66,23 @@ class PagesController extends AppController
         if (!empty($path[1])) {
             $subpage = $path[1];
         }
+
         $this->set(compact('page', 'subpage'));
+
+        if ($page === 'home') {
+            $airportOptions = $this->fetchTable('Airports')
+                ->find()
+                ->select(['id', 'name', 'city', 'code'])
+                ->order(['city' => 'ASC', 'name' => 'ASC'])
+                ->enableHydration(false)
+                ->all()
+                ->combine('code', function ($row) {
+                    return trim($row['city'] . ' - ' . $row['name'] . ' (' . $row['code'] . ')');
+                })
+                ->toArray();
+
+            $this->set(compact('airportOptions'));
+        }
 
         try {
             return $this->render(implode('/', $path));

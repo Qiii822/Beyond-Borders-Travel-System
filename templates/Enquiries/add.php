@@ -6,52 +6,106 @@
 
 use Cake\Core\Configure;
 
-// Load CF Turnstile captcha JS library
+// Turnstile script
 $this->Html->script('https://challenges.cloudflare.com/turnstile/v0/api.js', [
     'block' => true,
     'async' => true,
     'defer' => true,
 ]);
+
 $this->Html->meta([
     'block' => true,
     'link' => 'https://challenges.cloudflare.com',
     'rel' => 'preconnect',
 ]);
 ?>
-<div class="contact-page">
-    <div class="row">
-        <div class="column">
-            <div class="enquiries form content">
-            <?= $this->Form->create($enquiry) ?>
-            <fieldset>
-                <legend><?= __('Contact Us') ?></legend>
-                <br>
-                <?php
-                echo $this->Form->control('first_name', ['label' => 'First Name']);
-                echo $this->Form->control('last_name', ['label' => 'Last Name']);
-                echo $this->Form->control('email', ['label' => 'Email Address']);
-                echo $this->Form->control('message', ['label' => 'Message', 'maxlength' => 300]);
-                ?>
-                <div class="cf-turnstile"
-                     data-theme="light"
-                     data-callback="turnstileOnSuccess"
-                     data-error-callback="turnstileOnError"
-                     data-expired-callback="turnstileOnExpired"
-                     data-timeout-callback="turnstileOnTimeout"
-                     data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
-                ></div>
-                <blockquote id="turnstile-message" style="display:none"></blockquote>
-            </fieldset>
-            <?= $this->Form->button(__('Submit'), ['class' => 'action-button', 'disabled' => true]) ?>
-            <?= $this->Form->end() ?>
+
+<div class="contact-page bg-light py-5">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-12 col-md-8 col-lg-6">
+
+                <div class="card shadow-sm border-0 rounded-4">
+
+                    <div class="card-body p-4 p-md-5">
+
+                        <h1 class="h3 mb-4 text-center">Contact Us</h1>
+
+                        <?= $this->Flash->render() ?>
+
+                        <?= $this->Form->create($enquiry) ?>
+
+                        <div class="mb-3">
+                            <?= $this->Form->control('first_name', [
+                                'label' => 'First Name',
+                                'class' => 'form-control'
+                            ]) ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <?= $this->Form->control('last_name', [
+                                'label' => 'Last Name',
+                                'class' => 'form-control'
+                            ]) ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <?= $this->Form->control('email', [
+                                'label' => 'Email Address',
+                                'class' => 'form-control'
+                            ]) ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <?= $this->Form->control('message', [
+                                'label' => 'Message',
+                                'class' => 'form-control',
+                                'maxlength' => 300,
+                                'rows' => 4
+                            ]) ?>
+                        </div>
+
+                        <div class="mb-3">
+
+                            <div class="cf-turnstile"
+                                 data-theme="light"
+                                 data-callback="turnstileOnSuccess"
+                                 data-error-callback="turnstileOnError"
+                                 data-expired-callback="turnstileOnExpired"
+                                 data-timeout-callback="turnstileOnTimeout"
+                                 data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>">
+                            </div>
+
+                            <small id="turnstile-message" class="text-danger d-block mt-2" style="display:none"></small>
+
+                        </div>
+
+                        <div class="d-grid">
+
+                            <?= $this->Form->button(__('Submit'), [
+                                'class' => 'btn btn-primary btn-lg action-button',
+                                'disabled' => true
+                            ]) ?>
+
+                        </div>
+
+                        <?= $this->Form->end() ?>
+
+                    </div>
+                </div>
+
             </div>
+
         </div>
+
     </div>
+
 </div>
 
-
 <script>
-    // Callbacks for Turnstile. Login button is disabled until Turnstile passes.
     var turnstileMessageBlock = document.querySelector('#turnstile-message');
     var actionButton = document.querySelector('button.action-button');
 
@@ -60,21 +114,21 @@ $this->Html->meta([
         actionButton.removeAttribute('disabled');
     }
 
-    function turnstileOnError(errorCode) {
+    function turnstileOnError() {
         turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge error. Please refresh the webpage and try again.";
-        actionButton.setAttribute('disabled');
+        turnstileMessageBlock.innerText = "Challenge error. Please refresh and try again.";
+        actionButton.setAttribute('disabled', true);
     }
 
     function turnstileOnExpired() {
         turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge token expired. Please validate again.";
-        actionButton.setAttribute('disabled');
+        turnstileMessageBlock.innerText = "Challenge expired. Please validate again.";
+        actionButton.setAttribute('disabled', true);
     }
 
     function turnstileOnTimeout() {
         turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge timed out. Please validate again.";
-        actionButton.setAttribute('disabled');
+        turnstileMessageBlock.innerText = "Challenge timed out. Please try again.";
+        actionButton.setAttribute('disabled', true);
     }
 </script>

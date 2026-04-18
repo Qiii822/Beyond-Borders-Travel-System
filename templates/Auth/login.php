@@ -22,73 +22,67 @@ $this->Html->meta([
     'rel' => 'preconnect',
 ]);
 ?>
-<div class="container login">
-    <div class="row">
-        <div class="column">
-            <div class="users form content">
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="card-title mb-4">Login</h2>
 
-                <?= $this->Form->create() ?>
+        <?= $this->Flash->render() ?>
 
-                <fieldset>
+        <?= $this->Form->create() ?>
 
-                    <legend>Login</legend>
-
-                    <?= $this->Flash->render() ?>
-
-                    <?php
-                    /*
-                     * NOTE: regarding 'value' config in the login page form controls
-                     * In this demo the email and password fields will be filled by demo account
-                     * credentials when debug mode is on. You should NOT do that in your production
-                     * systems. Also it's a good practice to clear (set password value to empty)
-                     * in the view so when an error occurred with form validation, the password
-                     * values are always cleared.
-                     */
-                    echo $this->Form->control('email', [
-                        'type' => 'email',
-                        'required' => true,
-                        'autofocus' => true,
-                        'value' => $debug ? "test@example.com" : "",
-                    ]);
-                    echo $this->Form->control('password', [
-                        'type' => 'password',
-                        'required' => true,
-                        'value' => $debug ? 'password' : '',
-                    ]);
-                    ?>
-                    <?php
-                    // Setup Turnstile Widget:
-                    // https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
-                    // There is also a blockquote message to show error status of turnstile
-                    ?>
-                    <div class="cf-turnstile"
-                         data-size="flexible"
-                         data-theme="light"
-                         data-callback="turnstileOnSuccess"
-                         data-error-callback="turnstileOnError"
-                         data-expired-callback="turnstileOnExpired"
-                         data-timeout-callback="turnstileOnTimeout"
-                         data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
-                    ></div>
-                    <blockquote id="turnstile-message" style="display:none"></blockquote>
-                </fieldset>
-
-                <?= $this->Form->button('Login', ['class' => 'action-button', 'disabled' => true]) ?>
-                <?= $this->Html->link('Forgot password?', [
-                    'controller' => 'Auth',
-                    'action' => 'forgetPassword',
-                ], ['class' => 'button button-outline']) ?>
-                <?= $this->Form->end() ?>
-
-                <hr class="hr-between-buttons">
-
-                <?= $this->Html->link('Register new user', [
-                    'controller' => 'Auth',
-                    'action' => 'register',
-                ], ['class' => 'button button-clear']) ?>
-                <?= $this->Html->link('Go to Homepage', '/', ['class' => 'button button-clear']) ?>
-            </div>
+        <div class="mb-3">
+            <?= $this->Form->control('email', [
+                'type' => 'email',
+                'required' => true,
+                'autofocus' => true,
+                'label' => ['class' => 'form-label'],
+                'class' => 'form-control',
+                'value' => $debug ? 'test@example.com' : '',
+            ]) ?>
         </div>
+        <div class="mb-3">
+            <?= $this->Form->control('password', [
+                'type' => 'password',
+                'required' => true,
+                'label' => ['class' => 'form-label'],
+                'class' => 'form-control',
+                'value' => $debug ? 'password' : '',
+            ]) ?>
+        </div>
+
+        <div class="mb-4">
+            <div class="cf-turnstile"
+                 data-size="flexible"
+                 data-theme="light"
+                 data-callback="turnstileOnSuccess"
+                 data-error-callback="turnstileOnError"
+                 data-expired-callback="turnstileOnExpired"
+                 data-timeout-callback="turnstileOnTimeout"
+                 data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
+            ></div>
+            <blockquote id="turnstile-message" class="text-danger small mt-2" style="display:none"></blockquote>
+        </div>
+
+        <div class="d-grid mb-3">
+            <?= $this->Form->button('Login', ['class' => 'btn btn-primary btn-lg action-button', 'disabled' => true]) ?>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <?= $this->Html->link('Forgot password?', [
+                'controller' => 'Auth',
+                'action' => 'forgetPassword',
+            ], ['class' => 'btn btn-link']) ?>
+            <?= $this->Html->link('Register new user', [
+                'controller' => 'Auth',
+                'action' => 'register',
+            ], ['class' => 'btn btn-link']) ?>
+        </div>
+
+        <div class="mt-3 text-center">
+            <?= $this->Html->link('Go to Homepage', '/', ['class' => 'text-decoration-none']) ?>
+        </div>
+
+        <?= $this->Form->end() ?>
     </div>
 </div>
 

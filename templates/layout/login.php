@@ -1,42 +1,48 @@
 <?php
-/**
- * Login layout
- *
- * This layout comes with no navigation bar and Flash renderer placeholder. Usually used for login page or similar.
- *
- * @var \App\View\AppView $this
- */
-
 use Cake\Core\Configure;
 
 $appLocale = Configure::read('App.defaultLocale');
 ?>
+
 <!DOCTYPE html>
 <html lang="<?= h($appLocale) ?>">
 <head>
     <?= $this->Html->charset() ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>
-        <?= $this->fetch('title') ?> - Cake CMS/Auth Sample
+        <?= $this->fetch('title') ?>
     </title>
+
     <?= $this->Html->meta('icon') ?>
 
-    <link href="https://fonts.googleapis.com/css?family=Raleway:400,700" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'cake', 'style']) ?>
+    <!-- Fonts -->
+    <?= $this->Html->css('fonts') ?>
+
+    <!-- Your main styles -->
+    <?= $this->Html->css(['cake', 'style', 'nav']) ?>
 
     <?= $this->fetch('meta') ?>
     <?= $this->fetch('css') ?>
-    <?= $this->fetch('script') ?>
 </head>
-<body class="login-page">
-<main class="login-main">
-    <?= $this->fetch('content') ?>
-</main>
 
-<footer>
-    <?= $this->element('footer_copyright', [], ['ignoreMissing' => true]) ?>
-    <?= $this->fetch('footer_script') ?>
-</footer>
+<body class="login-page bg-light">
+
+    <?= $this->element('navigation') ?>
+
+    <main class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+
+        <div class="w-100" style="max-width: 420px;">
+            <?= $this->fetch('content') ?>
+        </div>
+
+    </main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<?= $this->fetch('script') ?>
 </body>
 </html>
