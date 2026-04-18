@@ -25,5 +25,7 @@ class Enquiry extends Entity
         'email' => true,
         'message' => true,
         'date' => true,
+        'email_sent' => true,
+
     ];
 }

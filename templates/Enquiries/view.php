@@ -5,9 +5,10 @@
  */
 ?>
 <div class="container py-5">
-    <div class="card shadow-sm">
+    <?= $this->Html->link('← Back to Enquiries', ['action' => 'index'], ['class' => 'back-link']) ?>
+    <div class="card shadow-sm" style="margin-top: 1rem;">
         <div class="card-body">
-            <?= $this->Flash->render() ?>
+        <?= $this->Flash->render() ?>
             <h3 class="mb-4">Enquiry from <strong><?= h(trim(($enquiry->first_name ?? '') . ' ' . ($enquiry->last_name ?? '')) ?: $enquiry->email) ?></strong></h3>
             <div class="row gy-3 mb-4">
                 <div class="col-md-4">
