@@ -1,3 +1,22 @@
+
+/*-- -------------------------- -->
+<---          Nav CSS           -->
+<--- -------------------------- -*/
+.cs-logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1f3c88;
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-block;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.cs-logo:hover {
+    color: #163172;
+}
+
 /*-- -------------------------- -->
 <---     Mobile Navigation      -->
 <--- -------------------------- -*/

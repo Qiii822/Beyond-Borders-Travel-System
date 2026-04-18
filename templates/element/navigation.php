@@ -7,8 +7,7 @@ $userRole = $loggedIn ? $identity->get('roles') : null;
     <div class="cs-container">
         <!--Nav Logo-->
         <a href="<?= $this->Url->build('/') ?>" class="cs-logo" aria-label="Return to Travel Borders Home page">
-            <img src="https://csimg.nyc3.cdn.digitaloceanspaces.com/Icons%2Flogo-black.svg" alt="" width="210" height="29" aria-hidden="true" decoding="async">
-
+            Travel Borders Australia
         </a>
         <!--Navigation List-->
         <nav class="cs-nav" aria-label="main navigation">
