@@ -87,6 +87,15 @@ class EnquiriesController extends AppController
             }
 
             if ($this->Enquiries->save($enquiry)) {
+                /*
+            * Email notification - uncomment this block when a real admin email is configured.
+            * To enable:
+            *   1. Set 'to' and 'from' in config/app_local.php under 'EnquiryMail'
+            *   2. Configure a real SMTP server under 'EmailTransport' in config/app_local.php
+            *   3. Uncomment the block below
+            */
+
+                /*
                 // Send email
                 $mailer = new Mailer('default');
                 // Setup email parameters
@@ -121,7 +130,10 @@ class EnquiriesController extends AppController
                 } else {
                     $this->Flash->error(__('Email failed to send. Please check the enquiry in the system later. ')); // Should update message to be more user friendly
                 }
+                */
 
+                // Enquiry saved successfully - email notification is disabled for now
+                $this->Flash->success(__('Thank you for your enquiry. We will get back to you as soon as possible!'));
                 return $this->redirect(['action' => 'add']);
             }
             $this->Flash->error(__('The enquiry could not be saved. Please, try again.'));
