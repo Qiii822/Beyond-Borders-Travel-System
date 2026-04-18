@@ -16,11 +16,11 @@
             <table class="table table-striped table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th><?= __('ID') ?></th>
+                    <th><?= $this->Paginator->sort('id', 'ID') ?></th>
                     <th><?= __('Name') ?></th>
-                    <th><?= __('Email') ?></th>
-                    <th><?= __('Date') ?></th>
-                    <th><?= __('Status') ?></th>
+                    <th><?= $this->Paginator->sort('email', 'Email') ?></th>
+                    <th><?= $this->Paginator->sort('date', 'Date') ?></th>
+                    <th><?= $this->Paginator->sort('email_sent', 'Status') ?></th>
                     <th style="text-align: right;"><?= __('Actions') ?></th>
                 </tr>
                 </thead>

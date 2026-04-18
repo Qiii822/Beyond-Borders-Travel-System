@@ -386,6 +386,19 @@ textarea {
     color: #fff;
 }
 
+
+
+
+
+.admin-table-card th a {
+    color: #0B1F3B !important;
+    text-decoration: none;
+}
+
+.admin-table-card th a:hover {
+    color: #1E88E5 !important;
+}
+
 /* =========================
    MOBILE
 ========================= */
