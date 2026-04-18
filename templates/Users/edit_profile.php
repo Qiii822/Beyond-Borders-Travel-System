@@ -12,11 +12,12 @@
 
         <?= $this->Form->create($user) ?>
 
-        <?= $this->Form->control('first_name', ['label' => 'First Name']) ?>
-        <?= $this->Form->control('last_name', ['label' => 'Last Name']) ?>
+        <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control']) ?>
+        <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control']) ?>
         <?= $this->Form->control('date_of_birth', [
             'type' => 'date',
-            'label' => 'Date of Birth'
+            'label' => 'Date of Birth',
+            'class' => 'form-control'
         ]) ?>
         <?= $this->Form->control('gender', [
             'type' => 'select',
@@ -25,12 +26,13 @@
                 'female' => 'Female',
                 'prefer not to say' => 'Prefer not to say'
             ],
-            'label' => 'Gender'
+            'label' => 'Gender',
+            'class' => 'form-control'
         ]) ?>
-        <?= $this->Form->control('phone_number', ['label' => 'Phone Number']) ?>
+        <?= $this->Form->control('phone_number', ['label' => 'Phone Number', 'class' => 'form-control']) ?>
 
         <div class="form-actions">
-            <?= $this->Form->button('Save Changes') ?>
+            <?= $this->Form->button('Save Changes', ['class' => 'button']) ?>
             <?= $this->Html->link(
                 'Cancel',
                 ['controller' => 'Users', 'action' => 'profile'],

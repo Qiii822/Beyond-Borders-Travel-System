@@ -20,7 +20,7 @@ $this->Html->meta([
 ]);
 ?>
 
-<div class="contact-page bg-light py-5">
+<div class="contact-page  py-5">
 
     <div class="container">
 

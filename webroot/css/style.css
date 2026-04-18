@@ -303,3 +303,45 @@ main {
     color: #0B1F3B;
     min-width: 140px;
 }
+
+/* =========================
+   EDIT PROFILE FORM
+========================= */
+
+.form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    color: #0B1F3B;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #1E88E5;
+    box-shadow: 0 0 0 3px rgba(30,136,229,0.1);
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.button-outline {
+    background-color: transparent !important;
+    color: #1E88E5 !important;
+    border: 2px solid #1E88E5 !important;
+    padding: 8px 18px;
+    font-size: 0.875rem;
+    border-radius: 0.25rem;
+}
+
+.button-outline:hover {
+    background-color: #1E88E5 !important;
+    color: #fff !important;
+}
