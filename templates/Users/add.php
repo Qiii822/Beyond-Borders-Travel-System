@@ -4,29 +4,70 @@
  * @var \App\Model\Entity\User $user
  */
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('List Users'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
+<div class="admin-table-page">
+
+    <div style="margin-bottom: 1.5rem;">
+        <?= $this->Html->link('← Back to Users', ['action' => 'index'], ['class' => 'back-link']) ?>
+        <h1 style="margin: 0.75rem 0 0.25rem; color: #0B1F3B;">Add User</h1>
+        <p style="color: #6b7280; margin: 0;">Create a new user account.</p>
+    </div>
+
+    <div class="account-card">
+        <?= $this->Form->create($user) ?>
+
+        <div class="mb-3">
+            <?= $this->Form->control('email', [
+                'class' => 'form-control',
+                'label' => 'Email'
+            ]) ?>
         </div>
-    </aside>
-    <div class="column column-80">
-        <div class="users form content">
-            <?= $this->Form->create($user) ?>
-            <fieldset>
-                <legend><?= __('Add User') ?></legend>
-                <?php
-                    echo $this->Form->control('email');
-                    echo $this->Form->control('password');
-                    echo $this->Form->control('nonce');
-                    echo $this->Form->control('nonce_expiry', ['empty' => true]);
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
-            <?= $this->Form->end() ?>
+
+        <div class="mb-3">
+            <?= $this->Form->control('first_name', [
+                'class' => 'form-control',
+                'label' => 'First Name'
+            ]) ?>
         </div>
+
+        <div class="mb-3">
+            <?= $this->Form->control('last_name', [
+                'class' => 'form-control',
+                'label' => 'Last Name'
+            ]) ?>
+        </div>
+
+        <div class="mb-3">
+            <?= $this->Form->control('roles', [
+                'type' => 'select',
+                'options' => [
+                    'user' => 'User',
+                    'admin' => 'Admin'
+                ],
+                'class' => 'form-control',
+                'label' => 'User Role'
+            ]) ?>
+        </div>
+
+        <div class="mb-3">
+            <label style="font-weight: 600; color: #0B1F3B;">Password</label>
+            <div style="position: relative;">
+                <?= $this->Form->control('password', [
+                    'class' => 'form-control password-input',
+                    'label' => false,
+                    'id' => 'password-field',
+                    'type' => 'password',
+                    'value' => '',
+                    'style' => 'padding-right: 4rem;'
+                ]) ?>
+                <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <?= $this->Form->button('Add User', ['class' => 'button']) ?>
+            <?= $this->Html->link('Cancel', ['action' => 'index'], ['class' => 'button button-outline']) ?>
+        </div>
+
+        <?= $this->Form->end() ?>
     </div>
 </div>
-
-
