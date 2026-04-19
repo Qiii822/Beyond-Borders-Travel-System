@@ -525,247 +525,6 @@ CREATE TABLE IF NOT EXISTS `flights` (
   `price` decimal(10,0) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Procedure dump for `flights`
---
-
-DROP PROCEDURE IF EXISTS InsertRecurringFlight;
-
-DELIMITER $
-
-CREATE PROCEDURE InsertRecurringFlight(
-    IN p_airline_id               INT,
-    IN p_departure_airport_id     INT,
-    IN p_arrival_airport_id       INT,
-    IN p_departure_time           TIME,
-    IN p_arrival_time             TIME,
-    IN p_arrival_day_offset       INT,   -- 0 = same day, 1 = next day, 2 = two days later
-    IN p_price                    DECIMAL(10,0),
-    IN p_start_date               DATE,
-    IN p_end_date                 DATE
-)
-BEGIN
-    DECLARE v_current_date DATE DEFAULT p_start_date;
-
-    WHILE v_current_date <= p_end_date DO
-        INSERT INTO `flights` (
-            `airline_id`,
-            `departure_airport_id`,
-            `arrival_airport_id`,
-            `departure_time`,
-            `arrival_time`,
-            `price`
-        ) VALUES (
-            p_airline_id,
-            p_departure_airport_id,
-            p_arrival_airport_id,
-            TIMESTAMP(v_current_date, p_departure_time),
-            TIMESTAMP(DATE_ADD(v_current_date, INTERVAL p_arrival_day_offset DAY), p_arrival_time),
-            p_price
-        );
-
-        SET v_current_date = DATE_ADD(v_current_date, INTERVAL 1 DAY);
-    END WHILE;
-END$
-
-DELIMITER ;
--- Australian Domestic--                         airline  dep  arr    dep_time    arr_time   offset  price  start         end
-CALL InsertRecurringFlight(1,  91,  92, '06:00:00', '07:55:00', 0,  189, '2026-04-01', '2026-06-31'); -- QF  SYD > MEL
-CALL InsertRecurringFlight(1,  92,  91, '08:30:00', '10:25:00', 0,  195, '2026-04-01', '2026-06-31'); -- QF  MEL > SYD
-CALL InsertRecurringFlight(1,  91,  93, '07:00:00', '09:55:00', 0,  210, '2026-04-01', '2026-06-31'); -- QF  SYD > BNE
-CALL InsertRecurringFlight(1,  93,  91, '10:30:00', '13:25:00', 0,  215, '2026-04-01', '2026-06-31'); -- QF  BNE > SYD
-CALL InsertRecurringFlight(1,  91,  94, '09:00:00', '13:50:00', 0,  320, '2026-04-01', '2026-06-31'); -- QF  SYD > PER
-CALL InsertRecurringFlight(1,  94,  91, '14:00:00', '21:45:00', 0,  335, '2026-04-01', '2026-06-31'); -- QF  PER > SYD
-CALL InsertRecurringFlight(1,  92,  93, '06:30:00', '08:20:00', 0,  175, '2026-04-01', '2026-06-31'); -- QF  MEL > BNE
-CALL InsertRecurringFlight(1,  93,  92, '09:00:00', '10:50:00', 0,  180, '2026-04-01', '2026-06-31'); -- QF  BNE > MEL
-CALL InsertRecurringFlight(2,  91,  92, '07:30:00', '09:25:00', 0,   99, '2026-04-01', '2026-06-31'); -- JQ  SYD > MEL
-CALL InsertRecurringFlight(2,  92,  91, '10:00:00', '11:55:00', 0,  109, '2026-04-01', '2026-06-31'); -- JQ  MEL > SYD
-CALL InsertRecurringFlight(2,  91,  93, '08:00:00', '10:55:00', 0,  119, '2026-04-01', '2026-06-31'); -- JQ  SYD > BNE
-CALL InsertRecurringFlight(2,  93,  94, '11:30:00', '15:20:00', 0,  149, '2026-04-01', '2026-06-31'); -- JQ  BNE > PER
-CALL InsertRecurringFlight(3,  91,  92, '09:00:00', '10:55:00', 0,  139, '2026-04-01', '2026-06-31'); -- VA  SYD > MEL
-CALL InsertRecurringFlight(3,  92,  94, '07:00:00', '11:00:00', 0,  289, '2026-04-01', '2026-06-31'); -- VA  MEL > PER
-CALL InsertRecurringFlight(3,  94,  92, '12:00:00', '17:55:00', 0,  295, '2026-04-01', '2026-06-31'); -- VA  PER > MEL
-CALL InsertRecurringFlight(3,  93,  91, '13:00:00', '15:55:00', 0,  159, '2026-04-01', '2026-06-31'); -- VA  BNE > SYD
-CALL InsertRecurringFlight(5,  91,  92, '06:45:00', '08:40:00', 0,  129, '2026-04-01', '2026-06-31'); -- ZL  SYD > MEL
-CALL InsertRecurringFlight(5,  92,  93, '09:15:00', '11:05:00', 0,  145, '2026-04-01', '2026-06-31'); -- ZL  MEL > BNE
-CALL InsertRecurringFlight(6,  91,  94, '10:00:00', '14:50:00', 0,  299, '2026-04-01', '2026-06-31'); -- WP  SYD > PER
-CALL InsertRecurringFlight(2,  92,  94, '08:00:00', '12:45:00', 0,  179, '2026-04-01', '2026-06-31'); -- JQ  MEL > PER
--- Australia <> International (many are overnight)
-CALL InsertRecurringFlight(1,  91,  87, '13:30:00', '22:00:00', 0,  1250, '2026-04-01', '2026-06-31'); -- QF  SYD > SIN
-CALL InsertRecurringFlight(73, 87,  91, '00:30:00', '11:15:00', 0,  1320, '2026-04-01', '2026-06-31'); -- SQ  SIN > SYD
-CALL InsertRecurringFlight(1,  91,  80, '16:00:00', '14:30:00', 1,  1650, '2026-04-01', '2026-06-31'); -- QF  SYD > NRT (+1)
-CALL InsertRecurringFlight(68, 80,  91, '11:00:00', '08:00:00', 1,  1720, '2026-04-01', '2026-06-31'); -- JL  NRT > SYD (+1)
-CALL InsertRecurringFlight(1,  92,  26, '21:30:00', '17:00:00', 1,  1890, '2026-04-01', '2026-06-31'); -- QF  MEL > LHR (+1)
-CALL InsertRecurringFlight(29, 26,  92, '21:00:00', '05:30:00', 2,  1950, '2026-04-01', '2026-06-31'); -- BA  LHR > MEL (+2)
-CALL InsertRecurringFlight(2,  91,  86, '09:00:00', '16:30:00', 0,   890, '2026-04-01', '2026-06-31'); -- JQ  SYD > KUL
-CALL InsertRecurringFlight(72, 86,  91, '23:30:00', '10:45:00', 1,   870, '2026-04-01', '2026-06-31'); -- MH  KUL > SYD (+1)
-CALL InsertRecurringFlight(1,  91,  50, '22:00:00', '11:30:00', 1,  1450, '2026-04-01', '2026-06-31'); -- QF  SYD > DXB (+1)
-CALL InsertRecurringFlight(46, 50,  91, '03:00:00', '21:30:00', 0,  1480, '2026-04-01', '2026-06-31'); -- EK  DXB > SYD
-CALL InsertRecurringFlight(3,  91,  87, '11:00:00', '17:30:00', 0,   990, '2026-04-01', '2026-06-31'); -- VA  SYD > SIN
-CALL InsertRecurringFlight(73, 87,  92, '08:30:00', '20:15:00', 0,  1010, '2026-04-01', '2026-06-31'); -- SQ  SIN > MEL
-CALL InsertRecurringFlight(1,  91,  29, '11:30:00', '05:00:00', 1,  1750, '2026-04-01', '2026-06-31'); -- QF  SYD > CDG (+1)
-CALL InsertRecurringFlight(33, 29,  91, '12:00:00', '07:30:00', 1,  1820, '2026-04-01', '2026-06-31'); -- AF  CDG > SYD (+1)
-CALL InsertRecurringFlight(77, 95,  87, '10:00:00', '15:00:00', 0,   740, '2026-04-01', '2026-06-31'); -- NZ  AKL > SIN
-CALL InsertRecurringFlight(77, 95,  91, '08:00:00', '10:00:00', 0,   320, '2026-04-01', '2026-06-31'); -- NZ  AKL > SYD
-CALL InsertRecurringFlight(1,  91,  95, '07:30:00', '12:30:00', 0,   390, '2026-04-01', '2026-06-31'); -- QF  SYD > AKL
-CALL InsertRecurringFlight(77, 95,  91, '13:30:00', '15:30:00', 0,   380, '2026-04-01', '2026-06-31'); -- NZ  AKL > SYD
-CALL InsertRecurringFlight(1,  92,  95, '09:00:00', '15:00:00', 0,   410, '2026-04-01', '2026-06-31'); -- QF  MEL > AKL
-CALL InsertRecurringFlight(77, 95,  92, '16:00:00', '18:00:00', 0,   395, '2026-04-01', '2026-06-31'); -- NZ  AKL > MEL
-CALL InsertRecurringFlight(3,  91,  95, '08:00:00', '13:00:00', 0,   375, '2026-04-01', '2026-06-31'); -- VA  SYD > AKL
-CALL InsertRecurringFlight(1,  92,  87, '15:00:00', '21:30:00', 0,  1020, '2026-04-01', '2026-06-31'); -- QF  MEL > SIN
-CALL InsertRecurringFlight(3,  91,  50, '22:00:00', '11:00:00', 1,  1390, '2026-04-01', '2026-06-31'); -- VA  SYD > DXB (+1)
-CALL InsertRecurringFlight(2,  91,  83, '10:00:00', '16:30:00', 0,   795, '2026-04-01', '2026-06-31'); -- JQ  SYD > BKK
-CALL InsertRecurringFlight(3,  92,  86, '09:00:00', '14:30:00', 0,   810, '2026-04-01', '2026-06-31'); -- VA  MEL > KUL
--- North America Domestic
-CALL InsertRecurringFlight(11, 1,   5,  '06:00:00', '09:15:00', 0,  299, '2026-04-01', '2026-06-31'); -- AA  ATL > LAX
-CALL InsertRecurringFlight(12, 2,   6,  '07:00:00', '10:30:00', 0,  319, '2026-04-01', '2026-06-31'); -- DL  DFW > JFK
-CALL InsertRecurringFlight(13, 15,  14, '08:00:00', '11:00:00', 0,  279, '2026-04-01', '2026-06-31'); -- UA  IAH > SFO
-CALL InsertRecurringFlight(14, 3,   8,  '09:00:00', '11:30:00', 0,  189, '2026-04-01', '2026-06-31'); -- WN  DEN > PHX
-CALL InsertRecurringFlight(11, 1,   6,  '10:00:00', '13:15:00', 0,  259, '2026-04-01', '2026-06-31'); -- AA  ATL > JFK
-CALL InsertRecurringFlight(12, 5,   4,  '11:00:00', '16:45:00', 0,  309, '2026-04-01', '2026-06-31'); -- DL  LAX > ORD
-CALL InsertRecurringFlight(13, 16,  6,  '07:30:00', '09:15:00', 0,  229, '2026-04-01', '2026-06-31'); -- UA  BOS > JFK
-CALL InsertRecurringFlight(15, 11,  14, '06:30:00', '09:00:00', 0,  249, '2026-04-01', '2026-06-31'); -- AS  SEA > SFO
-CALL InsertRecurringFlight(16, 6,   9,  '08:00:00', '11:30:00', 0,  219, '2026-04-01', '2026-06-31'); -- B6  JFK > MIA
-CALL InsertRecurringFlight(11, 9,   1,  '13:00:00', '15:00:00', 0,  199, '2026-04-01', '2026-06-31'); -- AA  MIA > ATL
-CALL InsertRecurringFlight(12, 18,  1,  '06:00:00', '08:00:00', 0,  179, '2026-04-01', '2026-06-31'); -- DL  DTW > ATL
-CALL InsertRecurringFlight(13, 4,   15, '09:30:00', '13:00:00', 0,  289, '2026-04-01', '2026-06-31'); -- UA  ORD > IAH
-CALL InsertRecurringFlight(14, 12,  8,  '10:00:00', '11:45:00', 0,  149, '2026-04-01', '2026-06-31'); -- WN  PHX > LAS
-CALL InsertRecurringFlight(11, 23,  5,  '07:00:00', '09:30:00', 0,  219, '2026-04-01', '2026-06-31'); -- AA  SLC > LAX
-CALL InsertRecurringFlight(21, 96,  97, '07:00:00', '09:30:00', 0,  289, '2026-04-01', '2026-06-31'); -- AC  YYZ > YVR
-CALL InsertRecurringFlight(22, 97,  96, '10:00:00', '17:30:00', 0,  299, '2026-04-01', '2026-06-31'); -- WS  YVR > YYZ
-CALL InsertRecurringFlight(21, 96,  98, '08:00:00', '09:15:00', 0,  199, '2026-04-01', '2026-06-31'); -- AC  YYZ > YUL
-CALL InsertRecurringFlight(23, 99,  97, '07:00:00', '10:30:00', 0,  349, '2026-04-01', '2026-06-31'); -- AM  MEX > YVR
--- North America <> Europe (overnight)
-CALL InsertRecurringFlight(11, 6,   26, '19:00:00', '07:00:00', 1,  780, '2026-04-01', '2026-06-31'); -- AA  JFK > LHR (+1)
-CALL InsertRecurringFlight(29, 26,  6,  '10:00:00', '13:00:00', 0,  820, '2026-04-01', '2026-06-31'); -- BA  LHR > JFK
-CALL InsertRecurringFlight(13, 21,  31, '18:30:00', '08:00:00', 1,  750, '2026-04-01', '2026-06-31'); -- UA  IAD > FRA (+1)
-CALL InsertRecurringFlight(32, 31,  13, '11:00:00', '14:30:00', 0,  795, '2026-04-01', '2026-06-31'); -- LH  FRA > EWR
-CALL InsertRecurringFlight(33, 29,  6,  '11:30:00', '14:00:00', 0,  760, '2026-04-01', '2026-06-31'); -- AF  CDG > JFK
-CALL InsertRecurringFlight(12, 1,   29, '17:00:00', '07:30:00', 1,  810, '2026-04-01', '2026-06-31'); -- DL  ATL > CDG (+1)
-CALL InsertRecurringFlight(34, 33,  16, '14:00:00', '16:00:00', 0,  730, '2026-04-01', '2026-06-31'); -- KL  AMS > BOS
-CALL InsertRecurringFlight(11, 5,   29, '16:00:00', '11:30:00', 1,  870, '2026-04-01', '2026-06-31'); -- AA  LAX > CDG (+1)
-CALL InsertRecurringFlight(29, 26,  14, '11:30:00', '14:15:00', 0,  850, '2026-04-01', '2026-06-31'); -- BA  LHR > SFO
-CALL InsertRecurringFlight(38, 34,  9,  '14:00:00', '17:30:00', 0,  710, '2026-04-01', '2026-06-31'); -- IB  MAD > MIA
--- European Intra
-CALL InsertRecurringFlight(31, 26,  33, '06:30:00', '09:00:00', 0,   89, '2026-04-01', '2026-06-31'); -- FR  LHR > AMS
-CALL InsertRecurringFlight(30, 29,  26, '07:00:00', '07:15:00', 0,   75, '2026-04-01', '2026-06-31'); -- U2  CDG > LHR
-CALL InsertRecurringFlight(32, 31,  29, '08:00:00', '09:45:00', 0,  120, '2026-04-01', '2026-06-31'); -- LH  FRA > CDG
-CALL InsertRecurringFlight(33, 29,  31, '10:00:00', '11:50:00', 0,  115, '2026-04-01', '2026-06-31'); -- AF  CDG > FRA
-CALL InsertRecurringFlight(34, 33,  26, '07:30:00', '07:45:00', 0,   99, '2026-04-01', '2026-06-31'); -- KL  AMS > LHR
-CALL InsertRecurringFlight(32, 31,  36, '09:00:00', '10:45:00', 0,  130, '2026-04-01', '2026-06-31'); -- LH  FRA > FCO
-CALL InsertRecurringFlight(40, 36,  31, '11:30:00', '13:20:00', 0,  125, '2026-04-01', '2026-06-31'); -- AZ  FCO > FRA
-CALL InsertRecurringFlight(35, 38,  29, '06:00:00', '08:10:00', 0,  110, '2026-04-01', '2026-06-31'); -- LX  ZRH > CDG
-CALL InsertRecurringFlight(30, 26,  34, '07:00:00', '09:30:00', 0,   95, '2026-04-01', '2026-06-31'); -- U2  LHR > MAD
-CALL InsertRecurringFlight(38, 34,  29, '10:00:00', '12:20:00', 0,  119, '2026-04-01', '2026-06-31'); -- IB  MAD > CDG
-CALL InsertRecurringFlight(36, 39,  31, '08:30:00', '10:15:00', 0,  109, '2026-04-01', '2026-06-31'); -- OS  VIE > FRA
-CALL InsertRecurringFlight(41, 45,  31, '06:00:00', '09:30:00', 0,  149, '2026-04-01', '2026-06-31'); -- TK  ATH > FRA
-CALL InsertRecurringFlight(44, 44,  31, '07:00:00', '09:45:00', 0,  130, '2026-04-01', '2026-06-31'); -- AY  HEL > FRA
-CALL InsertRecurringFlight(43, 42,  31, '08:00:00', '10:30:00', 0,  119, '2026-04-01', '2026-06-31'); -- SK  ARN > FRA
-CALL InsertRecurringFlight(31, 29,  34, '09:00:00', '11:20:00', 0,   85, '2026-04-01', '2026-06-31'); -- FR  CDG > MAD
-CALL InsertRecurringFlight(30, 29,  36, '11:00:00', '13:00:00', 0,   92, '2026-04-01', '2026-06-31'); -- U2  CDG > FCO
-CALL InsertRecurringFlight(45, 46,  26, '07:30:00', '09:00:00', 0,  105, '2026-04-01', '2026-06-31'); -- TP  LIS > LHR
-CALL InsertRecurringFlight(37, 40,  31, '08:00:00', '09:45:00', 0,   99, '2026-04-01', '2026-06-31'); -- SN  BRU > FRA
-CALL InsertRecurringFlight(42, 47,  31, '06:00:00', '08:30:00', 0,  115, '2026-04-01', '2026-06-31'); -- SU  WAW > FRA
-CALL InsertRecurringFlight(47, 48,  31, '07:00:00', '09:00:00', 0,  109, '2026-04-01', '2026-06-31'); -- WY  PRG > FRA
--- Middle East
-CALL InsertRecurringFlight(46, 50,  26, '08:00:00', '12:30:00', 0,  650, '2026-04-01', '2026-06-31'); -- EK  DXB > LHR
-CALL InsertRecurringFlight(47, 51,  6,  '09:00:00', '15:00:00', 0,  720, '2026-04-01', '2026-06-31'); -- EY  AUH > JFK
-CALL InsertRecurringFlight(48, 52,  31, '07:00:00', '11:30:00', 0,  610, '2026-04-01', '2026-06-31'); -- QR  DOH > FRA
-CALL InsertRecurringFlight(46, 50,  59, '03:00:00', '07:30:00', 0,  480, '2026-04-01', '2026-06-31'); -- EK  DXB > DEL
-CALL InsertRecurringFlight(48, 52,  60, '22:00:00', '03:30:00', 1,  510, '2026-04-01', '2026-06-31'); -- QR  DOH > BOM (+1)
-CALL InsertRecurringFlight(46, 50,  87, '04:00:00', '12:00:00', 0,  540, '2026-04-01', '2026-06-31'); -- EK  DXB > SIN
-CALL InsertRecurringFlight(47, 51,  80, '22:30:00', '14:00:00', 1,  890, '2026-04-01', '2026-06-31'); -- EY  AUH > NRT (+1)
-CALL InsertRecurringFlight(48, 52,  50, '06:00:00', '07:30:00', 0,  220, '2026-04-01', '2026-06-31'); -- QR  DOH > DXB
-CALL InsertRecurringFlight(50, 50,  52, '09:00:00', '10:00:00', 0,  195, '2026-04-01', '2026-06-31'); -- FZ  DXB > DOH
-CALL InsertRecurringFlight(46, 50,  29, '14:00:00', '18:30:00', 0,  620, '2026-04-01', '2026-06-31'); -- EK  DXB > CDG
-CALL InsertRecurringFlight(48, 52,  91, '22:00:00', '17:00:00', 1,  1390,'2026-04-01', '2026-06-31'); -- QR  DOH > SYD (+1)
-CALL InsertRecurringFlight(41, 56,  50, '06:30:00', '09:30:00', 0,  390, '2026-04-01', '2026-06-31'); -- TK  IST > DXB
-CALL InsertRecurringFlight(41, 56,  6,  '10:00:00', '16:00:00', 0,  680, '2026-04-01', '2026-06-31'); -- TK  IST > JFK
-CALL InsertRecurringFlight(48, 55,  52, '07:00:00', '09:30:00', 0,  350, '2026-04-01', '2026-06-31'); -- QR  TLV > DOH
-CALL InsertRecurringFlight(46, 50,  26, '08:30:00', '13:00:00', 0,  640, '2026-04-01', '2026-06-31'); -- EK  DXB > LHR
-CALL InsertRecurringFlight(47, 51,  29, '07:30:00', '12:00:00', 0,  630, '2026-04-01', '2026-06-31'); -- EY  AUH > CDG
-CALL InsertRecurringFlight(48, 52,  26, '06:30:00', '11:00:00', 0,  615, '2026-04-01', '2026-06-31'); -- QR  DOH > LHR
-CALL InsertRecurringFlight(41, 56,  26, '07:30:00', '10:00:00', 0,  399, '2026-04-01', '2026-06-31'); -- TK  IST > LHR
-CALL InsertRecurringFlight(41, 56,  29, '09:00:00', '11:30:00', 0,  389, '2026-04-01', '2026-06-31'); -- TK  IST > CDG
--- Asia
-CALL InsertRecurringFlight(59, 70,  71, '07:00:00', '09:30:00', 0,  210, '2026-04-01', '2026-06-31'); -- CA  PEK > PVG
-CALL InsertRecurringFlight(60, 72,  70, '08:00:00', '10:15:00', 0,  195, '2026-04-01', '2026-06-31'); -- MU  PVG > PEK
-CALL InsertRecurringFlight(61, 73,  72, '09:00:00', '11:00:00', 0,  180, '2026-04-01', '2026-06-31'); -- CZ  CAN > PVG
-CALL InsertRecurringFlight(59, 70,  76, '10:00:00', '15:30:00', 0,  520, '2026-04-01', '2026-06-31'); -- CA  PEK > HKG
-CALL InsertRecurringFlight(62, 78,  70, '08:30:00', '11:30:00', 0,  430, '2026-04-01', '2026-06-31'); -- KE  ICN > PEK
-CALL InsertRecurringFlight(63, 79,  80, '09:00:00', '10:15:00', 0,  210, '2026-04-01', '2026-06-31'); -- OZ  GMP > NRT
-CALL InsertRecurringFlight(64, 80,  81, '10:00:00', '12:30:00', 0,  260, '2026-04-01', '2026-06-31'); -- JL  NRT > HND
-CALL InsertRecurringFlight(65, 81,  78, '11:00:00', '13:30:00', 0,  290, '2026-04-01', '2026-06-31'); -- NH  HND > ICN
-CALL InsertRecurringFlight(66, 83,  87, '07:30:00', '10:30:00', 0,  310, '2026-04-01', '2026-06-31'); -- TG  BKK > SIN
-CALL InsertRecurringFlight(67, 86,  83, '09:00:00', '10:15:00', 0,  175, '2026-04-01', '2026-06-31'); -- AK  KUL > BKK
-CALL InsertRecurringFlight(73, 87,  86, '06:00:00', '07:10:00', 0,  160, '2026-04-01', '2026-06-31'); -- SQ  SIN > KUL
-CALL InsertRecurringFlight(74, 88,  87, '08:00:00', '11:30:00', 0,  280, '2026-04-01', '2026-06-31'); -- GA  CGK > SIN
-CALL InsertRecurringFlight(71, 85,  87, '10:00:00', '13:30:00', 0,  300, '2026-04-01', '2026-06-31'); -- PR  MNL > SIN
-CALL InsertRecurringFlight(72, 89,  87, '07:00:00', '09:30:00', 0,  245, '2026-04-01', '2026-06-31'); -- VN  SGN > SIN
-CALL InsertRecurringFlight(62, 78,  80, '08:00:00', '10:30:00', 0,  350, '2026-04-01', '2026-06-31'); -- KE  ICN > NRT
-CALL InsertRecurringFlight(63, 80,  78, '11:30:00', '14:00:00', 0,  345, '2026-04-01', '2026-06-31'); -- OZ  NRT > ICN
-CALL InsertRecurringFlight(73, 87,  83, '13:00:00', '15:30:00', 0,  295, '2026-04-01', '2026-06-31'); -- SQ  SIN > BKK
-CALL InsertRecurringFlight(59, 70,  80, '14:00:00', '17:30:00', 0,  490, '2026-04-01', '2026-06-31'); -- CA  PEK > NRT
-CALL InsertRecurringFlight(54, 64,  59, '07:00:00', '09:30:00', 0,  185, '2026-04-01', '2026-06-31'); -- BG  DAC > DEL
-CALL InsertRecurringFlight(55, 59,  60, '08:00:00', '10:00:00', 0,  120, '2026-04-01', '2026-06-31'); -- AI  DEL > BOM
-CALL InsertRecurringFlight(56, 60,  59, '11:00:00', '13:00:00', 0,  115, '2026-04-01', '2026-06-31'); -- 6E  BOM > DEL
-CALL InsertRecurringFlight(65, 81,  72, '09:00:00', '13:00:00', 0,  420, '2026-04-01', '2026-06-31'); -- NH  HND > PVG
--- Africa
-CALL InsertRecurringFlight(78, 77,  74, '08:00:00', '16:00:00', 0,  890, '2026-04-01', '2026-06-31'); -- KQ  NBO > JNB
-CALL InsertRecurringFlight(79, 74,  77, '09:00:00', '17:30:00', 0,  750, '2026-04-01', '2026-06-31'); -- ET  JNB > NBO
-CALL InsertRecurringFlight(80, 74,  51, '20:00:00', '07:00:00', 1,  1100,'2026-04-01', '2026-06-31'); -- SA  JNB > CAI (+1)
-CALL InsertRecurringFlight(81, 51,  31, '10:00:00', '13:30:00', 0,  580, '2026-04-01', '2026-06-31'); -- MS  CAI > FRA
-CALL InsertRecurringFlight(79, 74,  31, '20:30:00', '06:00:00', 1,  940, '2026-04-01', '2026-06-31'); -- ET  JNB > FRA (+1)
-CALL InsertRecurringFlight(78, 77,  50, '22:00:00', '04:30:00', 1,  680, '2026-04-01', '2026-06-31'); -- KQ  NBO > DXB (+1)
-CALL InsertRecurringFlight(46, 50,  74, '10:00:00', '15:30:00', 0,  710, '2026-04-01', '2026-06-31'); -- EK  DXB > JNB
--- Latin America
-CALL InsertRecurringFlight(24, 100, 6,  '21:00:00', '11:00:00', 1,  980, '2026-04-01', '2026-06-31'); -- LA  GRU > JFK (+1)
-CALL InsertRecurringFlight(24, 100, 29, '20:00:00', '11:30:00', 1,  1050,'2026-04-01', '2026-06-31'); -- LA  GRU > CDG (+1)
-CALL InsertRecurringFlight(27, 100, 6,  '22:30:00', '11:00:00', 1,  870, '2026-04-01', '2026-06-31'); -- G3  GRU > JFK (+1)
-CALL InsertRecurringFlight(25, 100, 5,  '23:00:00', '09:30:00', 1,  920, '2026-04-01', '2026-06-31'); -- AV  GRU > LAX (+1)
-CALL InsertRecurringFlight(22, 99,  21, '06:00:00', '10:00:00', 0,  380, '2026-04-01', '2026-06-31'); -- WS  MEX > IAD
-CALL InsertRecurringFlight(23, 99,  6,  '08:00:00', '14:30:00', 0,  420, '2026-04-01', '2026-06-31'); -- AM  MEX > JFK
-CALL InsertRecurringFlight(26, 99,  96, '09:00:00', '14:30:00', 0,  350, '2026-04-01', '2026-06-31'); -- CM  MEX > YYZ
-CALL InsertRecurringFlight(28, 100, 5,  '23:30:00', '09:30:00', 1,  895, '2026-04-01', '2026-06-31'); -- AD  GRU > LAX (+1)
--- Trans-Pacific
-CALL InsertRecurringFlight(1,  91,  6,  '11:00:00', '06:30:00', 1,  1580,'2026-04-01', '2026-06-31'); -- QF  SYD > JFK (+1)
-CALL InsertRecurringFlight(11, 5,   81, '13:00:00', '08:30:00', 1,  1350,'2026-04-01', '2026-06-31'); -- AA  LAX > HND (+1)
-CALL InsertRecurringFlight(65, 81,  5,  '11:00:00', '06:00:00', 0,  1320,'2026-04-01', '2026-06-31'); -- NH  HND > LAX
-CALL InsertRecurringFlight(62, 78,  5,  '10:00:00', '07:30:00', 0,  1250,'2026-04-01', '2026-06-31'); -- KE  ICN > LAX
-CALL InsertRecurringFlight(12, 14,  81, '12:00:00', '14:30:00', 1,  1400,'2026-04-01', '2026-06-31'); -- DL  SFO > HND (+1)
-CALL InsertRecurringFlight(59, 70,  5,  '14:00:00', '11:30:00', 0,  1150,'2026-04-01', '2026-06-31'); -- CA  PEK > LAX
-CALL InsertRecurringFlight(73, 87,  5,  '23:30:00', '07:30:00', 1,  1280,'2026-04-01', '2026-06-31'); -- SQ  SIN > LAX (+1)
-CALL InsertRecurringFlight(64, 80,  5,  '17:00:00', '12:30:00', 0,  1310,'2026-04-01', '2026-06-31'); -- JL  NRT > LAX
-CALL InsertRecurringFlight(63, 76,  5,  '00:00:00', '07:30:00', 0,  1200,'2026-04-01', '2026-06-31'); -- OZ  HKG > LAX
--- Europe <> Asia (overnight)
-CALL InsertRecurringFlight(32, 31,  59, '21:00:00', '08:30:00', 1,  730, '2026-04-01', '2026-06-31'); -- LH  FRA > DEL (+1)
-CALL InsertRecurringFlight(29, 26,  60, '21:00:00', '09:30:00', 1,  760, '2026-04-01', '2026-06-31'); -- BA  LHR > BOM (+1)
-CALL InsertRecurringFlight(33, 29,  59, '22:00:00', '09:00:00', 1,  745, '2026-04-01', '2026-06-31'); -- AF  CDG > DEL (+1)
-CALL InsertRecurringFlight(34, 33,  86, '22:00:00', '15:30:00', 1,  810, '2026-04-01', '2026-06-31'); -- KL  AMS > KUL (+1)
-CALL InsertRecurringFlight(73, 87,  26, '23:30:00', '05:30:00', 1,  870, '2026-04-01', '2026-06-31'); -- SQ  SIN > LHR (+1)
-CALL InsertRecurringFlight(29, 26,  87, '21:30:00', '17:00:00', 1,  890, '2026-04-01', '2026-06-31'); -- BA  LHR > SIN (+1)
-CALL InsertRecurringFlight(73, 87,  59, '01:30:00', '04:00:00', 0,  390, '2026-04-01', '2026-06-31'); -- SQ  SIN > DEL
-CALL InsertRecurringFlight(59, 70,  59, '08:00:00', '12:00:00', 0,  450, '2026-04-01', '2026-06-31'); -- CA  PEK > DEL
-CALL InsertRecurringFlight(62, 78,  59, '16:00:00', '19:30:00', 0,  420, '2026-04-01', '2026-06-31'); -- KE  ICN > DEL
-CALL InsertRecurringFlight(41, 56,  59, '03:00:00', '07:30:00', 0,  480, '2026-04-01', '2026-06-31'); -- TK  IST > DEL
-CALL InsertRecurringFlight(41, 56,  86, '04:00:00', '13:30:00', 0,  560, '2026-04-01', '2026-06-31'); -- TK  IST > KUL
-CALL InsertRecurringFlight(41, 56,  83, '06:00:00', '14:30:00', 0,  540, '2026-04-01', '2026-06-31'); -- TK  IST > BKK
-CALL InsertRecurringFlight(32, 31,  80, '21:30:00', '16:00:00', 1,  950, '2026-04-01', '2026-06-31'); -- LH  FRA > NRT (+1)
-CALL InsertRecurringFlight(33, 29,  80, '13:00:00', '09:00:00', 1,  970, '2026-04-01', '2026-06-31'); -- AF  CDG > NRT (+1)
-CALL InsertRecurringFlight(55, 59,  26, '02:30:00', '07:00:00', 0,  680, '2026-04-01', '2026-06-31'); -- AI  DEL > LHR
-CALL InsertRecurringFlight(55, 60,  31, '03:00:00', '08:00:00', 0,  710, '2026-04-01', '2026-06-31'); -- AI  BOM > FRA
-CALL InsertRecurringFlight(62, 78,  26, '21:00:00', '03:30:00', 1,  860, '2026-04-01', '2026-06-31'); -- KE  ICN > LHR (+1)
-CALL InsertRecurringFlight(64, 80,  26, '11:00:00', '15:30:00', 0,  880, '2026-04-01', '2026-06-31'); -- JL  NRT > LHR
-CALL InsertRecurringFlight(62, 78,  31, '13:00:00', '17:30:00', 0,  840, '2026-04-01', '2026-06-31'); -- KE  ICN > FRA
-CALL InsertRecurringFlight(63, 78,  50, '22:30:00', '01:00:00', 1,  580, '2026-04-01', '2026-06-31'); -- OZ  ICN > DXB (+1)
--- North America <> Middle East / Asia (overnight)
-CALL InsertRecurringFlight(11, 1,   50, '21:00:00', '17:30:00', 1,  1100,'2026-04-01', '2026-06-31'); -- AA  ATL > DXB (+1)
-CALL InsertRecurringFlight(12, 6,   50, '22:00:00', '18:00:00', 1,  1150,'2026-04-01', '2026-06-31'); -- DL  JFK > DXB (+1)
-CALL InsertRecurringFlight(13, 15,  52, '22:30:00', '19:30:00', 1,  1090,'2026-04-01', '2026-06-31'); -- UA  IAH > DOH (+1)
-CALL InsertRecurringFlight(56, 59,  29, '02:00:00', '07:30:00', 0,  690, '2026-04-01', '2026-06-31'); -- 6E  DEL > CDG
-CALL InsertRecurringFlight(66, 83,  26, '23:00:00', '05:30:00', 1,  830, '2026-04-01', '2026-06-31'); -- TG  BKK > LHR (+1)
-CALL InsertRecurringFlight(63, 78,  50, '22:30:00', '01:00:00', 1,  580, '2026-04-01', '2026-06-31'); -- OZ  ICN > DXB (+1)
-
 -- --------------------------------------------------------
 
 --
@@ -1051,6 +810,247 @@ ALTER TABLE `payments`
   ADD CONSTRAINT `fk_payments_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
   ADD CONSTRAINT `fk_payments_payment_method_id` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
 COMMIT;
+
+--
+-- Procedure dump for `flights`
+--
+
+DROP PROCEDURE IF EXISTS InsertRecurringFlight;
+
+DELIMITER $
+
+CREATE PROCEDURE InsertRecurringFlight(
+    IN p_airline_id               INT,
+    IN p_departure_airport_id     INT,
+    IN p_arrival_airport_id       INT,
+    IN p_departure_time           TIME,
+    IN p_arrival_time             TIME,
+    IN p_arrival_day_offset       INT,   -- 0 = same day, 1 = next day, 2 = two days later
+    IN p_price                    DECIMAL(10,0),
+    IN p_start_date               DATE,
+    IN p_end_date                 DATE
+)
+BEGIN
+    DECLARE v_current_date DATE DEFAULT p_start_date;
+
+    WHILE v_current_date <= p_end_date DO
+        INSERT INTO `flights` (
+            `airline_id`,
+            `departure_airport_id`,
+            `arrival_airport_id`,
+            `departure_time`,
+            `arrival_time`,
+            `price`
+        ) VALUES (
+            p_airline_id,
+            p_departure_airport_id,
+            p_arrival_airport_id,
+            TIMESTAMP(v_current_date, p_departure_time),
+            TIMESTAMP(DATE_ADD(v_current_date, INTERVAL p_arrival_day_offset DAY), p_arrival_time),
+            p_price
+        );
+
+        SET v_current_date = DATE_ADD(v_current_date, INTERVAL 1 DAY);
+    END WHILE;
+END$
+
+DELIMITER ;
+-- Australian Domestic--                         airline  dep  arr    dep_time    arr_time   offset  price  start         end
+CALL InsertRecurringFlight(1,  91,  92, '06:00:00', '07:55:00', 0,  189, '2026-04-01', '2026-07-31'); -- QF  SYD > MEL
+CALL InsertRecurringFlight(1,  92,  91, '08:30:00', '10:25:00', 0,  195, '2026-04-01', '2026-07-31'); -- QF  MEL > SYD
+CALL InsertRecurringFlight(1,  91,  93, '07:00:00', '09:55:00', 0,  210, '2026-04-01', '2026-07-31'); -- QF  SYD > BNE
+CALL InsertRecurringFlight(1,  93,  91, '10:30:00', '13:25:00', 0,  215, '2026-04-01', '2026-07-31'); -- QF  BNE > SYD
+CALL InsertRecurringFlight(1,  91,  94, '09:00:00', '13:50:00', 0,  320, '2026-04-01', '2026-07-31'); -- QF  SYD > PER
+CALL InsertRecurringFlight(1,  94,  91, '14:00:00', '21:45:00', 0,  335, '2026-04-01', '2026-07-31'); -- QF  PER > SYD
+CALL InsertRecurringFlight(1,  92,  93, '06:30:00', '08:20:00', 0,  175, '2026-04-01', '2026-07-31'); -- QF  MEL > BNE
+CALL InsertRecurringFlight(1,  93,  92, '09:00:00', '10:50:00', 0,  180, '2026-04-01', '2026-07-31'); -- QF  BNE > MEL
+CALL InsertRecurringFlight(2,  91,  92, '07:30:00', '09:25:00', 0,   99, '2026-04-01', '2026-07-31'); -- JQ  SYD > MEL
+CALL InsertRecurringFlight(2,  92,  91, '10:00:00', '11:55:00', 0,  109, '2026-04-01', '2026-07-31'); -- JQ  MEL > SYD
+CALL InsertRecurringFlight(2,  91,  93, '08:00:00', '10:55:00', 0,  119, '2026-04-01', '2026-07-31'); -- JQ  SYD > BNE
+CALL InsertRecurringFlight(2,  93,  94, '11:30:00', '15:20:00', 0,  149, '2026-04-01', '2026-07-31'); -- JQ  BNE > PER
+CALL InsertRecurringFlight(3,  91,  92, '09:00:00', '10:55:00', 0,  139, '2026-04-01', '2026-07-31'); -- VA  SYD > MEL
+CALL InsertRecurringFlight(3,  92,  94, '07:00:00', '11:00:00', 0,  289, '2026-04-01', '2026-07-31'); -- VA  MEL > PER
+CALL InsertRecurringFlight(3,  94,  92, '12:00:00', '17:55:00', 0,  295, '2026-04-01', '2026-07-31'); -- VA  PER > MEL
+CALL InsertRecurringFlight(3,  93,  91, '13:00:00', '15:55:00', 0,  159, '2026-04-01', '2026-07-31'); -- VA  BNE > SYD
+CALL InsertRecurringFlight(5,  91,  92, '06:45:00', '08:40:00', 0,  129, '2026-04-01', '2026-07-31'); -- ZL  SYD > MEL
+CALL InsertRecurringFlight(5,  92,  93, '09:15:00', '11:05:00', 0,  145, '2026-04-01', '2026-07-31'); -- ZL  MEL > BNE
+CALL InsertRecurringFlight(6,  91,  94, '10:00:00', '14:50:00', 0,  299, '2026-04-01', '2026-07-31'); -- WP  SYD > PER
+CALL InsertRecurringFlight(2,  92,  94, '08:00:00', '12:45:00', 0,  179, '2026-04-01', '2026-07-31'); -- JQ  MEL > PER
+-- Australia <> International (many are overnight)
+CALL InsertRecurringFlight(1,  91,  87, '13:30:00', '22:00:00', 0,  1250, '2026-04-01', '2026-07-31'); -- QF  SYD > SIN
+CALL InsertRecurringFlight(73, 87,  91, '00:30:00', '11:15:00', 0,  1320, '2026-04-01', '2026-07-31'); -- SQ  SIN > SYD
+CALL InsertRecurringFlight(1,  91,  80, '16:00:00', '14:30:00', 1,  1650, '2026-04-01', '2026-07-31'); -- QF  SYD > NRT (+1)
+CALL InsertRecurringFlight(68, 80,  91, '11:00:00', '08:00:00', 1,  1720, '2026-04-01', '2026-07-31'); -- JL  NRT > SYD (+1)
+CALL InsertRecurringFlight(1,  92,  26, '21:30:00', '17:00:00', 1,  1890, '2026-04-01', '2026-07-31'); -- QF  MEL > LHR (+1)
+CALL InsertRecurringFlight(29, 26,  92, '21:00:00', '05:30:00', 2,  1950, '2026-04-01', '2026-07-31'); -- BA  LHR > MEL (+2)
+CALL InsertRecurringFlight(2,  91,  86, '09:00:00', '16:30:00', 0,   890, '2026-04-01', '2026-07-31'); -- JQ  SYD > KUL
+CALL InsertRecurringFlight(72, 86,  91, '23:30:00', '10:45:00', 1,   870, '2026-04-01', '2026-07-31'); -- MH  KUL > SYD (+1)
+CALL InsertRecurringFlight(1,  91,  50, '22:00:00', '11:30:00', 1,  1450, '2026-04-01', '2026-07-31'); -- QF  SYD > DXB (+1)
+CALL InsertRecurringFlight(46, 50,  91, '03:00:00', '21:30:00', 0,  1480, '2026-04-01', '2026-07-31'); -- EK  DXB > SYD
+CALL InsertRecurringFlight(3,  91,  87, '11:00:00', '17:30:00', 0,   990, '2026-04-01', '2026-07-31'); -- VA  SYD > SIN
+CALL InsertRecurringFlight(73, 87,  92, '08:30:00', '20:15:00', 0,  1010, '2026-04-01', '2026-07-31'); -- SQ  SIN > MEL
+CALL InsertRecurringFlight(1,  91,  29, '11:30:00', '05:00:00', 1,  1750, '2026-04-01', '2026-07-31'); -- QF  SYD > CDG (+1)
+CALL InsertRecurringFlight(33, 29,  91, '12:00:00', '07:30:00', 1,  1820, '2026-04-01', '2026-07-31'); -- AF  CDG > SYD (+1)
+CALL InsertRecurringFlight(77, 95,  87, '10:00:00', '15:00:00', 0,   740, '2026-04-01', '2026-07-31'); -- NZ  AKL > SIN
+CALL InsertRecurringFlight(77, 95,  91, '08:00:00', '10:00:00', 0,   320, '2026-04-01', '2026-07-31'); -- NZ  AKL > SYD
+CALL InsertRecurringFlight(1,  91,  95, '07:30:00', '12:30:00', 0,   390, '2026-04-01', '2026-07-31'); -- QF  SYD > AKL
+CALL InsertRecurringFlight(77, 95,  91, '13:30:00', '15:30:00', 0,   380, '2026-04-01', '2026-07-31'); -- NZ  AKL > SYD
+CALL InsertRecurringFlight(1,  92,  95, '09:00:00', '15:00:00', 0,   410, '2026-04-01', '2026-07-31'); -- QF  MEL > AKL
+CALL InsertRecurringFlight(77, 95,  92, '16:00:00', '18:00:00', 0,   395, '2026-04-01', '2026-07-31'); -- NZ  AKL > MEL
+CALL InsertRecurringFlight(3,  91,  95, '08:00:00', '13:00:00', 0,   375, '2026-04-01', '2026-07-31'); -- VA  SYD > AKL
+CALL InsertRecurringFlight(1,  92,  87, '15:00:00', '21:30:00', 0,  1020, '2026-04-01', '2026-07-31'); -- QF  MEL > SIN
+CALL InsertRecurringFlight(3,  91,  50, '22:00:00', '11:00:00', 1,  1390, '2026-04-01', '2026-07-31'); -- VA  SYD > DXB (+1)
+CALL InsertRecurringFlight(2,  91,  83, '10:00:00', '16:30:00', 0,   795, '2026-04-01', '2026-07-31'); -- JQ  SYD > BKK
+CALL InsertRecurringFlight(3,  92,  86, '09:00:00', '14:30:00', 0,   810, '2026-04-01', '2026-07-31'); -- VA  MEL > KUL
+-- North America Domestic
+CALL InsertRecurringFlight(11, 1,   5,  '06:00:00', '09:15:00', 0,  299, '2026-04-01', '2026-07-31'); -- AA  ATL > LAX
+CALL InsertRecurringFlight(12, 2,   6,  '07:00:00', '10:30:00', 0,  319, '2026-04-01', '2026-07-31'); -- DL  DFW > JFK
+CALL InsertRecurringFlight(13, 15,  14, '08:00:00', '11:00:00', 0,  279, '2026-04-01', '2026-07-31'); -- UA  IAH > SFO
+CALL InsertRecurringFlight(14, 3,   8,  '09:00:00', '11:30:00', 0,  189, '2026-04-01', '2026-07-31'); -- WN  DEN > PHX
+CALL InsertRecurringFlight(11, 1,   6,  '10:00:00', '13:15:00', 0,  259, '2026-04-01', '2026-07-31'); -- AA  ATL > JFK
+CALL InsertRecurringFlight(12, 5,   4,  '11:00:00', '16:45:00', 0,  309, '2026-04-01', '2026-07-31'); -- DL  LAX > ORD
+CALL InsertRecurringFlight(13, 16,  6,  '07:30:00', '09:15:00', 0,  229, '2026-04-01', '2026-07-31'); -- UA  BOS > JFK
+CALL InsertRecurringFlight(15, 11,  14, '06:30:00', '09:00:00', 0,  249, '2026-04-01', '2026-07-31'); -- AS  SEA > SFO
+CALL InsertRecurringFlight(16, 6,   9,  '08:00:00', '11:30:00', 0,  219, '2026-04-01', '2026-07-31'); -- B6  JFK > MIA
+CALL InsertRecurringFlight(11, 9,   1,  '13:00:00', '15:00:00', 0,  199, '2026-04-01', '2026-07-31'); -- AA  MIA > ATL
+CALL InsertRecurringFlight(12, 18,  1,  '06:00:00', '08:00:00', 0,  179, '2026-04-01', '2026-07-31'); -- DL  DTW > ATL
+CALL InsertRecurringFlight(13, 4,   15, '09:30:00', '13:00:00', 0,  289, '2026-04-01', '2026-07-31'); -- UA  ORD > IAH
+CALL InsertRecurringFlight(14, 12,  8,  '10:00:00', '11:45:00', 0,  149, '2026-04-01', '2026-07-31'); -- WN  PHX > LAS
+CALL InsertRecurringFlight(11, 23,  5,  '07:00:00', '09:30:00', 0,  219, '2026-04-01', '2026-07-31'); -- AA  SLC > LAX
+CALL InsertRecurringFlight(21, 96,  97, '07:00:00', '09:30:00', 0,  289, '2026-04-01', '2026-07-31'); -- AC  YYZ > YVR
+CALL InsertRecurringFlight(22, 97,  96, '10:00:00', '17:30:00', 0,  299, '2026-04-01', '2026-07-31'); -- WS  YVR > YYZ
+CALL InsertRecurringFlight(21, 96,  98, '08:00:00', '09:15:00', 0,  199, '2026-04-01', '2026-07-31'); -- AC  YYZ > YUL
+CALL InsertRecurringFlight(23, 99,  97, '07:00:00', '10:30:00', 0,  349, '2026-04-01', '2026-07-31'); -- AM  MEX > YVR
+-- North America <> Europe (overnight)
+CALL InsertRecurringFlight(11, 6,   26, '19:00:00', '07:00:00', 1,  780, '2026-04-01', '2026-07-31'); -- AA  JFK > LHR (+1)
+CALL InsertRecurringFlight(29, 26,  6,  '10:00:00', '13:00:00', 0,  820, '2026-04-01', '2026-07-31'); -- BA  LHR > JFK
+CALL InsertRecurringFlight(13, 21,  31, '18:30:00', '08:00:00', 1,  750, '2026-04-01', '2026-07-31'); -- UA  IAD > FRA (+1)
+CALL InsertRecurringFlight(32, 31,  13, '11:00:00', '14:30:00', 0,  795, '2026-04-01', '2026-07-31'); -- LH  FRA > EWR
+CALL InsertRecurringFlight(33, 29,  6,  '11:30:00', '14:00:00', 0,  760, '2026-04-01', '2026-07-31'); -- AF  CDG > JFK
+CALL InsertRecurringFlight(12, 1,   29, '17:00:00', '07:30:00', 1,  810, '2026-04-01', '2026-07-31'); -- DL  ATL > CDG (+1)
+CALL InsertRecurringFlight(34, 33,  16, '14:00:00', '16:00:00', 0,  730, '2026-04-01', '2026-07-31'); -- KL  AMS > BOS
+CALL InsertRecurringFlight(11, 5,   29, '16:00:00', '11:30:00', 1,  870, '2026-04-01', '2026-07-31'); -- AA  LAX > CDG (+1)
+CALL InsertRecurringFlight(29, 26,  14, '11:30:00', '14:15:00', 0,  850, '2026-04-01', '2026-07-31'); -- BA  LHR > SFO
+CALL InsertRecurringFlight(38, 34,  9,  '14:00:00', '17:30:00', 0,  710, '2026-04-01', '2026-07-31'); -- IB  MAD > MIA
+-- European Intra
+CALL InsertRecurringFlight(31, 26,  33, '06:30:00', '09:00:00', 0,   89, '2026-04-01', '2026-07-31'); -- FR  LHR > AMS
+CALL InsertRecurringFlight(30, 29,  26, '07:00:00', '07:15:00', 0,   75, '2026-04-01', '2026-07-31'); -- U2  CDG > LHR
+CALL InsertRecurringFlight(32, 31,  29, '08:00:00', '09:45:00', 0,  120, '2026-04-01', '2026-07-31'); -- LH  FRA > CDG
+CALL InsertRecurringFlight(33, 29,  31, '10:00:00', '11:50:00', 0,  115, '2026-04-01', '2026-07-31'); -- AF  CDG > FRA
+CALL InsertRecurringFlight(34, 33,  26, '07:30:00', '07:45:00', 0,   99, '2026-04-01', '2026-07-31'); -- KL  AMS > LHR
+CALL InsertRecurringFlight(32, 31,  36, '09:00:00', '10:45:00', 0,  130, '2026-04-01', '2026-07-31'); -- LH  FRA > FCO
+CALL InsertRecurringFlight(40, 36,  31, '11:30:00', '13:20:00', 0,  125, '2026-04-01', '2026-07-31'); -- AZ  FCO > FRA
+CALL InsertRecurringFlight(35, 38,  29, '06:00:00', '08:10:00', 0,  110, '2026-04-01', '2026-07-31'); -- LX  ZRH > CDG
+CALL InsertRecurringFlight(30, 26,  34, '07:00:00', '09:30:00', 0,   95, '2026-04-01', '2026-07-31'); -- U2  LHR > MAD
+CALL InsertRecurringFlight(38, 34,  29, '10:00:00', '12:20:00', 0,  119, '2026-04-01', '2026-07-31'); -- IB  MAD > CDG
+CALL InsertRecurringFlight(36, 39,  31, '08:30:00', '10:15:00', 0,  109, '2026-04-01', '2026-07-31'); -- OS  VIE > FRA
+CALL InsertRecurringFlight(41, 45,  31, '06:00:00', '09:30:00', 0,  149, '2026-04-01', '2026-07-31'); -- TK  ATH > FRA
+CALL InsertRecurringFlight(44, 44,  31, '07:00:00', '09:45:00', 0,  130, '2026-04-01', '2026-07-31'); -- AY  HEL > FRA
+CALL InsertRecurringFlight(43, 42,  31, '08:00:00', '10:30:00', 0,  119, '2026-04-01', '2026-07-31'); -- SK  ARN > FRA
+CALL InsertRecurringFlight(31, 29,  34, '09:00:00', '11:20:00', 0,   85, '2026-04-01', '2026-07-31'); -- FR  CDG > MAD
+CALL InsertRecurringFlight(30, 29,  36, '11:00:00', '13:00:00', 0,   92, '2026-04-01', '2026-07-31'); -- U2  CDG > FCO
+CALL InsertRecurringFlight(45, 46,  26, '07:30:00', '09:00:00', 0,  105, '2026-04-01', '2026-07-31'); -- TP  LIS > LHR
+CALL InsertRecurringFlight(37, 40,  31, '08:00:00', '09:45:00', 0,   99, '2026-04-01', '2026-07-31'); -- SN  BRU > FRA
+CALL InsertRecurringFlight(42, 47,  31, '06:00:00', '08:30:00', 0,  115, '2026-04-01', '2026-07-31'); -- SU  WAW > FRA
+CALL InsertRecurringFlight(47, 48,  31, '07:00:00', '09:00:00', 0,  109, '2026-04-01', '2026-07-31'); -- WY  PRG > FRA
+-- Middle East
+CALL InsertRecurringFlight(46, 50,  26, '08:00:00', '12:30:00', 0,  650, '2026-04-01', '2026-07-31'); -- EK  DXB > LHR
+CALL InsertRecurringFlight(47, 51,  6,  '09:00:00', '15:00:00', 0,  720, '2026-04-01', '2026-07-31'); -- EY  AUH > JFK
+CALL InsertRecurringFlight(48, 52,  31, '07:00:00', '11:30:00', 0,  610, '2026-04-01', '2026-07-31'); -- QR  DOH > FRA
+CALL InsertRecurringFlight(46, 50,  59, '03:00:00', '07:30:00', 0,  480, '2026-04-01', '2026-07-31'); -- EK  DXB > DEL
+CALL InsertRecurringFlight(48, 52,  60, '22:00:00', '03:30:00', 1,  510, '2026-04-01', '2026-07-31'); -- QR  DOH > BOM (+1)
+CALL InsertRecurringFlight(46, 50,  87, '04:00:00', '12:00:00', 0,  540, '2026-04-01', '2026-07-31'); -- EK  DXB > SIN
+CALL InsertRecurringFlight(47, 51,  80, '22:30:00', '14:00:00', 1,  890, '2026-04-01', '2026-07-31'); -- EY  AUH > NRT (+1)
+CALL InsertRecurringFlight(48, 52,  50, '06:00:00', '07:30:00', 0,  220, '2026-04-01', '2026-07-31'); -- QR  DOH > DXB
+CALL InsertRecurringFlight(50, 50,  52, '09:00:00', '10:00:00', 0,  195, '2026-04-01', '2026-07-31'); -- FZ  DXB > DOH
+CALL InsertRecurringFlight(46, 50,  29, '14:00:00', '18:30:00', 0,  620, '2026-04-01', '2026-07-31'); -- EK  DXB > CDG
+CALL InsertRecurringFlight(48, 52,  91, '22:00:00', '17:00:00', 1,  1390,'2026-04-01', '2026-07-31'); -- QR  DOH > SYD (+1)
+CALL InsertRecurringFlight(41, 56,  50, '06:30:00', '09:30:00', 0,  390, '2026-04-01', '2026-07-31'); -- TK  IST > DXB
+CALL InsertRecurringFlight(41, 56,  6,  '10:00:00', '16:00:00', 0,  680, '2026-04-01', '2026-07-31'); -- TK  IST > JFK
+CALL InsertRecurringFlight(48, 55,  52, '07:00:00', '09:30:00', 0,  350, '2026-04-01', '2026-07-31'); -- QR  TLV > DOH
+CALL InsertRecurringFlight(46, 50,  26, '08:30:00', '13:00:00', 0,  640, '2026-04-01', '2026-07-31'); -- EK  DXB > LHR
+CALL InsertRecurringFlight(47, 51,  29, '07:30:00', '12:00:00', 0,  630, '2026-04-01', '2026-07-31'); -- EY  AUH > CDG
+CALL InsertRecurringFlight(48, 52,  26, '06:30:00', '11:00:00', 0,  615, '2026-04-01', '2026-07-31'); -- QR  DOH > LHR
+CALL InsertRecurringFlight(41, 56,  26, '07:30:00', '10:00:00', 0,  399, '2026-04-01', '2026-07-31'); -- TK  IST > LHR
+CALL InsertRecurringFlight(41, 56,  29, '09:00:00', '11:30:00', 0,  389, '2026-04-01', '2026-07-31'); -- TK  IST > CDG
+-- Asia
+CALL InsertRecurringFlight(59, 70,  71, '07:00:00', '09:30:00', 0,  210, '2026-04-01', '2026-07-31'); -- CA  PEK > PVG
+CALL InsertRecurringFlight(60, 72,  70, '08:00:00', '10:15:00', 0,  195, '2026-04-01', '2026-07-31'); -- MU  PVG > PEK
+CALL InsertRecurringFlight(61, 73,  72, '09:00:00', '11:00:00', 0,  180, '2026-04-01', '2026-07-31'); -- CZ  CAN > PVG
+CALL InsertRecurringFlight(59, 70,  76, '10:00:00', '15:30:00', 0,  520, '2026-04-01', '2026-07-31'); -- CA  PEK > HKG
+CALL InsertRecurringFlight(62, 78,  70, '08:30:00', '11:30:00', 0,  430, '2026-04-01', '2026-07-31'); -- KE  ICN > PEK
+CALL InsertRecurringFlight(63, 79,  80, '09:00:00', '10:15:00', 0,  210, '2026-04-01', '2026-07-31'); -- OZ  GMP > NRT
+CALL InsertRecurringFlight(64, 80,  81, '10:00:00', '12:30:00', 0,  260, '2026-04-01', '2026-07-31'); -- JL  NRT > HND
+CALL InsertRecurringFlight(65, 81,  78, '11:00:00', '13:30:00', 0,  290, '2026-04-01', '2026-07-31'); -- NH  HND > ICN
+CALL InsertRecurringFlight(66, 83,  87, '07:30:00', '10:30:00', 0,  310, '2026-04-01', '2026-07-31'); -- TG  BKK > SIN
+CALL InsertRecurringFlight(67, 86,  83, '09:00:00', '10:15:00', 0,  175, '2026-04-01', '2026-07-31'); -- AK  KUL > BKK
+CALL InsertRecurringFlight(73, 87,  86, '06:00:00', '07:10:00', 0,  160, '2026-04-01', '2026-07-31'); -- SQ  SIN > KUL
+CALL InsertRecurringFlight(74, 88,  87, '08:00:00', '11:30:00', 0,  280, '2026-04-01', '2026-07-31'); -- GA  CGK > SIN
+CALL InsertRecurringFlight(71, 85,  87, '10:00:00', '13:30:00', 0,  300, '2026-04-01', '2026-07-31'); -- PR  MNL > SIN
+CALL InsertRecurringFlight(72, 89,  87, '07:00:00', '09:30:00', 0,  245, '2026-04-01', '2026-07-31'); -- VN  SGN > SIN
+CALL InsertRecurringFlight(62, 78,  80, '08:00:00', '10:30:00', 0,  350, '2026-04-01', '2026-07-31'); -- KE  ICN > NRT
+CALL InsertRecurringFlight(63, 80,  78, '11:30:00', '14:00:00', 0,  345, '2026-04-01', '2026-07-31'); -- OZ  NRT > ICN
+CALL InsertRecurringFlight(73, 87,  83, '13:00:00', '15:30:00', 0,  295, '2026-04-01', '2026-07-31'); -- SQ  SIN > BKK
+CALL InsertRecurringFlight(59, 70,  80, '14:00:00', '17:30:00', 0,  490, '2026-04-01', '2026-07-31'); -- CA  PEK > NRT
+CALL InsertRecurringFlight(54, 64,  59, '07:00:00', '09:30:00', 0,  185, '2026-04-01', '2026-07-31'); -- BG  DAC > DEL
+CALL InsertRecurringFlight(55, 59,  60, '08:00:00', '10:00:00', 0,  120, '2026-04-01', '2026-07-31'); -- AI  DEL > BOM
+CALL InsertRecurringFlight(56, 60,  59, '11:00:00', '13:00:00', 0,  115, '2026-04-01', '2026-07-31'); -- 6E  BOM > DEL
+CALL InsertRecurringFlight(65, 81,  72, '09:00:00', '13:00:00', 0,  420, '2026-04-01', '2026-07-31'); -- NH  HND > PVG
+-- Africa
+CALL InsertRecurringFlight(78, 77,  74, '08:00:00', '16:00:00', 0,  890, '2026-04-01', '2026-07-31'); -- KQ  NBO > JNB
+CALL InsertRecurringFlight(79, 74,  77, '09:00:00', '17:30:00', 0,  750, '2026-04-01', '2026-07-31'); -- ET  JNB > NBO
+CALL InsertRecurringFlight(80, 74,  51, '20:00:00', '07:00:00', 1,  1100,'2026-04-01', '2026-07-31'); -- SA  JNB > CAI (+1)
+CALL InsertRecurringFlight(81, 51,  31, '10:00:00', '13:30:00', 0,  580, '2026-04-01', '2026-07-31'); -- MS  CAI > FRA
+CALL InsertRecurringFlight(79, 74,  31, '20:30:00', '06:00:00', 1,  940, '2026-04-01', '2026-07-31'); -- ET  JNB > FRA (+1)
+CALL InsertRecurringFlight(78, 77,  50, '22:00:00', '04:30:00', 1,  680, '2026-04-01', '2026-07-31'); -- KQ  NBO > DXB (+1)
+CALL InsertRecurringFlight(46, 50,  74, '10:00:00', '15:30:00', 0,  710, '2026-04-01', '2026-07-31'); -- EK  DXB > JNB
+-- Latin America
+CALL InsertRecurringFlight(24, 100, 6,  '21:00:00', '11:00:00', 1,  980, '2026-04-01', '2026-07-31'); -- LA  GRU > JFK (+1)
+CALL InsertRecurringFlight(24, 100, 29, '20:00:00', '11:30:00', 1,  1050,'2026-04-01', '2026-07-31'); -- LA  GRU > CDG (+1)
+CALL InsertRecurringFlight(27, 100, 6,  '22:30:00', '11:00:00', 1,  870, '2026-04-01', '2026-07-31'); -- G3  GRU > JFK (+1)
+CALL InsertRecurringFlight(25, 100, 5,  '23:00:00', '09:30:00', 1,  920, '2026-04-01', '2026-07-31'); -- AV  GRU > LAX (+1)
+CALL InsertRecurringFlight(22, 99,  21, '06:00:00', '10:00:00', 0,  380, '2026-04-01', '2026-07-31'); -- WS  MEX > IAD
+CALL InsertRecurringFlight(23, 99,  6,  '08:00:00', '14:30:00', 0,  420, '2026-04-01', '2026-07-31'); -- AM  MEX > JFK
+CALL InsertRecurringFlight(26, 99,  96, '09:00:00', '14:30:00', 0,  350, '2026-04-01', '2026-07-31'); -- CM  MEX > YYZ
+CALL InsertRecurringFlight(28, 100, 5,  '23:30:00', '09:30:00', 1,  895, '2026-04-01', '2026-07-31'); -- AD  GRU > LAX (+1)
+-- Trans-Pacific
+CALL InsertRecurringFlight(1,  91,  6,  '11:00:00', '06:30:00', 1,  1580,'2026-04-01', '2026-07-31'); -- QF  SYD > JFK (+1)
+CALL InsertRecurringFlight(11, 5,   81, '13:00:00', '08:30:00', 1,  1350,'2026-04-01', '2026-07-31'); -- AA  LAX > HND (+1)
+CALL InsertRecurringFlight(65, 81,  5,  '11:00:00', '06:00:00', 0,  1320,'2026-04-01', '2026-07-31'); -- NH  HND > LAX
+CALL InsertRecurringFlight(62, 78,  5,  '10:00:00', '07:30:00', 0,  1250,'2026-04-01', '2026-07-31'); -- KE  ICN > LAX
+CALL InsertRecurringFlight(12, 14,  81, '12:00:00', '14:30:00', 1,  1400,'2026-04-01', '2026-07-31'); -- DL  SFO > HND (+1)
+CALL InsertRecurringFlight(59, 70,  5,  '14:00:00', '11:30:00', 0,  1150,'2026-04-01', '2026-07-31'); -- CA  PEK > LAX
+CALL InsertRecurringFlight(73, 87,  5,  '23:30:00', '07:30:00', 1,  1280,'2026-04-01', '2026-07-31'); -- SQ  SIN > LAX (+1)
+CALL InsertRecurringFlight(64, 80,  5,  '17:00:00', '12:30:00', 0,  1310,'2026-04-01', '2026-07-31'); -- JL  NRT > LAX
+CALL InsertRecurringFlight(63, 76,  5,  '00:00:00', '07:30:00', 0,  1200,'2026-04-01', '2026-07-31'); -- OZ  HKG > LAX
+-- Europe <> Asia (overnight)
+CALL InsertRecurringFlight(32, 31,  59, '21:00:00', '08:30:00', 1,  730, '2026-04-01', '2026-07-31'); -- LH  FRA > DEL (+1)
+CALL InsertRecurringFlight(29, 26,  60, '21:00:00', '09:30:00', 1,  760, '2026-04-01', '2026-07-31'); -- BA  LHR > BOM (+1)
+CALL InsertRecurringFlight(33, 29,  59, '22:00:00', '09:00:00', 1,  745, '2026-04-01', '2026-07-31'); -- AF  CDG > DEL (+1)
+CALL InsertRecurringFlight(34, 33,  86, '22:00:00', '15:30:00', 1,  810, '2026-04-01', '2026-07-31'); -- KL  AMS > KUL (+1)
+CALL InsertRecurringFlight(73, 87,  26, '23:30:00', '05:30:00', 1,  870, '2026-04-01', '2026-07-31'); -- SQ  SIN > LHR (+1)
+CALL InsertRecurringFlight(29, 26,  87, '21:30:00', '17:00:00', 1,  890, '2026-04-01', '2026-07-31'); -- BA  LHR > SIN (+1)
+CALL InsertRecurringFlight(73, 87,  59, '01:30:00', '04:00:00', 0,  390, '2026-04-01', '2026-07-31'); -- SQ  SIN > DEL
+CALL InsertRecurringFlight(59, 70,  59, '08:00:00', '12:00:00', 0,  450, '2026-04-01', '2026-07-31'); -- CA  PEK > DEL
+CALL InsertRecurringFlight(62, 78,  59, '16:00:00', '19:30:00', 0,  420, '2026-04-01', '2026-07-31'); -- KE  ICN > DEL
+CALL InsertRecurringFlight(41, 56,  59, '03:00:00', '07:30:00', 0,  480, '2026-04-01', '2026-07-31'); -- TK  IST > DEL
+CALL InsertRecurringFlight(41, 56,  86, '04:00:00', '13:30:00', 0,  560, '2026-04-01', '2026-07-31'); -- TK  IST > KUL
+CALL InsertRecurringFlight(41, 56,  83, '06:00:00', '14:30:00', 0,  540, '2026-04-01', '2026-07-31'); -- TK  IST > BKK
+CALL InsertRecurringFlight(32, 31,  80, '21:30:00', '16:00:00', 1,  950, '2026-04-01', '2026-07-31'); -- LH  FRA > NRT (+1)
+CALL InsertRecurringFlight(33, 29,  80, '13:00:00', '09:00:00', 1,  970, '2026-04-01', '2026-07-31'); -- AF  CDG > NRT (+1)
+CALL InsertRecurringFlight(55, 59,  26, '02:30:00', '07:00:00', 0,  680, '2026-04-01', '2026-07-31'); -- AI  DEL > LHR
+CALL InsertRecurringFlight(55, 60,  31, '03:00:00', '08:00:00', 0,  710, '2026-04-01', '2026-07-31'); -- AI  BOM > FRA
+CALL InsertRecurringFlight(62, 78,  26, '21:00:00', '03:30:00', 1,  860, '2026-04-01', '2026-07-31'); -- KE  ICN > LHR (+1)
+CALL InsertRecurringFlight(64, 80,  26, '11:00:00', '15:30:00', 0,  880, '2026-04-01', '2026-07-31'); -- JL  NRT > LHR
+CALL InsertRecurringFlight(62, 78,  31, '13:00:00', '17:30:00', 0,  840, '2026-04-01', '2026-07-31'); -- KE  ICN > FRA
+CALL InsertRecurringFlight(63, 78,  50, '22:30:00', '01:00:00', 1,  580, '2026-04-01', '2026-07-31'); -- OZ  ICN > DXB (+1)
+-- North America <> Middle East / Asia (overnight)
+CALL InsertRecurringFlight(11, 1,   50, '21:00:00', '17:30:00', 1,  1100,'2026-04-01', '2026-07-31'); -- AA  ATL > DXB (+1)
+CALL InsertRecurringFlight(12, 6,   50, '22:00:00', '18:00:00', 1,  1150,'2026-04-01', '2026-07-31'); -- DL  JFK > DXB (+1)
+CALL InsertRecurringFlight(13, 15,  52, '22:30:00', '19:30:00', 1,  1090,'2026-04-01', '2026-07-31'); -- UA  IAH > DOH (+1)
+CALL InsertRecurringFlight(56, 59,  29, '02:00:00', '07:30:00', 0,  690, '2026-04-01', '2026-07-31'); -- 6E  DEL > CDG
+CALL InsertRecurringFlight(66, 83,  26, '23:00:00', '05:30:00', 1,  830, '2026-04-01', '2026-07-31'); -- TG  BKK > LHR (+1)
+CALL InsertRecurringFlight(63, 78,  50, '22:30:00', '01:00:00', 1,  580, '2026-04-01', '2026-07-31'); -- OZ  ICN > DXB (+1)
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
