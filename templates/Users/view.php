@@ -32,7 +32,7 @@ $this->layout = 'login'; // Uses your clean layout
 
         <div class="form-actions">
             <?= $this->Html->link(__('EDIT PROFILE'), ['action' => 'edit', $user->id], ['class' => 'button']) ?>
-            <?= $this->Html->link(__('BACK'), ['controller' => 'Pages', 'action' => 'display', 'home'], ['class' => 'button button-outline']) ?>
+            <?= $this->Html->link(__('BACK'), ['controller' => 'Users', 'action' => 'index'], ['class' => 'button button-outline']) ?>
         </div>
     </div>
 </div>
