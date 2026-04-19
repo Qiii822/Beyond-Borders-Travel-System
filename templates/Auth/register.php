@@ -61,10 +61,31 @@ $this->Html->meta([
                 ]) ?>
             </div>
             <div class="mb-3">
-                <?= $this->Form->control('password', ['label' => 'Password', 'class' => 'form-control', 'value' => '']) ?>
+                <label class="form-label" for="password">Password</label>
+                <div style="position: relative;">
+                    <?= $this->Form->control('password', [
+                        'label' => false,
+                        'id' => 'password',
+                        'class' => 'form-control password-input',
+                        'value' => '',
+                        'style' => 'padding-right: 3rem;',
+                    ]) ?>
+                    <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
+                </div>
             </div>
             <div class="mb-3">
-                <?= $this->Form->control('password_confirm', ['type' => 'password', 'label' => 'Retype Password', 'class' => 'form-control', 'value' => '']) ?>
+                <label class="form-label" for="password-confirm">Retype Password</label>
+                <div style="position: relative;">
+                    <?= $this->Form->control('password_confirm', [
+                        'type' => 'password',
+                        'label' => false,
+                        'id' => 'password-confirm',
+                        'class' => 'form-control password-input',
+                        'value' => '',
+                        'style' => 'padding-right: 3rem;',
+                    ]) ?>
+                    <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
+                </div>
             </div>
 
         </div>

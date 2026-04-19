@@ -43,6 +43,12 @@ $appLocale = Configure::read('App.defaultLocale');
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<?= $this->fetch('script') ?>
+
+
+    <?= $this->Html->script('password-toggle') ?>
+
+    <?= $this->fetch('script') ?>
 </body>
 </html>
+
+

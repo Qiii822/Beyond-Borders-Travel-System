@@ -42,7 +42,7 @@
 
             <div style="position: relative;">
                 <?= $this->Form->control('password', [
-                    'class' => 'form-control',
+                    'class' => 'form-control password-input',
                     'label' => false,
                     'id' => 'password-field',
                     'type' => 'password',
@@ -52,26 +52,9 @@
                     'required' => false,
                     'style' => 'padding-right: 4rem;'
                 ]) ?>
-
-                <button
-                    type="button"
-                    id="toggle-password"
-                    style="
-                        position: absolute;
-                        right: 10px;
-                        top: 50%;
-                        transform: translateY(-50%);
-                        background: none;
-                        border: none;
-                        cursor: pointer;
-                        color: #1E88E5;
-                        font-size: 0.85rem;
-                        font-weight: 600;
-                    "
-                >
-                    Show
-                </button>
+                <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
             </div>
+
         </div>
 
         <div class="mb-3">
@@ -98,17 +81,4 @@
     </div>
 </div>
 
-<script>
-    document.getElementById('toggle-password').addEventListener('click', function () {
-        const field = document.getElementById('password-field');
-        const button = this;
 
-        if (field.type === 'password') {
-            field.type = 'text';
-            button.innerText = 'Hide';
-        } else {
-            field.type = 'password';
-            button.innerText = 'Show';
-        }
-    });
-</script>
