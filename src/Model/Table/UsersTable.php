@@ -76,7 +76,7 @@ class UsersTable extends Table
         $validator
             ->scalar('password')
             ->requirePresence('password', 'create')
-            ->notEmptyString('password', 'Password is required');
+            ->allowEmptyString('password', null, 'update');
 
         $validator
             ->date('date_of_birth')
