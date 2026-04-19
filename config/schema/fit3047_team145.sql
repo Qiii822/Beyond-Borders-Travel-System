@@ -27,7 +27,8 @@ SET time_zone = "+00:00";
 -- Table structure for table `airlines`
 --
 
-CREATE TABLE `airlines` (
+DROP TABLE IF EXISTS `airlines`;
+CREATE TABLE IF NOT EXISTS `airlines` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
   `code` char(2) NOT NULL
@@ -39,7 +40,8 @@ CREATE TABLE `airlines` (
 -- Table structure for table `airports`
 --
 
-CREATE TABLE `airports` (
+DROP TABLE IF EXISTS `airports`;
+CREATE TABLE IF NOT EXISTS `airports` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
   `city` varchar(255) NOT NULL,
@@ -47,13 +49,20 @@ CREATE TABLE `airports` (
   `code` char(3) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `airports`
+--
+
+
+
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `bookings`
 --
 
-CREATE TABLE `bookings` (
+DROP TABLE IF EXISTS `bookings`;
+CREATE TABLE IF NOT EXISTS `bookings` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `date` datetime NOT NULL,
@@ -67,7 +76,8 @@ CREATE TABLE `bookings` (
 -- Table structure for table `contact_messages`
 --
 
-CREATE TABLE `contact_messages` (
+DROP TABLE IF EXISTS `contact_messages`;
+CREATE TABLE IF NOT EXISTS `contact_messages` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `email` varchar(150) NOT NULL,
@@ -82,7 +92,8 @@ CREATE TABLE `contact_messages` (
 -- Table structure for table `countries`
 --
 
-CREATE TABLE `countries` (
+DROP TABLE IF EXISTS `countries`;
+CREATE TABLE IF NOT EXISTS `countries` (
   `id` int(11) NOT NULL,
   `iso_code` char(2) NOT NULL,
   `country_name` varchar(100) NOT NULL,
@@ -294,7 +305,8 @@ INSERT INTO `countries` (`id`, `iso_code`, `country_name`, `continent`) VALUES
 -- Table structure for table `enquiries`
 --
 
-CREATE TABLE `enquiries` (
+DROP TABLE IF EXISTS `enquiries`;
+CREATE TABLE IF NOT EXISTS `enquiries` (
   `id` int(11) NOT NULL,
   `user_id` int(11) DEFAULT NULL,
   `first_name` varchar(255) NOT NULL,
@@ -318,7 +330,8 @@ INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `m
 -- Table structure for table `flights`
 --
 
-CREATE TABLE `flights` (
+DROP TABLE IF EXISTS `flights`;
+CREATE TABLE IF NOT EXISTS `flights` (
   `id` int(11) NOT NULL,
   `airline_id` int(11) NOT NULL,
   `departure_airport_id` int(11) NOT NULL,
@@ -334,7 +347,8 @@ CREATE TABLE `flights` (
 -- Table structure for table `flight_bookings`
 --
 
-CREATE TABLE `flight_bookings` (
+DROP TABLE IF EXISTS `flight_bookings`;
+CREATE TABLE IF NOT EXISTS `flight_bookings` (
   `id` int(11) NOT NULL,
   `booking_id` int(11) NOT NULL,
   `flight_id` int(11) NOT NULL,
@@ -349,7 +363,8 @@ CREATE TABLE `flight_bookings` (
 -- Table structure for table `payments`
 --
 
-CREATE TABLE `payments` (
+DROP TABLE IF EXISTS `payments`;
+CREATE TABLE IF NOT EXISTS `payments` (
   `id` int(11) NOT NULL,
   `booking_id` int(11) NOT NULL,
   `payment_method_id` int(11) NOT NULL,
@@ -364,7 +379,8 @@ CREATE TABLE `payments` (
 -- Table structure for table `payment_methods`
 --
 
-CREATE TABLE `payment_methods` (
+DROP TABLE IF EXISTS `payment_methods`;
+CREATE TABLE IF NOT EXISTS `payment_methods` (
   `id` int(11) NOT NULL,
   `name` varchar(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -389,7 +405,8 @@ INSERT INTO `payment_methods` (`id`, `name`) VALUES
 -- Table structure for table `users`
 --
 
-CREATE TABLE `users` (
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE IF NOT EXISTS `users` (
   `id` int(11) NOT NULL,
   `first_name` varchar(255) NOT NULL,
   `last_name` varchar(255) NOT NULL,
