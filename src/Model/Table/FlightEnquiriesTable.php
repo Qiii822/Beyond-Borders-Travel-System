@@ -18,6 +18,8 @@ class FlightEnquiriesTable extends Table
         $this->setDisplayField('email');
         $this->setPrimaryKey('id');
 
+        $this->addBehavior('Timestamp');
+
         $this->belongsTo('Users');
         $this->hasMany('EnquiryGuests', [
             'foreignKey' => 'enquiry_id',

@@ -103,7 +103,12 @@
         </div>
 
         <div class="d-grid gap-3">
-            <button type="button" class="btn btn-primary btn-lg" disabled>Enquiry button (not implemented yet)</button>
+            <?php $infoQuery = ['from' => $from, 'to' => $to, 'depart' => $departure_date, 'return-date' => $return_date, 'airline_id' => $airline_id, 'seat_type' => $seat_type, 'passengers' => $passengers, 'max_price' => $max_price, 'selected_outbound' => $selectedOutboundFlight->id, 'trip_type' => $trip_type];
+            if (!empty($selectedReturnFlight)) {
+                $infoQuery['selected_return'] = $selectedReturnFlight->id;
+            }
+            ?>
+            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'information', '?' => $infoQuery]) ?>" class="btn btn-primary btn-lg">Continue to Information</a>
             <?php $backQuery = ['from' => $from, 'to' => $to, 'depart' => $departure_date, 'return-date' => $return_date, 'airline_id' => $airline_id, 'seat_type' => $seat_type, 'passengers' => $passengers, 'max_price' => $max_price, 'selected_outbound' => $selectedOutboundFlight->id, 'trip_type' => $trip_type];
             if (!empty($selectedReturnFlight)) {
                 $backQuery['selected_return'] = $selectedReturnFlight->id;

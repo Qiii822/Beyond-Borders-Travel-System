@@ -17,6 +17,8 @@ class FlightEnquiryFlightsTable extends Table
         $this->setDisplayField('id');
         $this->setPrimaryKey('id');
 
+        $this->addBehavior('Timestamp');
+
         $this->belongsTo('FlightEnquiries', [
             'foreignKey' => 'enquiry_id',
         ]);
