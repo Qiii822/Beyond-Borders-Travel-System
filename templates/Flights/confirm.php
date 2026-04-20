@@ -44,7 +44,7 @@
             </div>
         </div>
         
-        <h1 class="mb-4">Review your Journey</h1>
+        <h1 class="mb-4 flight-step-heading">Review your Journey</h1>
 
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
