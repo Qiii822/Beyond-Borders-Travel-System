@@ -18,6 +18,9 @@ class FlightsController extends AppController
     {
         parent::initialize();
 
+        // Load Turnstile component for CAPTCHA
+        $this->loadComponent('Turnstile');
+
         $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'information', 'confirmed', 'airportSuggestions']);
     }
 
@@ -589,6 +592,19 @@ class FlightsController extends AppController
         if (empty($selectedOutboundId)) {
             $this->Flash->error('Flight selection is missing. Please start over.');
             return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+        }
+
+        // Validate Turnstile response with CloudFlare
+        $turnstileToken = $this->request->getData('cf-turnstile-response');
+        if ($turnstileToken) {
+            $turnstileResponse = $this->Turnstile->validateTurnstile($turnstileToken, $this->request->clientIp());
+            // On failed validation, send user back to information page and try again
+            if (!$turnstileResponse || !$turnstileResponse['success']) {
+                $this->log('Turnstile Response Error: ' . json_encode($turnstileResponse));
+                $this->Flash->error('CAPTCHA challenge failed. Please try again.');
+
+                return $this->redirect($this->referer());
+            }
         }
 
         // Get user if logged in

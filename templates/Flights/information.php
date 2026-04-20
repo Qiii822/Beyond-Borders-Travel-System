@@ -16,6 +16,21 @@
  * @var bool $roundTrip
  * @var string $trip_type
  */
+
+use Cake\Core\Configure;
+
+// Turnstile script
+$this->Html->script('https://challenges.cloudflare.com/turnstile/v0/api.js', [
+    'block' => true,
+    'async' => true,
+    'defer' => true,
+]);
+
+$this->Html->meta([
+    'block' => true,
+    'link' => 'https://challenges.cloudflare.com',
+    'rel' => 'preconnect',
+]);
 ?>
 <section class="flight-information py-4">
     <div class="container">
@@ -233,10 +248,29 @@
             </div>
         </div>
 
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Security Verification</label>
+                    <div class="cf-turnstile"
+                         data-theme="light"
+                         data-callback="turnstileOnSuccess"
+                         data-error-callback="turnstileOnError"
+                         data-expired-callback="turnstileOnExpired"
+                         data-timeout-callback="turnstileOnTimeout"
+                         data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>">
+                    </div>
+                    <small id="turnstile-message" class="text-danger d-block mt-2" style="display:none"></small>
+                </div>
+            </div>
+        </div>
+
         <div class="d-grid gap-3">
             <?= $this->Form->button('Send Enquiry', [
                 'type' => 'submit',
-                'class' => 'btn btn-primary btn-lg'
+                'class' => 'btn btn-primary btn-lg',
+                'disabled' => true,
+                'id' => 'submit-button'
             ]) ?>
             <?php $backQuery = ['from' => $from, 'to' => $to, 'depart' => $departure_date, 'return-date' => $return_date, 'airline_id' => $airline_id, 'seat_type' => $seat_type, 'passengers' => $passengers, 'max_price' => $max_price, 'selected_outbound' => $selectedOutboundFlight->id, 'trip_type' => $trip_type];
             if (!empty($selectedReturnFlight)) {
@@ -249,3 +283,31 @@
         <?= $this->Form->end() ?>
     </div>
 </section>
+
+<script>
+    var turnstileMessageBlock = document.querySelector('#turnstile-message');
+    var submitButton = document.querySelector('#submit-button');
+
+    function turnstileOnSuccess(token) {
+        turnstileMessageBlock.style.display = 'none';
+        submitButton.removeAttribute('disabled');
+    }
+
+    function turnstileOnError() {
+        turnstileMessageBlock.style.display = 'block';
+        turnstileMessageBlock.innerText = "Challenge error. Please refresh and try again.";
+        submitButton.setAttribute('disabled', true);
+    }
+
+    function turnstileOnExpired() {
+        turnstileMessageBlock.style.display = 'block';
+        turnstileMessageBlock.innerText = "Challenge expired. Please validate again.";
+        submitButton.setAttribute('disabled', true);
+    }
+
+    function turnstileOnTimeout() {
+        turnstileMessageBlock.style.display = 'block';
+        turnstileMessageBlock.innerText = "Challenge timed out. Please try again.";
+        submitButton.setAttribute('disabled', true);
+    }
+</script>
