@@ -7,7 +7,7 @@ $userRole = $loggedIn ? $identity->get('roles') : null;
     <div class="cs-container">
         <!--Nav Logo-->
         <a href="<?= $this->Url->build('/') ?>" class="cs-logo" aria-label="Return to Travel Borders Home page">
-            Travel Borders Australia
+            Beyond Borders Travel
         </a>
         <!--Navigation List-->
         <nav class="cs-nav" aria-label="main navigation">
