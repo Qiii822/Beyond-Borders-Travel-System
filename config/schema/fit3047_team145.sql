@@ -354,7 +354,7 @@ ALTER TABLE `users`
 -- Constraints for table `airports`
 --
 ALTER TABLE `airports`
-  ADD CONSTRAINT `fk_airports_countries.contry_id` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
+  ADD CONSTRAINT `fk_airports_countries.country_id` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
 
 --
 -- Constraints for table `bookings`
