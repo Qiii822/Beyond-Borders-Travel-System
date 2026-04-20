@@ -19,6 +19,31 @@
 ?>
 <section class="flight-confirmation py-4">
     <div class="container">
+        <!-- Progress Indicator -->
+        <div class="progress-stepper mb-5">
+            <div class="progress-steps">
+                <div class="progress-step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Depart</div>
+                </div>
+                <div class="progress-line active"></div>
+                <div class="progress-step active">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Return</div>
+                </div>
+                <div class="progress-line active"></div>
+                <div class="progress-step active">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Review</div>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Enquire</div>
+                </div>
+            </div>
+        </div>
+        
         <h1 class="mb-4">Review your Journey</h1>
 
         <div class="card mb-4 shadow-sm">
