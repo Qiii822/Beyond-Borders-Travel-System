@@ -118,19 +118,6 @@ $this->Html->meta([
             'novalidate' => true
         ]) ?>
 
-        <!-- Hidden fields to pass flight selection data -->
-        <?= $this->Form->hidden('from', ['value' => $from]) ?>
-        <?= $this->Form->hidden('to', ['value' => $to]) ?>
-        <?= $this->Form->hidden('departure_date', ['value' => $departure_date]) ?>
-        <?= $this->Form->hidden('return_date', ['value' => $return_date]) ?>
-        <?= $this->Form->hidden('seat_type', ['value' => $seat_type]) ?>
-        <?= $this->Form->hidden('passengers', ['value' => $passengers]) ?>
-        <?= $this->Form->hidden('airline_id', ['value' => $airline_id]) ?>
-        <?= $this->Form->hidden('max_price', ['value' => $max_price]) ?>
-        <?= $this->Form->hidden('selected_outbound', ['value' => $selectedOutboundFlight->id]) ?>
-        <?= $this->Form->hidden('selected_return', ['value' => $selectedReturnFlight ? $selectedReturnFlight->id : '']) ?>
-        <?= $this->Form->hidden('trip_type', ['value' => $trip_type]) ?>
-
         <div class="card mb-4 shadow-sm">
             <div class="card-header">
                 <h5 class="mb-0">Lead Traveler Information</h5>
@@ -272,12 +259,7 @@ $this->Html->meta([
                 'disabled' => true,
                 'id' => 'submit-button'
             ]) ?>
-            <?php $backQuery = ['from' => $from, 'to' => $to, 'depart' => $departure_date, 'return-date' => $return_date, 'airline_id' => $airline_id, 'seat_type' => $seat_type, 'passengers' => $passengers, 'max_price' => $max_price, 'selected_outbound' => $selectedOutboundFlight->id, 'trip_type' => $trip_type];
-            if (!empty($selectedReturnFlight)) {
-                $backQuery['selected_return'] = $selectedReturnFlight->id;
-            }
-            ?>
-            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm', '?' => $backQuery]) ?>" class="btn btn-outline-secondary">Back to Review</a>
+            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm']) ?>" class="btn btn-outline-secondary">Back to Review</a>
         </div>
 
         <?= $this->Form->end() ?>

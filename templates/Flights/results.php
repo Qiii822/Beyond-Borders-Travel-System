@@ -148,7 +148,7 @@
                                             </div>
                                         </div>
                                         <div class="flight-card-action d-flex align-items-end">
-                                            <?php $selectQuery = $searchQueryParams;
+                                            <?php $selectQuery = [];
                                             $selectQuery['selected_outbound'] = $flight->id;
                                             if (!empty($selectedReturnId)) {
                                                 $selectQuery['selected_return'] = $selectedReturnId;
@@ -211,7 +211,7 @@
                                                 </div>
                                             </div>
                                             <div class="flight-card-action d-flex align-items-end">
-                                                <?php $selectQuery = $searchQueryParams;
+                                                <?php $selectQuery = [];
                                                 if (!empty($selectedOutboundId)) {
                                                     $selectQuery['selected_outbound'] = $selectedOutboundId;
                                                 }
