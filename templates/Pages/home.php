@@ -85,6 +85,21 @@ $deals = [
                     </div>
                     <div class="row">
                         <div class="form-group col-md align-items-start flex-column">
+                            <label class="d-inline-flex">Trip Type</label>
+                            <div class="d-flex">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="trip_type" id="return-trip" value="return" checked>
+                                    <label class="form-check-label" for="return-trip">Return Trip</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="trip_type" id="one-way" value="one-way">
+                                    <label class="form-check-label" for="one-way">One-Way</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md align-items-start flex-column">
                             <label for="departure-date" class=" d-inline-flex">Depart</label>
                             <input type="date" class="form-control" id="departure-date" name="depart"
                                    onkeydown="return false">
@@ -165,6 +180,34 @@ $deals = [
         </div>
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const returnTripRadio = document.getElementById('return-trip');
+    const oneWayRadio = document.getElementById('one-way');
+    const returnDateInput = document.getElementById('return-date');
+    const returnLabel = returnDateInput.previousElementSibling;
+
+    function toggleReturnDate() {
+        if (oneWayRadio.checked) {
+            returnDateInput.disabled = true;
+            returnDateInput.style.opacity = '0.5';
+            returnLabel.style.opacity = '0.5';
+            returnDateInput.value = '';
+        } else {
+            returnDateInput.disabled = false;
+            returnDateInput.style.opacity = '1';
+            returnLabel.style.opacity = '1';
+        }
+    }
+
+    returnTripRadio.addEventListener('change', toggleReturnDate);
+    oneWayRadio.addEventListener('change', toggleReturnDate);
+
+    // Initial check
+    toggleReturnDate();
+});
+</script>
 
 <?php $this->end(); ?>
 

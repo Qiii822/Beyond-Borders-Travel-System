@@ -18,7 +18,7 @@ class FlightsController extends AppController
     {
         parent::initialize();
 
-        $this->Authentication->allowUnauthenticated(['search', 'results', 'airportSuggestions']);
+        $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'airportSuggestions']);
     }
 
     public function results()
@@ -33,23 +33,24 @@ class FlightsController extends AppController
         $seat_type = $query['seat_type'] ?? '';
         $max_price = $query['max_price'] ?? '';
         $passengers = $query['passengers'] ?? '1';
+        $selectedOutboundId = $query['selected_outbound'] ?? null;
+        $selectedReturnId = $query['selected_return'] ?? null;
         $invalidMessage = '';
 
-        $airports = $this->fetchTable('Airports');
+        $parseAirportCode = function (string $value) {
+            if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
+                return $matches[1];
+            }
+            return '';
+        };
 
         if (empty($from) || empty($to)) {
             $invalidMessage = 'Please select both departure and arrival airports.';
         }
 
-        $fromCode = null;
-        if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($from)), $matches)) {
-            $fromCode = $matches[1];
-        }
-
-        $toCode = null;
-        if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($to)), $matches)) {
-            $toCode = $matches[1];
-        }
+        $airports = $this->fetchTable('Airports');
+        $fromCode = $parseAirportCode($from);
+        $toCode = $parseAirportCode($to);
 
         $fromAirport = null;
         $toAirport = null;
@@ -75,38 +76,27 @@ class FlightsController extends AppController
             }
         }
 
-        $fromCode = null;
-        if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($from)), $matches)) {
-            $fromCode = $matches[1];
-        }
-
-        $toCode = null;
-        if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($to)), $matches)) {
-            $toCode = $matches[1];
-        }
-
-        $fromAirport = $airports->find()
-            ->where(['OR' => [
-                'code' => $fromCode ?: strtoupper(trim($from)),
-                'name LIKE' => '%' . trim($from) . '%',
-                'city LIKE' => '%' . trim($from) . '%',
-            ]])
-            ->first();
-
-        $toAirport = $airports->find()
-            ->where(['OR' => [
-                'code' => $toCode ?: strtoupper(trim($to)),
-                'name LIKE' => '%' . trim($to) . '%',
-                'city LIKE' => '%' . trim($to) . '%',
-            ]])
-            ->first();
-
         $flightsTable = $this->fetchTable('Flights');
+        $trip_type = $query['trip_type'] ?? 'return';
+        $roundTrip = $trip_type === 'return';
+        $step = $query['step'] ?? 'departure';
+        if (!in_array($step, ['departure', 'return', 'review'], true)) {
+            $step = 'departure';
+        }
+        if ($step === 'return' && (empty($selectedOutboundId) || !$roundTrip)) {
+            $step = 'departure';
+        }
+        if ($step === 'review' && (empty($selectedOutboundId) || ($roundTrip && empty($selectedReturnId)))) {
+            $step = 'departure';
+        }
 
-        if ($invalidMessage !== '') {
-            $flights = $flightsTable->find()->where(['1 = 0'])->all();
-        } else {
-            $flights = $flightsTable->find()
+        $outboundFlights = $flightsTable->find()->where(['1 = 0'])->all();
+        $returnFlights = $flightsTable->find()->where(['1 = 0'])->all();
+        $selectedOutboundFlight = null;
+        $selectedReturnFlight = null;
+
+        if ($invalidMessage === '') {
+            $outboundQuery = $flightsTable->find()
                 ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
                 ->where([
                     'departure_airport_id' => $fromAirport->id,
@@ -116,31 +106,71 @@ class FlightsController extends AppController
             if (!empty($departure_date)) {
                 $departureStart = $departure_date . ' 00:00:00';
                 $departureEnd = $departure_date . ' 23:59:59';
-                $flights->andWhere([
+                $outboundQuery->andWhere([
                     'departure_time >=' => $departureStart,
                     'departure_time <=' => $departureEnd,
                 ]);
             }
 
-            if (!empty($return_date)) {
-                $returnDate = new DateTimeImmutable($return_date);
-                $returnStart = $returnDate->modify('-1 day')->format('Y-m-d 00:00:00');
-                $returnEnd = $returnDate->modify('+1 day')->format('Y-m-d 23:59:59');
-                $flights->andWhere([
-                    'arrival_time >=' => $returnStart,
-                    'arrival_time <=' => $returnEnd,
-                ]);
-            }
-
             if (!empty($airline_id)) {
-                $flights->andWhere(['airline_id' => $airline_id]);
+                $outboundQuery->andWhere(['airline_id' => $airline_id]);
             }
 
             if (!empty($max_price)) {
-                $flights->andWhere(['price <=' => $max_price]);
+                $outboundQuery->andWhere(['price <=' => $max_price]);
             }
 
-            $flights = $flights->order(['departure_time' => 'ASC'])->all();
+            $outboundFlights = $outboundQuery->order(['departure_time' => 'ASC'])->all();
+
+            if ($roundTrip) {
+                $returnQuery = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where([
+                        'departure_airport_id' => $toAirport->id,
+                        'arrival_airport_id' => $fromAirport->id,
+                    ]);
+
+                if (!empty($return_date)) {
+                    $returnStart = $return_date . ' 00:00:00';
+                    $returnEnd = $return_date . ' 23:59:59';
+                    $returnQuery->andWhere([
+                        'departure_time >=' => $returnStart,
+                        'departure_time <=' => $returnEnd,
+                    ]);
+                }
+
+                if (!empty($airline_id)) {
+                    $returnQuery->andWhere(['airline_id' => $airline_id]);
+                }
+
+                if (!empty($max_price)) {
+                    $returnQuery->andWhere(['price <=' => $max_price]);
+                }
+
+                $returnFlights = $returnQuery->order(['departure_time' => 'ASC'])->all();
+            }
+
+            if (!empty($selectedOutboundId)) {
+                $selectedOutboundFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where([
+                        'Flights.id' => $selectedOutboundId,
+                        'departure_airport_id' => $fromAirport->id,
+                        'arrival_airport_id' => $toAirport->id,
+                    ])
+                    ->first();
+            }
+
+            if ($roundTrip && !empty($selectedReturnId)) {
+                $selectedReturnFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where([
+                        'Flights.id' => $selectedReturnId,
+                        'departure_airport_id' => $toAirport->id,
+                        'arrival_airport_id' => $fromAirport->id,
+                    ])
+                    ->first();
+            }
         }
 
         $airlineOptions = $this->fetchTable('Airlines')
@@ -171,8 +201,21 @@ class FlightsController extends AppController
         $from_label = $airportOptions[$fromCode] ?? $from;
         $to_label = $airportOptions[$toCode] ?? $to;
 
+        $searchQueryParams = [
+            'from' => $from,
+            'to' => $to,
+            'depart' => $departure_date,
+            'return-date' => $return_date,
+            'airline_id' => $airline_id,
+            'seat_type' => $seat_type,
+            'passengers' => $passengers,
+            'max_price' => $max_price,
+            'trip_type' => $trip_type,
+        ];
+
         $this->set(compact(
-            'flights',
+            'outboundFlights',
+            'returnFlights',
             'from',
             'to',
             'from_label',
@@ -186,7 +229,15 @@ class FlightsController extends AppController
             'airportOptions',
             'airlineOptions',
             'priceScale',
-            'invalidMessage'
+            'invalidMessage',
+            'selectedOutboundId',
+            'selectedReturnId',
+            'selectedOutboundFlight',
+            'selectedReturnFlight',
+            'roundTrip',
+            'step',
+            'searchQueryParams',
+            'trip_type'
         ));
     }
 
@@ -235,13 +286,138 @@ class FlightsController extends AppController
         }
 
         $params = [];
-        foreach (['from', 'to', 'depart', 'return-date', 'airline_id', 'seat_type', 'passengers', 'max_price'] as $field) {
+        foreach (['from', 'to', 'depart', 'return-date', 'airline_id', 'seat_type', 'passengers', 'max_price', 'trip_type'] as $field) {
             if (isset($query[$field]) && $query[$field] !== '') {
                 $params[$field] = $query[$field];
             }
         }
 
         return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $params]);
+    }
+
+    public function confirm()
+    {
+        $query = $this->request->getQuery();
+
+        $from = $query['from'] ?? $query['from_label'] ?? '';
+        $to = $query['to'] ?? $query['to_label'] ?? '';
+        $departure_date = $query['depart'] ?? '';
+        $return_date = $query['return-date'] ?? '';
+        $airline_id = $query['airline_id'] ?? '';
+        $seat_type = $query['seat_type'] ?? '';
+        $passengers = $query['passengers'] ?? '1';
+        $selectedOutboundId = $query['selected_outbound'] ?? null;
+        $selectedReturnId = $query['selected_return'] ?? null;
+        $max_price = $query['max_price'] ?? '';
+        $trip_type = $query['trip_type'] ?? 'return';
+
+        if (empty($from) || empty($to) || empty($selectedOutboundId)) {
+            $this->Flash->error('Please select at least an outbound flight before confirming.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+        }
+
+        $parseAirportCode = function (string $value) {
+            if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
+                return $matches[1];
+            }
+            return '';
+        };
+
+        $airports = $this->fetchTable('Airports');
+        $fromCode = $parseAirportCode($from);
+        $toCode = $parseAirportCode($to);
+
+        $fromAirport = $airports->find()
+            ->where(['OR' => [
+                'code' => $fromCode ?: strtoupper(trim($from)),
+                'name LIKE' => '%' . trim($from) . '%',
+                'city LIKE' => '%' . trim($from) . '%',
+            ]])
+            ->first();
+
+        $toAirport = $airports->find()
+            ->where(['OR' => [
+                'code' => $toCode ?: strtoupper(trim($to)),
+                'name LIKE' => '%' . trim($to) . '%',
+                'city LIKE' => '%' . trim($to) . '%',
+            ]])
+            ->first();
+
+        if (!$fromAirport || !$toAirport) {
+            $this->Flash->error('Invalid airport selection. Please choose valid departure and arrival airports.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+        }
+
+        $flightsTable = $this->fetchTable('Flights');
+        $roundTrip = $trip_type === 'return';
+
+        $selectedOutboundFlight = $flightsTable->find()
+            ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+            ->where([
+                'Flights.id' => $selectedOutboundId,
+                'departure_airport_id' => $fromAirport->id,
+                'arrival_airport_id' => $toAirport->id,
+            ])
+            ->first();
+
+        if (!$selectedOutboundFlight) {
+            $this->Flash->error('Outbound flight selection is invalid. Please choose a different flight.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+        }
+
+        $selectedReturnFlight = null;
+        $selectionIncomplete = false;
+        if ($roundTrip) {
+            if (empty($selectedReturnId)) {
+                $selectionIncomplete = true;
+            } else {
+                $selectedReturnFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where([
+                        'Flights.id' => $selectedReturnId,
+                        'departure_airport_id' => $toAirport->id,
+                        'arrival_airport_id' => $fromAirport->id,
+                    ])
+                    ->first();
+
+                if (!$selectedReturnFlight) {
+                    $this->Flash->error('Return flight selection is invalid. Please choose a different return flight.');
+                    return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+                }
+            }
+        }
+
+        $airportOptions = $airports
+            ->find()
+            ->select(['id', 'name', 'city', 'code'])
+            ->order(['city' => 'ASC', 'name' => 'ASC'])
+            ->enableHydration(false)
+            ->all()
+            ->combine('code', function ($row) {
+                return trim($row['city'] . ' - ' . $row['name'] . ' (' . $row['code'] . ')');
+            })
+            ->toArray();
+
+        $from_label = $airportOptions[$fromCode] ?? $from;
+        $to_label = $airportOptions[$toCode] ?? $to;
+
+        $this->set(compact(
+            'from',
+            'to',
+            'from_label',
+            'to_label',
+            'departure_date',
+            'return_date',
+            'seat_type',
+            'passengers',
+            'airline_id',
+            'max_price',
+            'selectedOutboundFlight',
+            'selectedReturnFlight',
+            'roundTrip',
+            'selectionIncomplete',
+            'trip_type'
+        ));
     }
 
     public function airportSuggestions()
