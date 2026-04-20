@@ -69,6 +69,9 @@ class PagesController extends AppController
 
         $this->set(compact('page', 'subpage'));
 
+        $query = $this->request->getQuery();
+        $this->set(compact('query'));
+
         if ($page === 'home') {
             $airportOptions = $this->fetchTable('Airports')
                 ->find()
