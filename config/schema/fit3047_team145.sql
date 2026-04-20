@@ -66,20 +66,6 @@ CREATE TABLE IF NOT EXISTS `bookings` (
 
 -- --------------------------------------------------------
 
---
--- Table structure for table `contact_messages`
---
-
-DROP TABLE IF EXISTS `contact_messages`;
-CREATE TABLE IF NOT EXISTS `contact_messages` (
-  `id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `email` varchar(150) NOT NULL,
-  `subject` varchar(200) DEFAULT NULL,
-  `message` text NOT NULL,
-  `created` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
 -- --------------------------------------------------------
 
 --
@@ -108,14 +94,79 @@ CREATE TABLE IF NOT EXISTS `general_enquiries` (
   `last_name` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `date` datetime NOT NULL
+  `status` enum('pending','reviewed') NOT NULL DEFAULT 'pending',
+  `date` datetime NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `flights`
+-- Table structure for table `flight_enquiries`
 --
+
+DROP TABLE IF EXISTS `flight_enquiries`;
+CREATE TABLE IF NOT EXISTS `flight_enquiries` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `first_name` varchar(255) NOT NULL,
+  `last_name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `cabin_type` varchar(50) NOT NULL,
+  `trip_type` enum('one-way','return') NOT NULL DEFAULT 'return',
+  `number_of_passengers` int(11) NOT NULL DEFAULT 1,
+  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
+  `special_requests` text,
+  `date` datetime NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `enquiry_guests`
+--
+
+DROP TABLE IF EXISTS `enquiry_guests`;
+CREATE TABLE IF NOT EXISTS `enquiry_guests` (
+  `id` int(11) NOT NULL,
+  `enquiry_id` int(11) NOT NULL,
+  `first_name` varchar(255) NOT NULL,
+  `last_name` varchar(255) NOT NULL,
+  `date_of_birth` date NOT NULL,
+  `gender` enum('male','female','prefer not to say') NOT NULL,
+  `seat_preference` varchar(50),
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `flight_enquiry_flights`
+--
+
+DROP TABLE IF EXISTS `flight_enquiry_flights`;
+CREATE TABLE IF NOT EXISTS `flight_enquiry_flights` (
+  `id` int(11) NOT NULL,
+  `enquiry_id` int(11) NOT NULL,
+  `outbound_flight_id` int(11),
+  `return_flight_id` int(11),
+  `outbound_airline_name` varchar(255),
+  `outbound_departure_airport` char(3),
+  `outbound_arrival_airport` char(3),
+  `outbound_departure_time` datetime,
+  `outbound_arrival_time` datetime,
+  `outbound_price` decimal(10,2),
+  `return_airline_name` varchar(255),
+  `return_departure_airport` char(3),
+  `return_arrival_airport` char(3),
+  `return_departure_time` datetime,
+  `return_arrival_time` datetime,
+  `return_price` decimal(10,2),
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS `flights`;
 CREATE TABLE IF NOT EXISTS `flights` (
@@ -174,22 +225,38 @@ ALTER TABLE `bookings`
   ADD KEY `user_id` (`user_id`);
 
 --
--- Indexes for table `contact_messages`
+-- Indexes for table `enquiry_guests`
 --
-ALTER TABLE `contact_messages`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE `enquiry_guests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `enquiry_id` (`enquiry_id`);
+
+--
+-- Indexes for table `flight_enquiry_flights`
+--
+ALTER TABLE `flight_enquiry_flights`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `enquiry_id` (`enquiry_id`),
+  ADD KEY `outbound_flight_id` (`outbound_flight_id`),
+  ADD KEY `return_flight_id` (`return_flight_id`);
 
 --
 -- Indexes for table `countries`
 --
 ALTER TABLE `countries`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `iso_code` (`iso_code`);
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `general_enquiries`
 --
 ALTER TABLE `general_enquiries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `flight_enquiries`
+--
+ALTER TABLE `flight_enquiries`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
 
@@ -232,22 +299,34 @@ ALTER TABLE `bookings`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `contact_messages`
---
-ALTER TABLE `contact_messages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `countries`
 --
 ALTER TABLE `countries`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=194;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `general_enquiries`
 --
 ALTER TABLE `general_enquiries`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `flight_enquiries`
+--
+ALTER TABLE `flight_enquiries`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `enquiry_guests`
+--
+ALTER TABLE `enquiry_guests`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `flight_enquiry_flights`
+--
+ALTER TABLE `flight_enquiry_flights`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `flights`
@@ -259,7 +338,7 @@ ALTER TABLE `flights`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- Constraints for dumped tables
@@ -282,6 +361,26 @@ ALTER TABLE `bookings`
 --
 ALTER TABLE `general_enquiries`
   ADD CONSTRAINT `fk_users_general_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `flight_enquiries`
+--
+ALTER TABLE `flight_enquiries`
+  ADD CONSTRAINT `fk_users_flight_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `enquiry_guests`
+--
+ALTER TABLE `enquiry_guests`
+  ADD CONSTRAINT `fk_flight_enquiries_enquiry_guests.enquiry_id` FOREIGN KEY (`enquiry_id`) REFERENCES `flight_enquiries` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `flight_enquiry_flights`
+--
+ALTER TABLE `flight_enquiry_flights`
+  ADD CONSTRAINT `fk_flight_enquiries_flight_enquiry_flights.enquiry_id` FOREIGN KEY (`enquiry_id`) REFERENCES `flight_enquiries` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_flights_flight_enquiry_flights.outbound_flight_id` FOREIGN KEY (`outbound_flight_id`) REFERENCES `flights` (`id`),
+  ADD CONSTRAINT `fk_flights_flight_enquiry_flights.return_flight_id` FOREIGN KEY (`return_flight_id`) REFERENCES `flights` (`id`);
 
 --
 -- Constraints for table `flights`

@@ -18,7 +18,10 @@ class FlightsController extends AppController
     {
         parent::initialize();
 
-        $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'airportSuggestions']);
+        // Load Turnstile component for CAPTCHA
+        $this->loadComponent('Turnstile');
+
+        $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'information', 'confirmed', 'airportSuggestions']);
     }
 
     private function _parseAirportCode(string $value): string
@@ -462,5 +465,238 @@ class FlightsController extends AppController
         ]));
 
         return $this->response;
+    }
+
+    public function information()
+    {
+        $query = $this->request->getQuery();
+
+        $from = $query['from'] ?? $query['from_label'] ?? '';
+        $to = $query['to'] ?? $query['to_label'] ?? '';
+        $departure_date = $query['depart'] ?? '';
+        $return_date = $query['return-date'] ?? '';
+        $airline_id = $query['airline_id'] ?? '';
+        $seat_type = $query['seat_type'] ?? '';
+        $passengers = $query['passengers'] ?? '1';
+        $selectedOutboundId = $query['selected_outbound'] ?? null;
+        $selectedReturnId = $query['selected_return'] ?? null;
+        $max_price = $query['max_price'] ?? '';
+        $trip_type = $query['trip_type'] ?? 'return';
+
+        if (empty($from) || empty($to) || empty($selectedOutboundId)) {
+            $this->Flash->error('Please select at least an outbound flight before entering information.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+        }
+
+        [$fromAirport, $toAirport, $fromCode, $toCode] = $this->_parseAndValidateAirports($from, $to);
+
+        if (!$fromAirport || !$toAirport) {
+            $this->Flash->error('Invalid airport selection. Please choose valid departure and arrival airports.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+        }
+
+        $flightsTable = $this->fetchTable('Flights');
+        $roundTrip = $trip_type === 'return';
+
+        $selectedOutboundFlight = $flightsTable->find()
+            ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+            ->where([
+                'Flights.id' => $selectedOutboundId,
+                'departure_airport_id' => $fromAirport->id,
+                'arrival_airport_id' => $toAirport->id,
+            ])
+            ->first();
+
+        if (!$selectedOutboundFlight) {
+            $this->Flash->error('Outbound flight selection is invalid. Please choose a different flight.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+        }
+
+        $selectedReturnFlight = null;
+        if ($roundTrip) {
+            if (empty($selectedReturnId)) {
+                $this->Flash->error('Return flight selection is required for round-trip journeys.');
+                return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+            } else {
+                $selectedReturnFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where([
+                        'Flights.id' => $selectedReturnId,
+                        'departure_airport_id' => $toAirport->id,
+                        'arrival_airport_id' => $fromAirport->id,
+                    ])
+                    ->first();
+
+                if (!$selectedReturnFlight) {
+                    $this->Flash->error('Return flight selection is invalid. Please choose a different return flight.');
+                    return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+                }
+            }
+        }
+
+        $airportOptions = $this->fetchTable('Airports')
+            ->find()
+            ->select(['id', 'name', 'city', 'code'])
+            ->order(['city' => 'ASC', 'name' => 'ASC'])
+            ->enableHydration(false)
+            ->all()
+            ->combine('code', function ($row) {
+                return trim($row['city'] . ' - ' . $row['name'] . ' (' . $row['code'] . ')');
+            })
+            ->toArray();
+
+        $from_label = $airportOptions[$fromCode] ?? $from;
+        $to_label = $airportOptions[$toCode] ?? $to;
+
+        $this->set(compact(
+            'from',
+            'to',
+            'from_label',
+            'to_label',
+            'departure_date',
+            'return_date',
+            'seat_type',
+            'passengers',
+            'airline_id',
+            'max_price',
+            'selectedOutboundFlight',
+            'selectedReturnFlight',
+            'roundTrip',
+            'trip_type'
+        ));
+    }
+
+    public function confirmed()
+    {
+        $this->request->allowMethod(['post']);
+
+        $data = $this->request->getData();
+
+        // Extract flight selection data
+        $from = $data['from'] ?? '';
+        $to = $data['to'] ?? '';
+        $departure_date = $data['departure_date'] ?? '';
+        $return_date = $data['return_date'] ?? '';
+        $seat_type = $data['seat_type'] ?? '';
+        $passengers = (int)($data['passengers'] ?? 1);
+        $selectedOutboundId = $data['selected_outbound'] ?? null;
+        $selectedReturnId = $data['selected_return'] ?? null;
+        $trip_type = $data['trip_type'] ?? 'return';
+
+        // Validate required fields
+        if (empty($data['first_name']) || empty($data['last_name']) || empty($data['email'])) {
+            $this->Flash->error('Please provide your name and email address.');
+            return $this->redirect($this->referer());
+        }
+
+        if (empty($selectedOutboundId)) {
+            $this->Flash->error('Flight selection is missing. Please start over.');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+        }
+
+        // Validate Turnstile response with CloudFlare
+        $turnstileToken = $this->request->getData('cf-turnstile-response');
+        if ($turnstileToken) {
+            $turnstileResponse = $this->Turnstile->validateTurnstile($turnstileToken, $this->request->clientIp());
+            // On failed validation, send user back to information page and try again
+            if (!$turnstileResponse || !$turnstileResponse['success']) {
+                $this->log('Turnstile Response Error: ' . json_encode($turnstileResponse));
+                $this->Flash->error('CAPTCHA challenge failed. Please try again.');
+
+                return $this->redirect($this->referer());
+            }
+        }
+
+        // Get user if logged in
+        $userId = null;
+        if ($this->Authentication->getIdentity()) {
+            $userId = $this->Authentication->getIdentity()->get('id');
+        }
+
+        // Create the flight enquiry
+        $flightEnquiriesTable = $this->fetchTable('FlightEnquiries');
+        $enquiry = $flightEnquiriesTable->newEntity([
+            'user_id' => $userId,
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
+            'email' => $data['email'],
+            'cabin_type' => $seat_type ?: 'economy',
+            'trip_type' => $trip_type,
+            'number_of_passengers' => $passengers,
+            'status' => 'pending',
+            'special_requests' => $data['special_requests'] ?? null,
+            'date' => date('Y-m-d H:i:s'),
+        ]);
+
+        // Save the enquiry
+        if (!$flightEnquiriesTable->save($enquiry)) {
+            $this->Flash->error('There was an error saving your enquiry. Please try again.');
+            return $this->redirect($this->referer());
+        }
+
+        // Save flight details
+        $flightEnquiryFlightsTable = $this->fetchTable('FlightEnquiryFlights');
+        $flightsTable = $this->fetchTable('Flights');
+
+        // Get outbound flight details
+        $outboundFlight = $flightsTable->find()
+            ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+            ->where(['Flights.id' => $selectedOutboundId])
+            ->first();
+
+        if ($outboundFlight) {
+            $outboundFlightData = $flightEnquiryFlightsTable->newEntity([
+                'enquiry_id' => $enquiry->id,
+                'outbound_flight_id' => $outboundFlight->id,
+                'outbound_airline_name' => $outboundFlight->airline->name,
+                'outbound_departure_airport' => $outboundFlight->departure_airport->code,
+                'outbound_arrival_airport' => $outboundFlight->arrival_airport->code,
+                'outbound_departure_time' => $outboundFlight->departure_time,
+                'outbound_arrival_time' => $outboundFlight->arrival_time,
+                'outbound_price' => $outboundFlight->price,
+            ]);
+
+            // Add return flight if round trip
+            if ($trip_type === 'return' && $selectedReturnId) {
+                $returnFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where(['Flights.id' => $selectedReturnId])
+                    ->first();
+
+                if ($returnFlight) {
+                    $outboundFlightData->return_flight_id = $returnFlight->id;
+                    $outboundFlightData->return_airline_name = $returnFlight->airline->name;
+                    $outboundFlightData->return_departure_airport = $returnFlight->departure_airport->code;
+                    $outboundFlightData->return_arrival_airport = $returnFlight->arrival_airport->code;
+                    $outboundFlightData->return_departure_time = $returnFlight->departure_time;
+                    $outboundFlightData->return_arrival_time = $returnFlight->arrival_time;
+                    $outboundFlightData->return_price = $returnFlight->price;
+                }
+            }
+
+            $flightEnquiryFlightsTable->save($outboundFlightData);
+        }
+
+        // Save guest information
+        if (isset($data['guests']) && is_array($data['guests'])) {
+            $enquiryGuestsTable = $this->fetchTable('EnquiryGuests');
+
+            foreach ($data['guests'] as $guestData) {
+                if (!empty($guestData['first_name']) && !empty($guestData['last_name'])) {
+                    $guest = $enquiryGuestsTable->newEntity([
+                        'enquiry_id' => $enquiry->id,
+                        'first_name' => $guestData['first_name'],
+                        'last_name' => $guestData['last_name'],
+                        'date_of_birth' => $guestData['date_of_birth'] ?? null,
+                        'gender' => $guestData['gender'] ?? null,
+                        'seat_preference' => $guestData['seat_preference'] ?? null,
+                    ]);
+
+                    $enquiryGuestsTable->save($guest);
+                }
+            }
+        }
+
+        $this->set(compact('enquiry'));
     }
 }

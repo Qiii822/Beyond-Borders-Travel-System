@@ -7,10 +7,18 @@
 
         <div class="admin-dashboard-grid">
             <div class="admin-card">
-                <h2>Manage Enquiries</h2>
+                <h2>Manage General Enquiries</h2>
                 <p>View customer enquiries, check messages, and manage enquiry records.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Enquiries', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Enquiries
+                    Open General Enquiries
+                </a>
+            </div>
+
+            <div class="admin-card">
+                <h2>Manage Flight Enquiries</h2>
+                <p>View flight enquiries, passenger details, and manage booking enquiries.</p>
+                <a href="<?= $this->Url->build(['controller' => 'FlightEnquiries', 'action' => 'index']) ?>" class="primary-btn">
+                    Open Flight Enquiries
                 </a>
             </div>
 

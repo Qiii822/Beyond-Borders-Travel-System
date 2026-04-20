@@ -39,11 +39,12 @@ class EnquiriesTable extends Table
     {
         parent::initialize($config);
 
-        $this->setTable('enquiries');
+        $this->setTable('general_enquiries');
         $this->setDisplayField('email');
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->belongsTo('Users');
     }
 
     /**
@@ -77,6 +78,10 @@ class EnquiriesTable extends Table
             ->notEmptyString('message')
             ->minLength('message', 10, 'Message must be at least 10 characters long')
             ->maxLength('message', 300, 'Message must not exceed 300 characters');
+
+        $validator
+            ->inList('status', ['pending', 'reviewed'], 'Invalid status')
+            ->notEmptyString('status');
 
         return $validator;
     }

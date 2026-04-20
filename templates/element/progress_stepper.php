@@ -27,7 +27,8 @@ $steps = [
     1 => ['label' => 'Depart', 'show' => true],
     2 => ['label' => 'Return', 'show' => $roundTrip],
     3 => ['label' => 'Review', 'show' => true],
-    4 => ['label' => 'Enquire', 'show' => true],
+    4 => ['label' => 'Information', 'show' => true],
+    5 => ['label' => 'Confirm', 'show' => true],
 ];
 
 // Filter out steps that shouldn't be shown
