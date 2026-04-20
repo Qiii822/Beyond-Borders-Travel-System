@@ -97,11 +97,11 @@ CREATE TABLE IF NOT EXISTS `countries` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `enquiries`
+-- Table structure for table `general_enquiries`
 --
 
-DROP TABLE IF EXISTS `enquiries`;
-CREATE TABLE IF NOT EXISTS `enquiries` (
+DROP TABLE IF EXISTS `general_enquiries`;
+CREATE TABLE IF NOT EXISTS `general_enquiries` (
   `id` int(11) NOT NULL,
   `user_id` int(11) DEFAULT NULL,
   `first_name` varchar(255) NOT NULL,
@@ -126,50 +126,6 @@ CREATE TABLE IF NOT EXISTS `flights` (
   `departure_time` datetime NOT NULL,
   `arrival_time` datetime NOT NULL,
   `price` decimal(10,0) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `flight_bookings`
---
-
-DROP TABLE IF EXISTS `flight_bookings`;
-CREATE TABLE IF NOT EXISTS `flight_bookings` (
-  `id` int(11) NOT NULL,
-  `booking_id` int(11) NOT NULL,
-  `flight_id` int(11) NOT NULL,
-  `seat_number` varchar(5) NOT NULL,
-  `passenger_name` varchar(255) NOT NULL,
-  `price` decimal(10,0) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `payments`
---
-
-DROP TABLE IF EXISTS `payments`;
-CREATE TABLE IF NOT EXISTS `payments` (
-  `id` int(11) NOT NULL,
-  `booking_id` int(11) NOT NULL,
-  `payment_method_id` int(11) NOT NULL,
-  `amount` decimal(10,0) NOT NULL,
-  `status` enum('not paid','paid','waiting','cancelled','completed') DEFAULT 'waiting',
-  `date` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `payment_methods`
---
-
-DROP TABLE IF EXISTS `payment_methods`;
-CREATE TABLE IF NOT EXISTS `payment_methods` (
-  `id` int(11) NOT NULL,
-  `name` varchar(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -231,9 +187,9 @@ ALTER TABLE `countries`
   ADD UNIQUE KEY `iso_code` (`iso_code`);
 
 --
--- Indexes for table `enquiries`
+-- Indexes for table `general_enquiries`
 --
-ALTER TABLE `enquiries`
+ALTER TABLE `general_enquiries`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
 
@@ -245,29 +201,6 @@ ALTER TABLE `flights`
   ADD KEY `airline_id` (`airline_id`),
   ADD KEY `departure_airport_id` (`departure_airport_id`),
   ADD KEY `arrival_airport_id` (`arrival_airport_id`);
-
---
--- Indexes for table `flight_bookings`
---
-ALTER TABLE `flight_bookings`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `booking_id` (`booking_id`),
-  ADD KEY `flight_id` (`flight_id`);
-
---
--- Indexes for table `payments`
---
-ALTER TABLE `payments`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `booking_id` (`booking_id`),
-  ADD KEY `payment_method_id` (`payment_method_id`);
-
---
--- Indexes for table `payment_methods`
---
-ALTER TABLE `payment_methods`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`);
 
 --
 -- Indexes for table `users`
@@ -311,9 +244,9 @@ ALTER TABLE `countries`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=194;
 
 --
--- AUTO_INCREMENT for table `enquiries`
+-- AUTO_INCREMENT for table `general_enquiries`
 --
-ALTER TABLE `enquiries`
+ALTER TABLE `general_enquiries`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
@@ -321,24 +254,6 @@ ALTER TABLE `enquiries`
 --
 ALTER TABLE `flights`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `flight_bookings`
---
-ALTER TABLE `flight_bookings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `payments`
---
-ALTER TABLE `payments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `payment_methods`
---
-ALTER TABLE `payment_methods`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -363,10 +278,10 @@ ALTER TABLE `bookings`
   ADD CONSTRAINT `fk_users_bookings.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
--- Constraints for table `enquiries`
+-- Constraints for table `general_enquiries`
 --
-ALTER TABLE `enquiries`
-  ADD CONSTRAINT `fk_users_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+ALTER TABLE `general_enquiries`
+  ADD CONSTRAINT `fk_users_general_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `flights`
@@ -375,18 +290,3 @@ ALTER TABLE `flights`
   ADD CONSTRAINT `fk_flights_airline_id` FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
   ADD CONSTRAINT `fk_flights_arrival_airport_id` FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`),
   ADD CONSTRAINT `fk_flights_departure_airport_id` FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`);
-
---
--- Constraints for table `flight_bookings`
---
-ALTER TABLE `flight_bookings`
-  ADD CONSTRAINT `fk_flight_bookings_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `fk_flight_bookings_flight_id` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
-
---
--- Constraints for table `payments`
---
-ALTER TABLE `payments`
-  ADD CONSTRAINT `fk_payments_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `fk_payments_payment_method_id` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`);
-COMMIT;
