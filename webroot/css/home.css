@@ -842,3 +842,40 @@
 .autocomplete-item:hover {
     background: #f2f2f2;
 }
+
+/* =========================
+   HERO TEXT (new left-column classes — additions only)
+========================= */
+
+.hero-title {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: clamp(2rem, 4.5vw, 6rem);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.hero-subtitle {
+    color: #cccccc;
+    font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+    line-height: 1.6;
+    margin-bottom: 0;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================
+   HERO BLUE OVERLAY
+========================= */
+
+#hero-2274::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(0, 30, 80, 0.75) 0%, rgba(0, 30, 80, 0.15) 100%);
+    z-index: 2;
+}
+
+#hero-2274 .hero-search-overlay {
+    z-index: 3;
+}
