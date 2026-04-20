@@ -21,6 +21,52 @@ class FlightsController extends AppController
         $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'airportSuggestions']);
     }
 
+    private function _parseAirportCode(string $value): string
+    {
+        if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
+            return $matches[1];
+        }
+
+        return '';
+    }
+
+    private function _parseAndValidateAirports(string $from, string $to): array
+    {
+        $airports = $this->fetchTable('Airports');
+        $fromCode = $this->_parseAirportCode($from);
+        $toCode = $this->_parseAirportCode($to);
+
+        $fromAirport = $airports->find()
+            ->where(['OR' => [
+                'code' => $fromCode ?: strtoupper(trim($from)),
+                'name LIKE' => '%' . trim($from) . '%',
+                'city LIKE' => '%' . trim($from) . '%',
+            ]])
+            ->first();
+
+        $toAirport = $airports->find()
+            ->where(['OR' => [
+                'code' => $toCode ?: strtoupper(trim($to)),
+                'name LIKE' => '%' . trim($to) . '%',
+                'city LIKE' => '%' . trim($to) . '%',
+            ]])
+            ->first();
+
+        return [$fromAirport, $toAirport, $fromCode, $toCode];
+    }
+
+    private function _isValidRoundTripDates(string $departureDate, string $returnDate): bool
+    {
+        $departure = DateTimeImmutable::createFromFormat('Y-m-d', $departureDate);
+        $return = DateTimeImmutable::createFromFormat('Y-m-d', $returnDate);
+
+        if (!$departure || !$return) {
+            return false;
+        }
+
+        return $return > $departure;
+    }
+
     public function results()
     {
         $query = $this->request->getQuery();
@@ -37,48 +83,24 @@ class FlightsController extends AppController
         $selectedReturnId = $query['selected_return'] ?? null;
         $invalidMessage = '';
 
-        $parseAirportCode = function (string $value) {
-            if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
-                return $matches[1];
-            }
-            return '';
-        };
-
         if (empty($from) || empty($to)) {
             $invalidMessage = 'Please select both departure and arrival airports.';
         }
 
-        $airports = $this->fetchTable('Airports');
-        $fromCode = $parseAirportCode($from);
-        $toCode = $parseAirportCode($to);
+        [$fromAirport, $toAirport, $fromCode, $toCode] = $this->_parseAndValidateAirports($from, $to);
 
-        $fromAirport = null;
-        $toAirport = null;
-        if ($invalidMessage === '') {
-            $fromAirport = $airports->find()
-                ->where(['OR' => [
-                    'code' => $fromCode ?: strtoupper(trim($from)),
-                    'name LIKE' => '%' . trim($from) . '%',
-                    'city LIKE' => '%' . trim($from) . '%',
-                ]])
-                ->first();
+        $trip_type = $query['trip_type'] ?? 'return';
+        $roundTrip = $trip_type === 'return';
 
-            $toAirport = $airports->find()
-                ->where(['OR' => [
-                    'code' => $toCode ?: strtoupper(trim($to)),
-                    'name LIKE' => '%' . trim($to) . '%',
-                    'city LIKE' => '%' . trim($to) . '%',
-                ]])
-                ->first();
+        if ($invalidMessage === '' && (!$fromAirport || !$toAirport)) {
+            $invalidMessage = 'Invalid airport selection. Please choose a valid departure and arrival airport.';
+        }
 
-            if (!$fromAirport || !$toAirport) {
-                $invalidMessage = 'Invalid airport selection. Please choose a valid departure and arrival airport.';
-            }
+        if ($invalidMessage === '' && $roundTrip && !empty($departure_date) && !empty($return_date) && !$this->_isValidRoundTripDates($departure_date, $return_date)) {
+            $invalidMessage = 'Return date must be after the departure date.';
         }
 
         $flightsTable = $this->fetchTable('Flights');
-        $trip_type = $query['trip_type'] ?? 'return';
-        $roundTrip = $trip_type === 'return';
         $step = $query['step'] ?? 'departure';
         if (!in_array($step, ['departure', 'return', 'review'], true)) {
             $step = 'departure';
@@ -170,6 +192,15 @@ class FlightsController extends AppController
                         'arrival_airport_id' => $fromAirport->id,
                     ])
                     ->first();
+
+                if ($selectedOutboundFlight && $selectedReturnFlight) {
+                    $outboundDeparture = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $selectedOutboundFlight->departure_time->format('Y-m-d H:i:s'));
+                    $returnDeparture = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $selectedReturnFlight->departure_time->format('Y-m-d H:i:s'));
+                    if (!$outboundDeparture || !$returnDeparture || $returnDeparture <= $outboundDeparture) {
+                        $invalidMessage = 'Selected return flight must depart after the selected outbound flight.';
+                        $selectedReturnFlight = null;
+                    }
+                }
             }
         }
 
@@ -187,6 +218,7 @@ class FlightsController extends AppController
             ->first();
         $priceScale = $maxPriceData['max_price'] ?? 1500;
 
+        $airports = $this->fetchTable('Airports');
         $airportOptions = $airports
             ->find()
             ->select(['id', 'name', 'city', 'code'])
@@ -265,33 +297,12 @@ class FlightsController extends AppController
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
         }
 
-        $airports = $this->fetchTable('Airports');
+        if ($trip_type === 'return' && !empty($depart) && !empty($query['return-date']) && !$this->_isValidRoundTripDates($depart, $query['return-date'])) {
+            $this->Flash->error('Return date must be after the departure date.', ['key' => 'hero']);
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
+        }
 
-        $parseAirportCode = function (string $value) {
-            if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
-                return $matches[1];
-            }
-            return '';
-        };
-
-        $fromCode = $parseAirportCode($from);
-        $toCode = $parseAirportCode($to);
-
-        $fromAirport = $airports->find()
-            ->where(['OR' => [
-                'code' => $fromCode ?: strtoupper(trim($from)),
-                'name LIKE' => '%' . trim($from) . '%',
-                'city LIKE' => '%' . trim($from) . '%',
-            ]])
-            ->first();
-
-        $toAirport = $airports->find()
-            ->where(['OR' => [
-                'code' => $toCode ?: strtoupper(trim($to)),
-                'name LIKE' => '%' . trim($to) . '%',
-                'city LIKE' => '%' . trim($to) . '%',
-            ]])
-            ->first();
+        [$fromAirport, $toAirport, $fromCode, $toCode] = $this->_parseAndValidateAirports($from, $to);
 
         if (!$fromAirport || !$toAirport) {
             $this->Flash->error('Invalid departure or arrival airport selection. Please choose an airport from the suggestions.', ['key' => 'hero']);
@@ -329,32 +340,7 @@ class FlightsController extends AppController
             return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
         }
 
-        $parseAirportCode = function (string $value) {
-            if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
-                return $matches[1];
-            }
-            return '';
-        };
-
-        $airports = $this->fetchTable('Airports');
-        $fromCode = $parseAirportCode($from);
-        $toCode = $parseAirportCode($to);
-
-        $fromAirport = $airports->find()
-            ->where(['OR' => [
-                'code' => $fromCode ?: strtoupper(trim($from)),
-                'name LIKE' => '%' . trim($from) . '%',
-                'city LIKE' => '%' . trim($from) . '%',
-            ]])
-            ->first();
-
-        $toAirport = $airports->find()
-            ->where(['OR' => [
-                'code' => $toCode ?: strtoupper(trim($to)),
-                'name LIKE' => '%' . trim($to) . '%',
-                'city LIKE' => '%' . trim($to) . '%',
-            ]])
-            ->first();
+        [$fromAirport, $toAirport, $fromCode, $toCode] = $this->_parseAndValidateAirports($from, $to);
 
         if (!$fromAirport || !$toAirport) {
             $this->Flash->error('Invalid airport selection. Please choose valid departure and arrival airports.');
@@ -397,10 +383,17 @@ class FlightsController extends AppController
                     $this->Flash->error('Return flight selection is invalid. Please choose a different return flight.');
                     return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
                 }
+
+                $outboundDeparture = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $selectedOutboundFlight->departure_time->format('Y-m-d H:i:s'));
+                $returnDeparture = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $selectedReturnFlight->departure_time->format('Y-m-d H:i:s'));
+                if (!$outboundDeparture || !$returnDeparture || $returnDeparture <= $outboundDeparture) {
+                    $this->Flash->error('Return flight must depart after the selected outbound flight.');
+                    return $this->redirect(['controller' => 'Flights', 'action' => 'results', '?' => $query]);
+                }
             }
         }
 
-        $airportOptions = $airports
+        $airportOptions = $this->fetchTable('Airports')
             ->find()
             ->select(['id', 'name', 'city', 'code'])
             ->order(['city' => 'ASC', 'name' => 'ASC'])
