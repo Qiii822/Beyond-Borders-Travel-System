@@ -39,32 +39,13 @@
         $minDuration = !empty($durations) ? min($durations) : 0;
         $maxDuration = !empty($durations) ? max($durations) : 600;
         ?>
-        
-        <!-- Progress Indicator -->
-        <div class="progress-stepper mb-5">
-            <div class="progress-steps">
-                <div class="progress-step <?= $currentStepNum >= 1 ? 'active' : '' ?>">
-                    <div class="step-circle">1</div>
-                    <div class="step-label">Depart</div>
-                </div>
-                <div class="progress-line <?= $currentStepNum >= 2 ? 'active' : '' ?>"></div>
-                <div class="progress-step <?= $currentStepNum >= 2 ? 'active' : '' ?>">
-                    <div class="step-circle">2</div>
-                    <div class="step-label">Return</div>
-                </div>
-                <div class="progress-line <?= $currentStepNum >= 3 ? 'active' : '' ?>"></div>
-                <div class="progress-step <?= $currentStepNum >= 3 ? 'active' : '' ?>">
-                    <div class="step-circle">3</div>
-                    <div class="step-label">Review</div>
-                </div>
-                <div class="progress-line <?= $currentStepNum >= 4 ? 'active' : '' ?>"></div>
-                <div class="progress-step <?= $currentStepNum >= 4 ? 'active' : '' ?>">
-                    <div class="step-circle">4</div>
-                    <div class="step-label">Enquire</div>
-                </div>
-            </div>
-        </div>
-        
+
+        <?= $this->element('progress_stepper', [
+            'currentStep' => $currentStepNum,
+            'roundTrip' => $roundTrip ?? false,
+            'step' => $step
+        ]) ?>
+
         <div class="page-step-header mb-4">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                 <div>
