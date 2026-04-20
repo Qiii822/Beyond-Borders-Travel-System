@@ -146,7 +146,14 @@
             });
         });
 
+        // Reflect pre-selected value from hidden input (mirrors cabin logic)
         const initialTrip = tripHidden ? tripHidden.value : 'return';
+        ddTrip.querySelectorAll('.fs-dropdown-item').forEach((item) => {
+            const match = item.dataset.value === initialTrip;
+            item.classList.toggle('fs-selected', match);
+            item.setAttribute('aria-selected', String(match));
+            if (match && tripLabel) tripLabel.textContent = item.textContent;
+        });
         if (initialTrip === 'one-way' && returnGroup) returnGroup.style.display = 'none';
     }
 
