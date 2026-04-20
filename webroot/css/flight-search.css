@@ -89,6 +89,11 @@
     }
 }
 
+.flight-search-results .page-step-header .flight-step-heading {
+    color: #1f3c88;
+    font-weight: 700;
+}
+
 .flight-search-results .sublabel {
     color: gray;
     margin: 4px;

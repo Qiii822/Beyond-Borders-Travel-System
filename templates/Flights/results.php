@@ -47,11 +47,8 @@
         <div class="page-step-header mb-4">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                 <div>
-                    <div class="text-uppercase text-secondary fw-semibold small mb-2">
-                        <?= $step === 'return' ? 'Step 2 of 3' : 'Step 1 of ' . ($roundTrip ? '3' : '2') ?>
-                    </div>
-                    <h1 class="mb-0">
-                        <?= $step === 'return' ? 'Select your return flight' : 'Select your departure flight' ?>
+                    <h1 class="mb-0 flight-step-heading">
+                        <?= $step === 'return' ? 'Select Return' : 'Select Departure' ?>
                     </h1>
                 </div>
             </div>
