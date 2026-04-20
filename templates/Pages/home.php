@@ -162,13 +162,6 @@ $deals = [
                                 <option value="FIRST" <?= ($query['seat_type'] ?? 'ECONOMY') === 'FIRST' ? 'selected' : '' ?>>First</option>
                             </select>
                         </div>
-                        <div class="form-group col-lg-6 align-items-start flex-column pt-lg-4">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input align-self-center" type="checkbox" id="directFlights">
-                                <label class="form-check-label d-inline-flex align-self-center" for="directFlights">Direct
-                                    flights</label>
-                            </div>
-                        </div>
                     </div>
                     <div class="row mt-3">
                         <div class="text-left col-auto">
