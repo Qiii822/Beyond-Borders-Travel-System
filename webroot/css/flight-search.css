@@ -143,11 +143,6 @@
     min-width: 0;
 }
 
-.flight-search-results .result-summary {
-    background: #f8f9fa;
-    border: 1px solid #e3e6ea;
-}
-
 .flight-search-results .flight-results-card {
     border-radius: 1rem;
     overflow: hidden;
@@ -239,11 +234,6 @@
     border-radius: 1rem;
     border: 1px solid #e3e6ea;
     background: #ffffff;
-}
-
-.flight-search-results .result-summary {
-    background: #f8f9fa;
-    border: 1px solid #e3e6ea;
 }
 
 .flight-search-results .flight-results-card {

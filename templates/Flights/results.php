@@ -100,37 +100,6 @@
                 <?php if (!empty($invalidMessage)): ?>
                     <div class="alert alert-danger"><?= h($invalidMessage) ?></div>
                 <?php endif; ?>
-                <div class="card result-summary shadow-sm mb-4">
-                    <div class="card-body">
-                        <p class="mb-1"><strong>Route:</strong> <?= h($from_label ?? $from) ?> → <?= h($to_label ?? $to) ?></p>
-                        <p class="mb-1"><strong>Depart:</strong> <?= h($departure_date ?: 'Any date') ?></p>
-                        <p class="mb-1"><strong>Return:</strong> <?= h($return_date ?: 'Any date') ?></p>
-                        <p class="mb-1"><strong>Passengers:</strong> <?= h($passengers ?: 1) ?></p>
-                        <p class="mb-0"><strong>Cabin:</strong> <?= h($seat_type ? ucwords(strtolower(str_replace('_', ' ', $seat_type))) : 'Any class') ?></p>
-                    </div>
-                </div>
-
-                <?php if ($step !== 'departure' && (!empty($selectedOutboundFlight) || !empty($selectedReturnFlight))): ?>
-                    <div class="card mb-4 bg-light">
-                        <div class="card-body">
-                            <h5 class="card-title">Selected itinerary</h5>
-                            <?php if (!empty($selectedOutboundFlight)): ?>
-                                <div class="mb-3">
-                                    <strong>Outbound:</strong>
-                                    <?= h($selectedOutboundFlight->departure_airport->code) ?> → <?= h($selectedOutboundFlight->arrival_airport->code) ?>
-                                    (<?= h($selectedOutboundFlight->departure_time->format('Y-m-d H:i')) ?>)
-                                </div>
-                            <?php endif; ?>
-                            <?php if ($roundTrip && !empty($selectedReturnFlight)): ?>
-                                <div>
-                                    <strong>Return:</strong>
-                                    <?= h($selectedReturnFlight->departure_airport->code) ?> → <?= h($selectedReturnFlight->arrival_airport->code) ?>
-                                    (<?= h($selectedReturnFlight->departure_time->format('Y-m-d H:i')) ?>)
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endif; ?>
 
                 <?php if ($step !== 'return'): ?>
                     <div class="flight-results-section mb-5">
