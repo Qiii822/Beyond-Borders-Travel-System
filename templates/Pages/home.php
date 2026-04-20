@@ -19,7 +19,6 @@ $deals = [
 <!-- Hero / Search Section -->
 <?php $this->start('hero'); ?>
 
-<!-- Hero Section -->
 <section id="hero-2274">
     <picture class="cs-hero-background">
         <source media="(max-width: 600px)" srcset="https://cdn.wallpapersafari.com/82/94/XOIWzN.jpg">
@@ -36,7 +35,7 @@ $deals = [
         <div class="container">
             <div class="row align-items-center">
 
-                <!-- Left: hero text, outside the card -->
+                <!-- Left: hero text -->
                 <div class="col-lg-5 mb-4 mb-lg-0">
                     <h1 class="hero-title">Your Next Journey Awaits</h1>
                     <p class="hero-subtitle">Discover premium flights and curated travel experiences for every itinerary.</p>
@@ -50,9 +49,98 @@ $deals = [
                             'type' => 'get',
                             'url' => ['controller' => 'Flights', 'action' => 'search']
                         ]) ?>
-                            <div class="row">
-                                <div class="form-group col-md align-items-start flex-column">
-                                    <label for="origin" class="d-inline-flex">From</label>
+
+                        <!-- Hidden inputs for form submission -->
+                        <input type="hidden" name="trip_type" id="trip_type_hidden" value="<?= h($query['trip_type'] ?? 'return') ?>">
+                        <input type="hidden" name="passengers" id="passengers_hidden" value="<?= h($query['passengers'] ?? '1') ?>">
+                        <input type="hidden" name="children" id="children_hidden" value="0">
+                        <input type="hidden" name="infants" id="infants_hidden" value="0">
+                        <input type="hidden" name="seat_type" id="seat_type_hidden" value="<?= h($query['seat_type'] ?? 'ECONOMY') ?>">
+
+                        <!-- Row 1: Dropdown controls -->
+                        <div class="row mb-3">
+                            <div class="col-auto d-flex gap-2 flex-wrap">
+
+                                <!-- Trip Type Dropdown -->
+                                <div class="fs-dropdown" id="dd-trip">
+                                    <button type="button" class="fs-dropdown-btn" id="dd-trip-btn" aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 11.5a.5.5 0 0 0 .5.5h11.793l-3.147 3.146a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708.708L13.293 11H1.5a.5.5 0 0 0-.5.5zm14-7a.5.5 0 0 1-.5.5H2.707l3.147 3.146a.5.5 0 1 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 4H14.5a.5.5 0 0 1 .5.5z"/></svg>
+                                        <span id="dd-trip-label">Round trip</span>
+                                        <svg class="fs-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/></svg>
+                                    </button>
+                                    <ul class="fs-dropdown-panel" role="listbox" aria-label="Trip type">
+                                        <li class="fs-dropdown-item fs-selected" data-value="return" role="option" aria-selected="true">Round trip</li>
+                                        <li class="fs-dropdown-item" data-value="one-way" role="option" aria-selected="false">One way</li>
+                                    </ul>
+                                </div>
+
+                                <!-- Passengers Dropdown -->
+                                <div class="fs-dropdown" id="dd-pax">
+                                    <button type="button" class="fs-dropdown-btn" id="dd-pax-btn" aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/></svg>
+                                        <span id="dd-pax-label">1 passenger</span>
+                                        <svg class="fs-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/></svg>
+                                    </button>
+                                    <div class="fs-dropdown-panel fs-pax-panel" id="dd-pax-panel">
+                                        <div class="fs-pax-row">
+                                            <div>
+                                                <div class="fs-pax-label">Adults</div>
+                                            </div>
+                                            <div class="fs-stepper">
+                                                <button type="button" class="fs-step-btn" data-target="adults" data-action="dec">−</button>
+                                                <span class="fs-step-val" id="val-adults">1</span>
+                                                <button type="button" class="fs-step-btn fs-step-btn--add" data-target="adults" data-action="inc">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="fs-pax-row">
+                                            <div>
+                                                <div class="fs-pax-label">Children</div>
+                                                <div class="fs-pax-sublabel">Aged 2–11</div>
+                                            </div>
+                                            <div class="fs-stepper">
+                                                <button type="button" class="fs-step-btn" data-target="children" data-action="dec">−</button>
+                                                <span class="fs-step-val" id="val-children">0</span>
+                                                <button type="button" class="fs-step-btn fs-step-btn--add" data-target="children" data-action="inc">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="fs-pax-row">
+                                            <div>
+                                                <div class="fs-pax-label">Infants</div>
+                                                <div class="fs-pax-sublabel">Under 2</div>
+                                            </div>
+                                            <div class="fs-stepper">
+                                                <button type="button" class="fs-step-btn" data-target="infants" data-action="dec">−</button>
+                                                <span class="fs-step-val" id="val-infants">0</span>
+                                                <button type="button" class="fs-step-btn fs-step-btn--add" data-target="infants" data-action="inc">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="fs-pax-actions">
+                                            <button type="button" class="fs-pax-done" id="dd-pax-done">Done</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Cabin Dropdown -->
+                                <div class="fs-dropdown" id="dd-cabin">
+                                    <button type="button" class="fs-dropdown-btn" id="dd-cabin-btn" aria-haspopup="true" aria-expanded="false">
+                                        <span id="dd-cabin-label">Economy</span>
+                                        <svg class="fs-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/></svg>
+                                    </button>
+                                    <ul class="fs-dropdown-panel" role="listbox" aria-label="Cabin class">
+                                        <li class="fs-dropdown-item fs-selected" data-value="ECONOMY" role="option" aria-selected="true">Economy</li>
+                                        <li class="fs-dropdown-item" data-value="PREMIUM_ECONOMY" role="option" aria-selected="false">Premium economy</li>
+                                        <li class="fs-dropdown-item" data-value="BUSINESS" role="option" aria-selected="false">Business</li>
+                                        <li class="fs-dropdown-item" data-value="FIRST" role="option" aria-selected="false">First</li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Row 2: From / To -->
+                        <div class="row">
+                            <div class="form-group col-md align-items-start flex-column">
+                                <label for="origin" class="d-inline-flex">From</label>
                                 <input
                                     type="text"
                                     id="origin"
@@ -71,10 +159,10 @@ $deals = [
                                 <datalist id="from-options"></datalist>
                             </div>
                             <div class="form-group col-md align-items-start flex-column">
-                                <label for="depart" class="d-inline-flex">To</label>
+                                <label for="to" class="d-inline-flex">To</label>
                                 <input
                                     type="text"
-                                    id="depart"
+                                    id="to_label_input"
                                     name="to_label"
                                     class="form-control airport-autocomplete"
                                     placeholder="City, airport, or code"
@@ -90,127 +178,37 @@ $deals = [
                                 <datalist id="to-options"></datalist>
                             </div>
                         </div>
+
+                        <!-- Row 3: Dates -->
                         <div class="row">
                             <div class="form-group col-md align-items-start flex-column">
-                                <label class="d-inline-flex">Trip Type</label>
-                                <div class="d-flex">
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="trip_type" id="return-trip" value="return" <?= ($query['trip_type'] ?? 'return') === 'return' ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="return-trip">Return Trip</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="trip_type" id="one-way" value="one-way" <?= ($query['trip_type'] ?? 'return') === 'one-way' ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="one-way">One-Way</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="form-group col-md align-items-start flex-column">
-                                <label for="departure-date" class=" d-inline-flex">Depart</label>
+                                <label for="departure-date" class="d-inline-flex">Depart</label>
                                 <input type="date" class="form-control" id="departure-date" name="depart"
                                        onkeydown="return false" onclick="this.showPicker()" value="<?= h($query['depart'] ?? '') ?>">
                             </div>
-                            <div class="form-group col-md align-items-start flex-column">
+                            <div class="form-group col-md align-items-start flex-column" id="return-date-group">
                                 <label for="return-date" class="d-inline-flex">Return</label>
-                                <input type="date" placeholder="One way" value="<?= h($query['return-date'] ?? '') ?>"
-                                       onChange="this.setAttribute('value', this.value)" class="form-control" id="return-date"
-                                       name="return-date" onclick="this.showPicker()">
+                                <input type="date" class="form-control" id="return-date"
+                                       name="return-date" onclick="this.showPicker()"
+                                       value="<?= h($query['return-date'] ?? '') ?>">
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="form-group col-lg-3 align-items-start flex-column">
-                                <label for="adults" class="d-inline-flex col-auto">Adults <span class="sublabel"> 12+
-                                </span></label>
-                                <select class="form-select" id="adults" name="passengers"
-                                        onchange="javascript: dynamicDropDown(this.options[this.selectedIndex].value);">
-                                    <option value="1" <?= ($query['passengers'] ?? '1') === '1' ? 'selected' : '' ?>>1</option>
-                                    <option value="2" <?= ($query['passengers'] ?? '1') === '2' ? 'selected' : '' ?>>2</option>
-                                    <option value="3" <?= ($query['passengers'] ?? '1') === '3' ? 'selected' : '' ?>>3</option>
-                                    <option value="4" <?= ($query['passengers'] ?? '1') === '4' ? 'selected' : '' ?>>4</option>
-                                    <option value="5" <?= ($query['passengers'] ?? '1') === '5' ? 'selected' : '' ?>>5</option>
-                                    <option value="6" <?= ($query['passengers'] ?? '1') === '6' ? 'selected' : '' ?>>6</option>
-                                    <option value="7" <?= ($query['passengers'] ?? '1') === '7' ? 'selected' : '' ?>>7</option>
-                                    <option value="8" <?= ($query['passengers'] ?? '1') === '8' ? 'selected' : '' ?>>8</option>
-                                    <option value="9" <?= ($query['passengers'] ?? '1') === '9' ? 'selected' : '' ?>>9</option>
-                                </select>
-                            </div>
-                            <div class="form-group col-lg-3 align-items-start flex-column">
-                                <label for="children" class="d-inline-flex col-auto">Children <span class="sublabel"> 2-11
-                                </span></label>
-                                <select class="form-select" id="children">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                    <option value="5">5</option>
-                                    <option value="6">6</option>
-                                    <option value="7">7</option>
-                                    <option value="8">8</option>
-                                </select>
-                            </div>
-                            <div class="form-group col-lg-3 align-items-start flex-column">
-                                <label for="infants" class="d-inline-flex col-auto">Infants <span class="sublabel"> less than
-                                    2</span></label>
-                                <select class="form-select" id="infants">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="form-group col-lg-6 align-items-start flex-column">
-                                <label for="cabin" class="d-inline-flex">Cabin</label>
-                                <select class="form-select" id="cabin" name="seat_type">
-                                    <option value="ECONOMY" <?= ($query['seat_type'] ?? 'ECONOMY') === 'ECONOMY' ? 'selected' : '' ?>>Economy</option>
-                                    <option value="PREMIUM_ECONOMY" <?= ($query['seat_type'] ?? 'ECONOMY') === 'PREMIUM_ECONOMY' ? 'selected' : '' ?>>Premium Economy</option>
-                                    <option value="BUSINESS" <?= ($query['seat_type'] ?? 'ECONOMY') === 'BUSINESS' ? 'selected' : '' ?>>Business</option>
-                                    <option value="FIRST" <?= ($query['seat_type'] ?? 'ECONOMY') === 'FIRST' ? 'selected' : '' ?>>First</option>
-                                </select>
-                            </div>
-                        </div>
+
+                        <!-- Row 4: Submit -->
                         <div class="row mt-3">
                             <div class="text-left col-auto">
                                 <button type="submit" class="btn btn-primary">Search flights</button>
                             </div>
                         </div>
+
                         <?= $this->Form->end() ?>
                     </div>
                 </div>
 
-            </div><!-- /.row -->
+            </div>
         </div>
     </div>
 </section>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const returnTripRadio = document.getElementById('return-trip');
-    const oneWayRadio = document.getElementById('one-way');
-    const returnDateInput = document.getElementById('return-date');
-    const returnLabel = returnDateInput.previousElementSibling;
-
-    function toggleReturnDate() {
-        if (oneWayRadio.checked) {
-            returnDateInput.disabled = true;
-            returnDateInput.style.opacity = '0.5';
-            returnLabel.style.opacity = '0.5';
-            returnDateInput.value = '';
-        } else {
-            returnDateInput.disabled = false;
-            returnDateInput.style.opacity = '1';
-            returnLabel.style.opacity = '1';
-        }
-    }
-
-    returnTripRadio.addEventListener('change', toggleReturnDate);
-    oneWayRadio.addEventListener('change', toggleReturnDate);
-
-    // Initial check
-    toggleReturnDate();
-});
-</script>
 
 <?php $this->end(); ?>
 
