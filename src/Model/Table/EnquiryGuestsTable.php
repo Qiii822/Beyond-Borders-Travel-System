@@ -41,7 +41,7 @@ class EnquiryGuestsTable extends Table
             ->notEmptyString('last_name', 'Last name is required');
 
         $validator
-            ->date('date_of_birth', 'ymd', 'Invalid date format')
+            ->date('date_of_birth', ['ymd'], 'Invalid date format')
             ->notEmptyString('date_of_birth', 'Date of birth is required');
 
         $validator

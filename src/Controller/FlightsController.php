@@ -625,6 +625,7 @@ class FlightsController extends AppController
             'number_of_passengers' => $passengers,
             'status' => 'pending',
             'special_requests' => $data['special_requests'] ?? null,
+            'date' => date('Y-m-d H:i:s'),
         ]);
 
         // Save the enquiry
