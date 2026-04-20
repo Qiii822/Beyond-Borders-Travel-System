@@ -102,13 +102,13 @@ $deals = [
                         <div class="form-group col-md align-items-start flex-column">
                             <label for="departure-date" class=" d-inline-flex">Depart</label>
                             <input type="date" class="form-control" id="departure-date" name="depart"
-                                   onkeydown="return false" value="<?= h($query['depart'] ?? '') ?>">
+                                   onkeydown="return false" onclick="this.showPicker()" value="<?= h($query['depart'] ?? '') ?>">
                         </div>
                         <div class="form-group col-md align-items-start flex-column">
                             <label for="return-date" class="d-inline-flex">Return</label>
                             <input type="date" placeholder="One way" value="<?= h($query['return-date'] ?? '') ?>"
                                    onChange="this.setAttribute('value', this.value)" class="form-control" id="return-date"
-                                   name="return-date">
+                                   name="return-date" onclick="this.showPicker()">
                         </div>
                     </div>
                     <div class="row">
