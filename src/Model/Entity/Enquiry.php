@@ -14,7 +14,10 @@ use Cake\ORM\Entity;
  * @property string $last_name
  * @property string $email
  * @property string $message
+ * @property string $status
  * @property \Cake\I18n\DateTime|null $date
+ * @property \Cake\I18n\DateTime|null $created
+ * @property \Cake\I18n\DateTime|null $modified
  */
 class Enquiry extends Entity
 {
@@ -24,8 +27,9 @@ class Enquiry extends Entity
         'last_name' => true,
         'email' => true,
         'message' => true,
+        'status' => true,
         'date' => true,
-        'email_sent' => true,
-
+        'created' => true,
+        'modified' => true,
     ];
 }
