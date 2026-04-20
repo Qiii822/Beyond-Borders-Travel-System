@@ -58,9 +58,9 @@ $deals = [
                                 data-hidden-input="from"
                                 data-datalist="from-options"
                                 autocomplete="off"
-                                required
+                                value="<?= h($query['from_label'] ?? '') ?>"
                             >
-                            <input type="hidden" name="from" id="from" value="">
+                            <input type="hidden" name="from" id="from" value="<?= h($query['from'] ?? '') ?>">
                             <datalist id="from-options"></datalist>
                         </div>
                         <div class="form-group col-md align-items-start flex-column">
@@ -77,9 +77,9 @@ $deals = [
                                 data-hidden-input="to"
                                 data-datalist="to-options"
                                 autocomplete="off"
-                                required
+                                value="<?= h($query['to_label'] ?? '') ?>"
                             >
-                            <input type="hidden" name="to" id="to" value="">
+                            <input type="hidden" name="to" id="to" value="<?= h($query['to'] ?? '') ?>">
                             <datalist id="to-options"></datalist>
                         </div>
                     </div>
@@ -88,11 +88,11 @@ $deals = [
                             <label class="d-inline-flex">Trip Type</label>
                             <div class="d-flex">
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="trip_type" id="return-trip" value="return" checked>
+                                    <input class="form-check-input" type="radio" name="trip_type" id="return-trip" value="return" <?= ($query['trip_type'] ?? 'return') === 'return' ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="return-trip">Return Trip</label>
                                 </div>
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="trip_type" id="one-way" value="one-way">
+                                    <input class="form-check-input" type="radio" name="trip_type" id="one-way" value="one-way" <?= ($query['trip_type'] ?? 'return') === 'one-way' ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="one-way">One-Way</label>
                                 </div>
                             </div>
@@ -102,11 +102,11 @@ $deals = [
                         <div class="form-group col-md align-items-start flex-column">
                             <label for="departure-date" class=" d-inline-flex">Depart</label>
                             <input type="date" class="form-control" id="departure-date" name="depart"
-                                   onkeydown="return false">
+                                   onkeydown="return false" value="<?= h($query['depart'] ?? '') ?>">
                         </div>
                         <div class="form-group col-md align-items-start flex-column">
                             <label for="return-date" class="d-inline-flex">Return</label>
-                            <input type="date" placeholder="One way" value=""
+                            <input type="date" placeholder="One way" value="<?= h($query['return-date'] ?? '') ?>"
                                    onChange="this.setAttribute('value', this.value)" class="form-control" id="return-date"
                                    name="return-date">
                         </div>
@@ -117,15 +117,15 @@ $deals = [
                             </span></label>
                             <select class="form-select" id="adults" name="passengers"
                                     onchange="javascript: dynamicDropDown(this.options[this.selectedIndex].value);">
-                                <option value="1">1</option>
-                                <option value="2">2</option>
-                                <option value="3">3</option>
-                                <option value="4">4</option>
-                                <option value="5">5</option>
-                                <option value="6">6</option>
-                                <option value="7">7</option>
-                                <option value="8">8</option>
-                                <option value="9">9</option>
+                                <option value="1" <?= ($query['passengers'] ?? '1') === '1' ? 'selected' : '' ?>>1</option>
+                                <option value="2" <?= ($query['passengers'] ?? '1') === '2' ? 'selected' : '' ?>>2</option>
+                                <option value="3" <?= ($query['passengers'] ?? '1') === '3' ? 'selected' : '' ?>>3</option>
+                                <option value="4" <?= ($query['passengers'] ?? '1') === '4' ? 'selected' : '' ?>>4</option>
+                                <option value="5" <?= ($query['passengers'] ?? '1') === '5' ? 'selected' : '' ?>>5</option>
+                                <option value="6" <?= ($query['passengers'] ?? '1') === '6' ? 'selected' : '' ?>>6</option>
+                                <option value="7" <?= ($query['passengers'] ?? '1') === '7' ? 'selected' : '' ?>>7</option>
+                                <option value="8" <?= ($query['passengers'] ?? '1') === '8' ? 'selected' : '' ?>>8</option>
+                                <option value="9" <?= ($query['passengers'] ?? '1') === '9' ? 'selected' : '' ?>>9</option>
                             </select>
                         </div>
                         <div class="form-group col-lg-3 align-items-start flex-column">
@@ -156,10 +156,10 @@ $deals = [
                         <div class="form-group col-lg-6 align-items-start flex-column">
                             <label for="cabin" class="d-inline-flex">Cabin</label>
                             <select class="form-select" id="cabin" name="seat_type">
-                                <option value="ECONOMY">Economy</option>
-                                <option value="PREMIUM_ECONOMY">Premium Economy</option>
-                                <option value="BUSINESS">Business</option>
-                                <option value="FIRST">First</option>
+                                <option value="ECONOMY" <?= ($query['seat_type'] ?? 'ECONOMY') === 'ECONOMY' ? 'selected' : '' ?>>Economy</option>
+                                <option value="PREMIUM_ECONOMY" <?= ($query['seat_type'] ?? 'ECONOMY') === 'PREMIUM_ECONOMY' ? 'selected' : '' ?>>Premium Economy</option>
+                                <option value="BUSINESS" <?= ($query['seat_type'] ?? 'ECONOMY') === 'BUSINESS' ? 'selected' : '' ?>>Business</option>
+                                <option value="FIRST" <?= ($query['seat_type'] ?? 'ECONOMY') === 'FIRST' ? 'selected' : '' ?>>First</option>
                             </select>
                         </div>
                         <div class="form-group col-lg-6 align-items-start flex-column pt-lg-4">

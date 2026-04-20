@@ -249,7 +249,20 @@ class FlightsController extends AppController
 
         if (empty($from) || empty($to)) {
             $this->Flash->error('Please select both departure and arrival airports.', ['key' => 'hero']);
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
+        }
+
+        $depart = $query['depart'] ?? '';
+        $trip_type = $query['trip_type'] ?? 'return';
+
+        if (empty($depart)) {
+            $this->Flash->error('Please select a departure date.', ['key' => 'hero']);
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
+        }
+
+        if ($trip_type === 'return' && empty($query['return-date'])) {
+            $this->Flash->error('Please select a return date for your round trip.', ['key' => 'hero']);
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
         }
 
         $airports = $this->fetchTable('Airports');
