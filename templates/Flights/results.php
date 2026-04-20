@@ -2,6 +2,27 @@
     <div class="container">
         <?php 
         $step = $step ?? 'departure';
+        $formatFlightDate = function (?string $date): string {
+            if (empty($date)) {
+                return 'Any date';
+            }
+            try {
+                $dt = new DateTimeImmutable($date);
+                return $dt->format('l jS F Y');
+            } catch (Throwable $e) {
+                return $date;
+            }
+        };
+        $formatFlightTime = function ($datetime): string {
+            if (!$datetime) {
+                return '';
+            }
+            try {
+                return $datetime->format('l jS F Y H:i');
+            } catch (Throwable $e) {
+                return (string)$datetime;
+            }
+        };
         $currentStepNum = $step === 'return' ? 2 : 1;
         $flights = $step === 'return' ? $returnFlights : $outboundFlights;
         $airlines = [];
@@ -54,7 +75,7 @@
             </div>
             <p class="text-muted mb-0">
                 <?= h($step === 'return' ? ($to_label ?? $to) . ' to ' . ($from_label ?? $from) : ($from_label ?? $from) . ' to ' . ($to_label ?? $to)) ?>
-                • <?= h($step === 'return' ? ($return_date ?: 'Any date') : ($departure_date ?: 'Any date')) ?>
+                • <?= h($step === 'return' ? $formatFlightDate($return_date) : $formatFlightDate($departure_date)) ?>
             </p>
         </div>
 
@@ -133,11 +154,11 @@
                                             <div class="row text-small">
                                                 <div class="col-6">
                                                     <div class="text-muted">Depart</div>
-                                                    <div><?= h($flight->departure_time->format('Y-m-d H:i')) ?></div>
+                                                    <div><?= h($formatFlightTime($flight->departure_time)) ?></div>
                                                 </div>
                                                 <div class="col-6">
                                                     <div class="text-muted">Arrive</div>
-                                                    <div><?= h($flight->arrival_time->format('Y-m-d H:i')) ?></div>
+                                                    <div><?= h($formatFlightTime($flight->arrival_time)) ?></div>
                                                 </div>
                                             </div>
                                             <div class="mt-3">
@@ -200,11 +221,11 @@
                                                 <div class="row text-small">
                                                     <div class="col-6">
                                                         <div class="text-muted">Depart</div>
-                                                        <div><?= h($flight->departure_time->format('Y-m-d H:i')) ?></div>
+                                                        <div><?= h($formatFlightTime($flight->departure_time)) ?></div>
                                                     </div>
                                                     <div class="col-6">
                                                         <div class="text-muted">Arrive</div>
-                                                        <div><?= h($flight->arrival_time->format('Y-m-d H:i')) ?></div>
+                                                        <div><?= h($formatFlightTime($flight->arrival_time)) ?></div>
                                                     </div>
                                                 </div>
                                             </div>

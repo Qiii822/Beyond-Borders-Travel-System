@@ -19,6 +19,29 @@
 ?>
 <section class="flight-confirmation py-4">
     <div class="container">
+        <?php
+        $formatFlightDate = function (?string $date): string {
+            if (empty($date)) {
+                return 'Any date';
+            }
+            try {
+                $dt = new DateTimeImmutable($date);
+                return $dt->format('l jS F Y');
+            } catch (Throwable $e) {
+                return $date;
+            }
+        };
+        $formatFlightTime = function ($datetime): string {
+            if (!$datetime) {
+                return '';
+            }
+            try {
+                return $datetime->format('l jS F Y H:i');
+            } catch (Throwable $e) {
+                return (string)$datetime;
+            }
+        };
+        ?>
         <!-- Progress Indicator -->
         <div class="progress-stepper mb-5">
             <div class="progress-steps">
@@ -44,7 +67,7 @@
             </div>
         </div>
         
-        <h1 class="mb-4 flight-step-heading">Review your Journey</h1>
+        <h1 class="mb-4 flight-step-heading">Review Your Journey</h1>
 
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
@@ -56,8 +79,8 @@
                 <?php endif; ?>
                 <h5 class="card-title mb-3">Trip summary</h5>
                 <p class="mb-1"><strong>Route:</strong> <?= h($from_label ?? $from) ?> → <?= h($to_label ?? $to) ?></p>
-                <p class="mb-1"><strong>Depart:</strong> <?= h($departure_date ?: 'Any date') ?></p>
-                <p class="mb-1"><strong>Return:</strong> <?= h($roundTrip ? ($return_date ?: 'Any date') : 'One-way') ?></p>
+                <p class="mb-1"><strong>Depart:</strong> <?= h($formatFlightDate($departure_date)) ?></p>
+                <p class="mb-1"><strong>Return:</strong> <?= h($roundTrip ? $formatFlightDate($return_date) : 'One-way') ?></p>
                 <p class="mb-1"><strong>Passengers:</strong> <?= h($passengers ?: 1) ?></p>
                 <p class="mb-0"><strong>Cabin:</strong> <?= h($seat_type ? ucwords(strtolower(str_replace('_', ' ', $seat_type))) : 'Any class') ?></p>
             </div>
@@ -70,7 +93,7 @@
                         <h5 class="card-title">Outbound flight</h5>
                         <p><strong><?= h($selectedOutboundFlight->airline->name ?? 'Unknown Airline') ?></strong></p>
                         <p><?= h($selectedOutboundFlight->departure_airport->code ?? '') ?> → <?= h($selectedOutboundFlight->arrival_airport->code ?? '') ?></p>
-                        <p><?= h($selectedOutboundFlight->departure_time->format('Y-m-d H:i')) ?> → <?= h($selectedOutboundFlight->arrival_time->format('Y-m-d H:i')) ?></p>
+                        <p><?= h($formatFlightTime($selectedOutboundFlight->departure_time)) ?> → <?= h($formatFlightTime($selectedOutboundFlight->arrival_time)) ?></p>
                         <p><strong>Price:</strong> $<?= h(number_format($selectedOutboundFlight->price, 0)) ?> per passenger</p>
                     </div>
                 </div>
@@ -82,7 +105,7 @@
                             <h5 class="card-title">Return flight</h5>
                             <p><strong><?= h($selectedReturnFlight->airline->name ?? 'Unknown Airline') ?></strong></p>
                             <p><?= h($selectedReturnFlight->departure_airport->code ?? '') ?> → <?= h($selectedReturnFlight->arrival_airport->code ?? '') ?></p>
-                            <p><?= h($selectedReturnFlight->departure_time->format('Y-m-d H:i')) ?> → <?= h($selectedReturnFlight->arrival_time->format('Y-m-d H:i')) ?></p>
+                            <p><?= h($formatFlightTime($selectedReturnFlight->departure_time)) ?> → <?= h($formatFlightTime($selectedReturnFlight->arrival_time)) ?></p>
                             <p><strong>Price:</strong> $<?= h(number_format($selectedReturnFlight->price, 0)) ?> per passenger</p>
                         </div>
                     </div>
