@@ -79,12 +79,26 @@ $this->Html->meta([
                 <h5 class="mb-0 flight-section-heading">Lead Traveller Information</h5>
             </div>
             <div class="card-body">
+                <?php if (!empty($loggedInUser)): ?>
+                <div class="mb-4 p-3 bg-light border rounded">
+                    <div class="form-check">
+                        <?= $this->Form->checkbox('autofill_account', [
+                            'id' => 'autofill-account',
+                            'class' => 'form-check-input',
+                            'value' => '1'
+                        ]) ?>
+                        <label class="form-check-label" for="autofill-account">
+                            Autofill from my account
+                        </label>
+                    </div>
+                </div>
+                <?php endif; ?>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <?= $this->Form->control('first_name', [
                             'label' => 'First Name',
                             'type' => 'text',
-                            'class' => 'form-control',
+                            'class' => 'form-control lead-traveller-field',
                             'required' => true
                         ]) ?>
                     </div>
@@ -92,7 +106,7 @@ $this->Html->meta([
                         <?= $this->Form->control('last_name', [
                             'label' => 'Last Name',
                             'type' => 'text',
-                            'class' => 'form-control',
+                            'class' => 'form-control lead-traveller-field',
                             'required' => true
                         ]) ?>
                     </div>
@@ -100,7 +114,7 @@ $this->Html->meta([
                         <?= $this->Form->control('email', [
                             'label' => 'Email Address',
                             'type' => 'email',
-                            'class' => 'form-control',
+                            'class' => 'form-control lead-traveller-field',
                             'required' => true
                         ]) ?>
                     </div>
@@ -108,7 +122,29 @@ $this->Html->meta([
                         <?= $this->Form->control('phone', [
                             'label' => 'Phone Number',
                             'type' => 'tel',
-                            'class' => 'form-control'
+                            'class' => 'form-control lead-traveller-field'
+                        ]) ?>
+                    </div>
+                    <div class="col-md-6">
+                        <?= $this->Form->control('date_of_birth', [
+                            'label' => 'Date of Birth',
+                            'type' => 'date',
+                            'class' => 'form-control lead-traveller-field',
+                            'required' => true
+                        ]) ?>
+                    </div>
+                    <div class="col-md-6">
+                        <?= $this->Form->control('gender', [
+                            'label' => 'Gender',
+                            'type' => 'select',
+                            'options' => [
+                                '' => '-- Select --',
+                                'male' => 'Male',
+                                'female' => 'Female',
+                                'prefer not to say' => 'Prefer not to say'
+                            ],
+                            'class' => 'form-control lead-traveller-field',
+                            'required' => true
                         ]) ?>
                     </div>
                 </div>
@@ -245,4 +281,41 @@ $this->Html->meta([
         turnstileMessageBlock.innerText = "Challenge timed out. Please try again.";
         submitButton.setAttribute('disabled', true);
     }
+</script>
+
+<script>
+    // Autofill from account functionality
+    const userAccountData = <?= json_encode($loggedInUser) ?>;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const autofillCheckbox = document.querySelector('#autofill-account');
+        const firstNameField = document.querySelector('[name="first_name"]');
+        const lastNameField = document.querySelector('[name="last_name"]');
+        const emailField = document.querySelector('[name="email"]');
+        const phoneField = document.querySelector('[name="phone"]');
+        const dobField = document.querySelector('[name="date_of_birth"]');
+        const genderField = document.querySelector('[name="gender"]');
+        
+        if (autofillCheckbox) {
+            autofillCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    // Fill with account data
+                    if (firstNameField) firstNameField.value = userAccountData.first_name || '';
+                    if (lastNameField) lastNameField.value = userAccountData.last_name || '';
+                    if (emailField) emailField.value = userAccountData.email || '';
+                    if (phoneField) phoneField.value = userAccountData.phone_number || '';
+                    if (dobField) dobField.value = userAccountData.date_of_birth || '';
+                    if (genderField) genderField.value = userAccountData.gender || '';
+                } else {
+                    // Clear the fields
+                    if (firstNameField) firstNameField.value = '';
+                    if (lastNameField) lastNameField.value = '';
+                    if (emailField) emailField.value = '';
+                    if (phoneField) phoneField.value = '';
+                    if (dobField) dobField.value = '';
+                    if (genderField) genderField.value = '';
+                }
+            });
+        }
+    });
 </script>

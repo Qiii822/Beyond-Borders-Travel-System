@@ -628,6 +628,21 @@ class FlightsController extends AppController
         $from_label = $airportOptions[$fromCode] ?? $from;
         $to_label = $airportOptions[$toCode] ?? $to;
 
+        // Get logged-in user data for autofill
+        $loggedInUser = [];
+        if ($this->Authentication->getIdentity()) {
+            $usersTable = $this->fetchTable('Users');
+            $user = $usersTable->get($this->Authentication->getIdentity()->get('id'));
+            $loggedInUser = [
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'email' => $user->email,
+                'phone_number' => $user->phone_number ?? '',
+                'date_of_birth' => $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '',
+                'gender' => $user->gender ?? ''
+            ];
+        }
+
         $this->set(compact(
             'from',
             'to',
@@ -644,7 +659,8 @@ class FlightsController extends AppController
             'roundTrip',
             'trip_type',
             'selectedOutboundId',
-            'selectedReturnId'
+            'selectedReturnId',
+            'loggedInUser'
         ));
     }
 
@@ -763,9 +779,23 @@ class FlightsController extends AppController
         }
 
         // Save guest information
-        if (isset($data['guests']) && is_array($data['guests'])) {
-            $enquiryGuestsTable = $this->fetchTable('EnquiryGuests');
+        $enquiryGuestsTable = $this->fetchTable('EnquiryGuests');
 
+        // Save the lead traveller as the first guest
+        if (!empty($data['first_name']) && !empty($data['last_name'])) {
+            $leadGuest = $enquiryGuestsTable->newEntity([
+                'enquiry_id' => $enquiry->id,
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'date_of_birth' => $data['date_of_birth'] ?? null,
+                'gender' => $data['gender'] ?? null,
+            ]);
+
+            $enquiryGuestsTable->save($leadGuest);
+        }
+
+        // Save additional guest information
+        if (isset($data['guests']) && is_array($data['guests'])) {
             foreach ($data['guests'] as $guestData) {
                 if (!empty($guestData['first_name']) && !empty($guestData['last_name'])) {
                     $guest = $enquiryGuestsTable->newEntity([
