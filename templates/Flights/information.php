@@ -20,19 +20,6 @@
  */
 
 use Cake\Core\Configure;
-
-// Turnstile script
-$this->Html->script('https://challenges.cloudflare.com/turnstile/v0/api.js', [
-    'block' => true,
-    'async' => true,
-    'defer' => true,
-]);
-
-$this->Html->meta([
-    'block' => true,
-    'link' => 'https://challenges.cloudflare.com',
-    'rel' => 'preconnect',
-]);
 ?>
 <section class="flight-search-results py-4">
     <div class="container">
@@ -178,23 +165,6 @@ $this->Html->meta([
             </div>
         </div>
 
-        <div class="card mb-4 shadow-sm">
-            <div class="card-body">
-                <div class="mb-3">
-                    <label class="form-label flight-section-heading">Security Verification</label>
-                    <div class="cf-turnstile"
-                         data-theme="light"
-                         data-callback="turnstileOnSuccess"
-                         data-error-callback="turnstileOnError"
-                         data-expired-callback="turnstileOnExpired"
-                         data-timeout-callback="turnstileOnTimeout"
-                         data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>">
-                    </div>
-                    <small id="turnstile-message" class="text-danger d-block mt-2" style="display:none"></small>
-                </div>
-            </div>
-        </div>
-
         <div class="confirm-total mt-4">
             <div class="confirm-total__left">
                 <span class="confirm-total__label">Ready to send your enquiry?</span>
@@ -207,9 +177,7 @@ $this->Html->meta([
                     </a>
                     <?= $this->Form->button('Send Enquiry', [
                         'type' => 'submit',
-                        'class' => 'confirm-total__btn confirm-total__btn--primary',
-                        'disabled' => true,
-                        'id' => 'submit-button'
+                        'class' => 'confirm-total__btn confirm-total__btn--primary'
                     ]) ?>
                 </div>
             </div>
@@ -218,31 +186,3 @@ $this->Html->meta([
         <?= $this->Form->end() ?>
     </div>
 </section>
-
-<script>
-    var turnstileMessageBlock = document.querySelector('#turnstile-message');
-    var submitButton = document.querySelector('#submit-button');
-
-    function turnstileOnSuccess(token) {
-        turnstileMessageBlock.style.display = 'none';
-        submitButton.removeAttribute('disabled');
-    }
-
-    function turnstileOnError() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge error. Please refresh and try again.";
-        submitButton.setAttribute('disabled', true);
-    }
-
-    function turnstileOnExpired() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge expired. Please validate again.";
-        submitButton.setAttribute('disabled', true);
-    }
-
-    function turnstileOnTimeout() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge timed out. Please try again.";
-        submitButton.setAttribute('disabled', true);
-    }
-</script>
