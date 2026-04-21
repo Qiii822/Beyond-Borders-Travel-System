@@ -66,26 +66,52 @@
 
         input.addEventListener('change', () => {
             const value = input.value.trim();
+            if (!value) {
+                if (hiddenInput) {
+                    hiddenInput.value = '';
+                }
+                return;
+            }
+
+            // First try to find exact match in suggestions
             const suggestions = input.dataset.suggestions ? JSON.parse(input.dataset.suggestions) : [];
             const match = suggestions.find((item) => item.label === value);
-            const code = match ? match.value : parseAirportCode(value);
-            if (hiddenInput) {
-                hiddenInput.value = code;
+
+            if (match && hiddenInput) {
+                hiddenInput.value = match.value;
+            } else {
+                // If no exact match, try to parse airport code from the input
+                const code = parseAirportCode(value);
+                if (code && hiddenInput) {
+                    hiddenInput.value = code;
+                } else if (hiddenInput) {
+                    // As last resort, use the trimmed value
+                    hiddenInput.value = value;
+                }
             }
         });
     });
 
-    priceInputs.forEach((input) => {
-        const output = document.querySelector(input.dataset.priceOutput);
-        if (!output) {
-            return;
-        }
-        const sync = () => {
-            output.textContent = input.value;
-        };
-        input.addEventListener('input', sync);
-        sync();
-    });
+    // Handle form submission to ensure hidden inputs are populated
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', () => {
+            autocompleteFields.forEach((input) => {
+                const hiddenInputName = input.dataset.hiddenInput;
+                const hiddenInput = hiddenInputName ? document.querySelector(`input[name="${hiddenInputName}"]`) : null;
+
+                if (hiddenInput && !hiddenInput.value) {
+                    const value = input.value.trim();
+                    const suggestions = input.dataset.suggestions ? JSON.parse(input.dataset.suggestions) : [];
+                    const match = suggestions.find((item) => item.label === value);
+                    const code = match ? match.value : parseAirportCode(value);
+                    if (code) {
+                        hiddenInput.value = code;
+                    }
+                }
+            });
+        });
+    }
 })();
 
 (() => {
