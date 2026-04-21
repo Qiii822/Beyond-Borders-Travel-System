@@ -90,4 +90,20 @@ class User extends Entity
 
         return null;
     }
+
+    /**
+     * Strip spaces from phone number
+     *
+     * @param string $phoneNumber Phone number
+     * @return string|null phone number without spaces
+     * @see \App\Model\Entity\User::$phone_number
+     */
+    protected function _setPhoneNumber(?string $phoneNumber): ?string
+    {
+        if ($phoneNumber) {
+            return preg_replace('/\s+/', '', $phoneNumber);
+        }
+
+        return null;
+    }
 }

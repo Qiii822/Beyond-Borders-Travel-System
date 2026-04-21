@@ -103,6 +103,22 @@ class UsersTable extends Table
                 'message' => 'You must be at least 18 years old.'
             ]);
 
+        $validator
+            ->scalar('phone_number')
+            ->allowEmptyString('phone_number')
+            ->add('phone_number', 'validAustralianPhone', [
+                'rule' => function ($value) {
+                    if (!$value) {
+                        return true;
+                    }
+                    // Remove spaces
+                    $phone = preg_replace('/\s+/', '', $value);
+                    // Check if matches Australian format: 0[2-4,7-8]xxxxxxxx (10 digits)
+                    return preg_match('/^0[2-4,7-8]\d{8}$/', $phone) === 1;
+                },
+                'message' => 'Phone number must be a valid Australian number (10 digits starting with 04, 03, 02, 07, or 08).'
+            ]);
+
         return $validator;
     }
 
