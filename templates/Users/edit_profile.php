@@ -17,7 +17,8 @@
         <?= $this->Form->control('date_of_birth', [
             'type' => 'date',
             'label' => 'Date of Birth',
-            'class' => 'form-control'
+            'class' => 'form-control',
+            'max' => date('Y-m-d', strtotime('-18 years'))
         ]) ?>
         <?= $this->Form->control('gender', [
             'type' => 'select',

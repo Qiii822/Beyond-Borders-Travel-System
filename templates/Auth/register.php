@@ -45,7 +45,7 @@ $this->Html->meta([
                 <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control']) ?>
             </div>
             <div class="mb-3">
-                <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control']) ?>
+                <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control', 'max' => date('Y-m-d', strtotime('-18 years'))]) ?>
             </div>
             <div class="mb-3">
                 <?= $this->Form->control('gender', [

@@ -37,6 +37,15 @@
         </div>
 
         <div class="mb-3">
+            <?= $this->Form->control('date_of_birth', [
+                'type' => 'date',
+                'class' => 'form-control',
+                'label' => 'Date of Birth',
+                'max' => date('Y-m-d', strtotime('-18 years'))
+            ]) ?>
+        </div>
+
+        <div class="mb-3">
             <?= $this->Form->control('roles', [
                 'type' => 'select',
                 'options' => [

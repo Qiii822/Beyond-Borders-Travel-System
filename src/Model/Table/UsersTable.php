@@ -80,7 +80,28 @@ class UsersTable extends Table
 
         $validator
             ->date('date_of_birth')
-            ->allowEmptyDate('date_of_birth');
+            ->allowEmptyDate('date_of_birth')
+            ->add('date_of_birth', 'notFuture', [
+                'rule' => function ($value) {
+                    if (!$value) {
+                        return true;
+                    }
+                    return $value <= date('Y-m-d');
+                },
+                'message' => 'Date of birth cannot be in the future.'
+            ])
+            ->add('date_of_birth', 'minimumAge', [
+                'rule' => function ($value) {
+                    if (!$value) {
+                        return true;
+                    }
+                    $dob = new \DateTime($value);
+                    $today = new \DateTime();
+                    $age = $today->diff($dob)->y;
+                    return $age >= 18;
+                },
+                'message' => 'You must be at least 18 years old.'
+            ]);
 
         return $validator;
     }

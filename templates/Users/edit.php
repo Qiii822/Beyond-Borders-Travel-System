@@ -35,6 +35,15 @@
         </div>
 
         <div class="mb-3">
+            <?= $this->Form->control('date_of_birth', [
+                'type' => 'date',
+                'class' => 'form-control',
+                'label' => 'Date of Birth',
+                'max' => date('Y-m-d', strtotime('-18 years'))
+            ]) ?>
+        </div>
+
+        <div class="mb-3">
             <label style="font-weight: 600; color: #0B1F3B;">New Password</label>
             <p style="color: #6b7280; font-size: 0.85rem; margin: 0.25rem 0 0.5rem;">
                 Leave blank to keep the current password.
