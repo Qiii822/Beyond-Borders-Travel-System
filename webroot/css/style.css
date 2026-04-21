@@ -1,4 +1,85 @@
 /* =========================
+   GLOBAL DESIGN TOKENS
+   Update here to change site-wide.
+========================= */
+
+:root {
+    /* --- Brand blues --- */
+    --color-navy:           #0b1f3b;   /* deep navy — headings, card backgrounds, dark UI */
+    --color-navy-mid:       #1e88e5;   /* mid blue — CTAs, links, active states */
+    --color-navy-heading:   #1f3c88;   /* rich navy — flight step/section headings */
+    --color-navy-light:     #e8f4fd;   /* pale blue — hover backgrounds, tags */
+    --color-navy-border:    #b5d4f4;   /* blue-tinted border */
+    --color-navy-selected:  #eef4fc;   /* selected card background */
+
+    /* --- Neutrals --- */
+    --color-white:          #ffffff;
+    --color-surface:        #f7f8fa;   /* page / card surface */
+    --color-surface-alt:    #f7f7f9;   /* alternate background (filter panel bg) */
+    --color-bg:             #f5f7fa;   /* body background */
+    --color-border:         #e5e7eb;   /* standard borders */
+    --color-border-light:   #e3e6ea;   /* card / panel borders */
+    --color-border-input:   #d1d5db;   /* form input borders */
+    --color-border-muted:   #dee2e6;   /* step line, inactive borders */
+    --color-muted:          #6b7280;   /* secondary text, labels */
+    --color-muted-alt:      #6c757d;   /* Bootstrap-style muted (stepper labels) */
+    --color-text:           #374151;   /* body text */
+    --color-text-dark:      #1a1a1a;   /* near-black text (dropdowns) */
+    --color-heading:        #363637;   /* CakePHP default heading colour */
+
+    /* --- Greens --- */
+    --color-green:          #065f46;   /* non-stop label, success tones */
+
+    /* --- Status / message colours --- */
+    --color-success-bg:     #e3fcec;
+    --color-success-text:   #1f9d55;
+    --color-success-border: #51d88a;
+
+    --color-warning-bg:     #fffabc;
+    --color-warning-text:   #8d7b00;
+    --color-warning-border: #d3b800;
+    --color-warning-badge-bg:   #fef3c7;
+    --color-warning-badge-text: #b45309;
+
+    --color-error-bg:       #fcebea;
+    --color-error-text:     #cc1f1a;
+    --color-error-border:   #ef5753;
+    --color-error-solid:    #dc2626;
+
+    --color-info-bg:        #eff8ff;
+    --color-info-text:      #2779bd;
+    --color-info-border:    #6cb2eb;
+
+    --color-handled-bg:     #d1fae5;
+    --color-handled-hover:  #059669;
+    --color-danger-bg:      #fee2e2;
+
+    /* --- CakePHP scaffold colours (admin area) --- */
+    --color-cake-red:       #d33c43;
+    --color-cake-gray:      #404041;
+    --color-cake-blue:      #2f85ae;
+    --color-cake-lightblue: #34bdd7;
+    --color-lightgray:      #c1c1c1;
+
+    /* --- Home page / CodeStitch tokens --- */
+    --primary:              #ff6a3e;
+    --primaryLight:         #ffba43;
+    --secondary:            #ffba43;
+    --secondaryLight:       #ffba43;
+    --headerColor:          #1a1a1a;
+    --bodyTextColor:        #4e4b66;
+    --bodyTextColorWhite:   #fafbfc;
+
+    /* --- Shadows --- */
+    --color-navy-dark:      #1e3a5f;   /* darker navy for secondary button */
+
+    /* --- Shadows --- */
+    --shadow-card:          0 6px 18px rgba(0, 0, 0, 0.08);
+    --shadow-card-lg:       0 12px 30px rgba(0, 0, 0, 0.08);
+    --shadow-nav:           rgba(149, 157, 165, 0.2) 0px 8px 24px;
+}
+
+/* =========================
    BASE
 ========================= */
 
@@ -19,7 +100,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     font-size: 1rem;
     line-height: 1.5;
-    background: #fff;
+    background: var(--color-white);
 }
 
 main {
@@ -40,8 +121,8 @@ main {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #1E88E5;
-    color: #fff !important;
+    background-color: var(--color-navy-mid);
+    color: var(--color-white) !important;
     text-decoration: none;
     font-weight: 700;
     border-radius: 0.25rem;
@@ -51,7 +132,7 @@ main {
 }
 
 .button:hover {
-    background-color: #0B1F3B;
+    background-color: var(--color-navy);
 }
 
 .button-small {
@@ -61,24 +142,24 @@ main {
 
 .button-outline {
     background-color: transparent !important;
-    color: #1E88E5 !important;
-    border: 2px solid #1E88E5 !important;
+    color: var(--color-navy-mid) !important;
+    border: 2px solid var(--color-navy-mid) !important;
     padding: 8px 18px;
     font-size: 0.875rem;
     border-radius: 0.25rem;
 }
 
 .button-outline:hover {
-    background-color: #1E88E5 !important;
-    color: #fff !important;
+    background-color: var(--color-navy-mid) !important;
+    color: var(--color-white) !important;
 }
 
 .primary-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #1E88E5 !important;
-    color: #fff !important;
+    background-color: var(--color-navy-mid) !important;
+    color: var(--color-white) !important;
     padding: 10px 20px;
     border-radius: 8px;
     font-weight: 700;
@@ -89,15 +170,15 @@ main {
 }
 
 .primary-btn:hover {
-    background-color: #0B1F3B !important;
+    background-color: var(--color-navy) !important;
 }
 
 .secondary-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #1e3a5f !important;
-    color: #fff !important;
+    background-color: var(--color-navy-dark) !important;
+    color: var(--color-white) !important;
     padding: 10px 20px;
     border-radius: 8px;
     font-weight: 700;
@@ -108,7 +189,7 @@ main {
 }
 
 .secondary-btn:hover {
-    background-color: #2563eb !important;
+    background-color: var(--color-navy-mid) !important;
 }
 
 /* =========================
@@ -124,19 +205,19 @@ textarea {
 .form-control {
     width: 100%;
     padding: 10px 14px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--color-border-input);
     border-radius: 8px;
     font-size: 1rem;
     margin-bottom: 1rem;
-    color: #0B1F3B;
-    background: #fff;
+    color: var(--color-navy);
+    background: var(--color-white);
     transition: border-color 0.2s;
 }
 
 .form-control:focus {
     outline: none;
-    border-color: #1E88E5;
-    box-shadow: 0 0 0 3px rgba(30,136,229,0.1);
+    border-color: var(--color-navy-mid);
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
 }
 
 .form-actions {
@@ -149,7 +230,7 @@ textarea {
     display: block;
     margin-top: 0.25rem;
     font-size: 0.875rem;
-    color: #6c757d;
+    color: var(--color-muted-alt);
 }
 
 .login-page input,
@@ -163,21 +244,21 @@ textarea {
 ========================= */
 
 .booking-card {
-    background: #fff;
+    background: var(--color-white);
     border-radius: 18px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    box-shadow: var(--shadow-card-lg);
     overflow: hidden;
 }
 
 .flight-result-card {
-    background: #fff;
+    background: var(--color-white);
     border-radius: 16px;
     padding: 22px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    box-shadow: var(--shadow-card);
 }
 
 .admin-table-card {
-    background: #fff;
+    background: var(--color-white);
     border-radius: 18px;
     padding: 1.5rem;
     overflow-x: auto;
@@ -197,9 +278,9 @@ textarea {
     max-width: 720px;
     margin: 0 auto;
     padding: 2rem;
-    background: #fff;
+    background: var(--color-white);
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     overflow: visible;
 }
 
@@ -213,11 +294,11 @@ textarea {
 .account-header h1 {
     margin: 0;
     font-size: 1.75rem;
-    color: #0B1F3B;
+    color: var(--color-navy);
 }
 
 .account-subtitle {
-    color: #6b7280;
+    color: var(--color-muted);
     margin-bottom: 1.5rem;
 }
 
@@ -225,7 +306,7 @@ textarea {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--color-border);
     padding-top: 1.25rem;
 }
 
@@ -234,12 +315,12 @@ textarea {
     justify-content: space-between;
     font-size: 0.95rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #f3f4f6;
-    color: #374151;
+    border-bottom: 1px solid var(--color-surface);
+    color: var(--color-text);
 }
 
 .account-info strong {
-    color: #0B1F3B;
+    color: var(--color-navy);
     min-width: 140px;
 }
 
@@ -267,12 +348,12 @@ textarea {
 .admin-dashboard-header h1 {
     font-size: 1.75rem;
     font-weight: 700;
-    color: #0B1F3B;
+    color: var(--color-navy);
     margin-bottom: 0.25rem;
 }
 
 .admin-dashboard-header p {
-    color: #6b7280;
+    color: var(--color-muted);
     margin: 0;
 }
 
@@ -283,11 +364,11 @@ textarea {
 }
 
 .admin-card {
-    background: #fff;
+    background: var(--color-white);
     border-radius: 16px;
     padding: 2rem;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-    border: 1px solid #e5e7eb;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -296,12 +377,12 @@ textarea {
 .admin-card h2 {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #0B1F3B;
+    color: var(--color-navy);
     margin: 0;
 }
 
 .admin-card p {
-    color: #6b7280;
+    color: var(--color-muted);
     font-size: 0.95rem;
     margin: 0 0 1rem;
 }
@@ -318,13 +399,13 @@ textarea {
 
 .back-link {
     font-size: 0.875rem;
-    color: #1E88E5;
+    color: var(--color-navy-mid);
     text-decoration: none;
     font-weight: 600;
 }
 
 .back-link:hover {
-    color: #0B1F3B;
+    color: var(--color-navy);
 }
 
 .status-badge {
@@ -336,13 +417,13 @@ textarea {
 }
 
 .status-pending {
-    background: #fef3c7;
-    color: #b45309;
+    background: var(--color-warning-badge-bg);
+    color: var(--color-warning-badge-text);
 }
 
 .status-handled {
-    background: #d1fae5;
-    color: #065f46;
+    background: var(--color-handled-bg);
+    color: var(--color-green);
 }
 
 .btn-action {
@@ -358,46 +439,42 @@ textarea {
 }
 
 .btn-action-view {
-    background: #e8f4fd;
-    color: #1E88E5;
+    background: var(--color-navy-light);
+    color: var(--color-navy-mid);
 }
 
 .btn-action-view:hover {
-    background: #1E88E5;
-    color: #fff;
+    background: var(--color-navy-mid);
+    color: var(--color-white);
 }
 
 .btn-action-success {
-    background: #d1fae5;
-    color: #065f46;
+    background: var(--color-handled-bg);
+    color: var(--color-green);
 }
 
 .btn-action-success:hover {
-    background: #059669;
-    color: #fff;
+    background: var(--color-handled-hover);
+    color: var(--color-white);
 }
 
 .btn-action-danger {
-    background: #fee2e2;
-    color: #dc2626;
+    background: var(--color-danger-bg);
+    color: var(--color-error-solid);
 }
 
 .btn-action-danger:hover {
-    background: #dc2626;
-    color: #fff;
+    background: var(--color-error-solid);
+    color: var(--color-white);
 }
 
-
-
-
-
 .admin-table-card th a {
-    color: #0B1F3B !important;
+    color: var(--color-navy) !important;
     text-decoration: none;
 }
 
 .admin-table-card th a:hover {
-    color: #1E88E5 !important;
+    color: var(--color-navy-mid) !important;
 }
 
 /* =========================
