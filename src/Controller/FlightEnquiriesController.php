@@ -246,7 +246,7 @@ class FlightEnquiriesController extends AppController
         // Lead traveller (always saved as a passenger record)
         // -------------------------
         if (!empty($data['first_name']) && !empty($data['last_name'])) {
-            $leadGuest = $passengersTable->newEntity([
+            $leadPassenger = $passengersTable->newEntity([
                 'enquiry_id' => $flightEnquiryId,
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
@@ -254,7 +254,7 @@ class FlightEnquiriesController extends AppController
                 'gender' => $data['gender'] ?? null,
             ]);
 
-            $passengersTable->save($leadGuest);
+            $passengersTable->save($leadPassenger);
         }
 
         // -------------------------
