@@ -39,7 +39,7 @@ class EnquiriesTable extends Table
     {
         parent::initialize($config);
 
-        $this->setTable('general_enquiries');
+        $this->setTable('enquiries');
         $this->setDisplayField('email');
         $this->setPrimaryKey('id');
 

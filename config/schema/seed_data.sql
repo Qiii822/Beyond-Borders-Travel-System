@@ -387,6 +387,10 @@ INSERT INTO `users` (`id`, `first_name`, `last_name`, `date_of_birth`, `gender`,
 (1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '1234567890', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-04-09 06:16:07', 'customer', NULL, NULL),
 (2, 'admin', 'user', '1998-06-26', 'prefer not to say', 'admin@example.com', '1234567890', '$2y$12$aPC1zgtQ72XhWRc3eXoWJuer0PmrmIfTgD9Ut3cVOkUGQPY6SSoBO', '2026-04-14 05:50:48', 'admin', NULL, NULL);
 
+INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `message`, `date`) VALUES
+(1, 1, 'Test', 'User', 'testuser123@gmail.com', '1234567890', '2026-04-14 15:34:42'),
+(2, 1, 'Test', 'User', 'testuser123@gmail.com', 'dfgfgfvswfujtj', '2026-04-14 15:34:57');
+
 INSERT INTO `flights` (`id`, `airline_id`, `departure_airport_id`, `arrival_airport_id`, `departure_time`, `arrival_time`, `price`) VALUES
 -- ================================================
 -- Australian Domestic Flights
