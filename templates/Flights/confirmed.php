@@ -64,7 +64,7 @@
                             <div class="step-circle mb-2">3</div>
                             <span class="step-label">Book</span>
                         </div>
-                        <p class="small text-muted mt-2">Complete your booking once flights are confirmed</p>
+                        <p class="small text-muted mt-2">Once we have everything we need, we will book your flights</p>
                     </div>
                 </div>
             </div>
