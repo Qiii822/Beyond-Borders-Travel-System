@@ -104,7 +104,14 @@
 
         <div class="d-grid gap-3">
             <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'information']) ?>" class="btn btn-primary btn-lg">Continue to Information</a>
-            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results']) ?>" class="btn btn-outline-secondary">Back to selection</a>
+            <?php 
+            $backQuery = ['selected_outbound' => $selectedOutboundFlight->id];
+            if ($roundTrip && $selectedReturnFlight) {
+                $backQuery['selected_return'] = $selectedReturnFlight->id;
+                $backQuery['step'] = 'return';
+            }
+            ?>
+            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results', '?' => $backQuery]) ?>" class="btn btn-outline-secondary">Back to selection</a>
         </div>
     </div>
 </section>
