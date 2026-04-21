@@ -85,8 +85,6 @@
     </div>
 </section>
 
-debug($flightEnquiry);
-
 <style>
 .success-icon {
     font-size: 4rem;
