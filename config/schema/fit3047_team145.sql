@@ -52,23 +52,6 @@ CREATE TABLE IF NOT EXISTS `airports` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `bookings`
---
-
-DROP TABLE IF EXISTS `bookings`;
-CREATE TABLE IF NOT EXISTS `bookings` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `date` datetime NOT NULL,
-  `status` enum('not paid','paid','waiting','cancelled','completed') DEFAULT 'waiting',
-  `total_price` decimal(10,0) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `countries`
 --
 
@@ -218,13 +201,6 @@ ALTER TABLE `airports`
   ADD KEY `country_id` (`country_id`);
 
 --
--- Indexes for table `bookings`
---
-ALTER TABLE `bookings`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
-
---
 -- Indexes for table `enquiry_guests`
 --
 ALTER TABLE `enquiry_guests`
@@ -293,12 +269,6 @@ ALTER TABLE `airports`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `bookings`
---
-ALTER TABLE `bookings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `countries`
 --
 ALTER TABLE `countries`
@@ -349,12 +319,6 @@ ALTER TABLE `users`
 --
 ALTER TABLE `airports`
   ADD CONSTRAINT `fk_airports_countries.country_id` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
-
---
--- Constraints for table `bookings`
---
-ALTER TABLE `bookings`
-  ADD CONSTRAINT `fk_users_bookings.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `general_enquiries`
