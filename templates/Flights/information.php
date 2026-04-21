@@ -65,52 +65,6 @@ $this->Html->meta([
 
         <h1 class="mb-4 flight-step-heading">Traveler Information</h1>
 
-        <div class="card mb-4 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title mb-3">Trip summary</h5>
-                <p class="mb-1"><strong>Route:</strong> <?= h($from_label ?? $from) ?> → <?= h($to_label ?? $to) ?></p>
-                <p class="mb-1"><strong>Depart:</strong> <?= h($formatFlightDate($departure_date)) ?></p>
-                <p class="mb-1"><strong>Return:</strong> <?= h($roundTrip ? $formatFlightDate($return_date) : 'One-way') ?></p>
-                <p class="mb-1"><strong>Passengers:</strong> <?= h($passengers ?: 1) ?></p>
-                <p class="mb-0"><strong>Cabin:</strong> <?= h($seat_type ? ucwords(strtolower(str_replace('_', ' ', $seat_type))) : 'Any class') ?></p>
-            </div>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="card flight-card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Outbound flight</h5>
-                        <p><strong><?= h($selectedOutboundFlight->airline->name ?? 'Unknown Airline') ?></strong></p>
-                        <p><?= h($selectedOutboundFlight->departure_airport->code ?? '') ?> → <?= h($selectedOutboundFlight->arrival_airport->code ?? '') ?></p>
-                        <p><?= h($formatFlightTime($selectedOutboundFlight->departure_time)) ?> → <?= h($formatFlightTime($selectedOutboundFlight->arrival_time)) ?></p>
-                        <p><strong>Price:</strong> $<?= h(number_format($selectedOutboundFlight->price, 0)) ?> per passenger</p>
-                    </div>
-                </div>
-            </div>
-            <?php if ($roundTrip && $selectedReturnFlight): ?>
-                <div class="col-lg-6">
-                    <div class="card flight-card shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">Return flight</h5>
-                            <p><strong><?= h($selectedReturnFlight->airline->name ?? 'Unknown Airline') ?></strong></p>
-                            <p><?= h($selectedReturnFlight->departure_airport->code ?? '') ?> → <?= h($selectedReturnFlight->arrival_airport->code ?? '') ?></p>
-                            <p><?= h($formatFlightTime($selectedReturnFlight->departure_time)) ?> → <?= h($formatFlightTime($selectedReturnFlight->arrival_time)) ?></p>
-                            <p><strong>Price:</strong> $<?= h(number_format($selectedReturnFlight->price, 0)) ?> per passenger</p>
-                        </div>
-                    </div>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <div class="card mb-4 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title mb-3">Total estimated cost</h5>
-                <?php $totalPrice = ((int)$selectedOutboundFlight->price + ($roundTrip && $selectedReturnFlight ? (int)$selectedReturnFlight->price : 0)) * ((int)$passengers ?: 1); ?>
-                <p class="fs-4">$<?= h(number_format($totalPrice, 0)) ?></p>
-            </div>
-        </div>
-
         <?= $this->Form->create(null, [
             'url' => ['controller' => 'Flights', 'action' => 'confirmed'],
             'method' => 'post',
