@@ -68,7 +68,7 @@ $this->Html->meta([
         <h1 class="mb-4 flight-step-heading">Traveller Information</h1>
 
         <?= $this->Form->create(null, [
-            'url' => ['controller' => 'Flights', 'action' => 'confirmed'],
+            'url' => ['controller' => 'FlightEnquiries', 'action' => 'submitFromSession'],
             'method' => 'post',
             'class' => 'needs-validation',
             'novalidate' => true

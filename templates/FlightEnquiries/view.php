@@ -13,7 +13,7 @@
         <div class="card-body">
             <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
                 <div>
-                    <h3 class="mb-2">Flight Enquiry from <strong><?= h(trim(($flightEnquiry->first_name ?? '') . ' ' . ($flightEnquiry->last_name ?? '')) ?: $flightEnquiry->email) ?></strong></h3>
+                    <h3 class="mb-2">Flight Enquiry from <strong><?= h(trim(($flightEnquiry->user->first_name ?? 'Unknown') . ' ' . ($flightEnquiry->user->last_name ?? '')) ?: $flightEnquiry->user->email) ?></strong></h3>
                     <p style="color: #6b7280; margin: 0;">ID: <?= h($flightEnquiry->id) ?></p>
                 </div>
                 <div style="text-align: right;">
@@ -32,19 +32,14 @@
 
             <!-- Enquiry Information -->
             <div class="mb-4">
-                <h5 class="mb-3" style="border-bottom: 2px solid #e5e7eb; padding-bottom: 0.75rem;">Enquiry Information</h5>
                 <div class="row gy-3">
                     <div class="col-md-4">
                         <div class="text-muted small">Email</div>
-                        <div><?= $this->Html->link(h($flightEnquiry->email), 'mailto:' . $flightEnquiry->email) ?></div>
+                        <div><?= $this->Html->link(h($flightEnquiry->user->email), 'mailto:' . $flightEnquiry->user->email) ?></div>
                     </div>
                     <div class="col-md-4">
                         <div class="text-muted small">Submitted</div>
                         <div><?= h($flightEnquiry->date) ?></div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="text-muted small">Cabin Type</div>
-                        <div><?= h(ucfirst($flightEnquiry->cabin_type)) ?></div>
                     </div>
                 </div>
             </div>
@@ -60,6 +55,10 @@
                     <div class="col-md-4">
                         <div class="text-muted small">Number of Passengers</div>
                         <div><?= h($flightEnquiry->number_of_passengers) ?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Cabin Type</div>
+                        <div><?= h(ucfirst($flightEnquiry->cabin_type)) ?></div>
                     </div>
                 </div>
             </div>
@@ -120,10 +119,10 @@
                 </div>
             <?php endif; ?>
 
-            <!-- Passengers (Guests) -->
+            <!-- Passengers -->
             <?php if (!empty($flightEnquiry->enquiry_guests) && count($flightEnquiry->enquiry_guests) > 0): ?>
                 <div class="mb-4">
-                    <h5 class="mb-3" style="border-bottom: 2px solid #e5e7eb; padding-bottom: 0.75rem;">Additional Passengers</h5>
+                    <h5 class="mb-3" style="border-bottom: 2px solid #e5e7eb; padding-bottom: 0.75rem;">Passengers</h5>
                     <div class="row gy-3">
                         <?php foreach ($flightEnquiry->enquiry_guests as $guest): ?>
                             <div class="col-md-6">
