@@ -20,98 +20,111 @@
 <section class="flight-confirmation py-4">
     <div class="container">
         <?php
-        $formatFlightDate = function (?string $date): string {
-            if (empty($date)) {
-                return 'Any date';
-            }
-            try {
-                $dt = new DateTimeImmutable($date);
-                return $dt->format('l jS F Y');
-            } catch (Throwable $e) {
-                return $date;
-            }
+        $formatTime = function ($datetime): string {
+            if (!$datetime) return '';
+            try { return $datetime->format('H:i'); } catch (Throwable $e) { return (string)$datetime; }
         };
-        $formatFlightTime = function ($datetime): string {
-            if (!$datetime) {
-                return '';
-            }
-            try {
-                return $datetime->format('l jS F Y H:i');
-            } catch (Throwable $e) {
-                return (string)$datetime;
-            }
+        $formatDate = function ($datetime): string {
+            if (!$datetime) return '';
+            try { return $datetime->format('l jS F Y'); } catch (Throwable $e) { return (string)$datetime; }
         };
+        $durationLabel = function ($flight): string {
+            $d = $flight->arrival_time->diff($flight->departure_time);
+            return $d->h . 'h ' . str_pad($d->i, 2, '0', STR_PAD_LEFT) . 'm';
+        };
+        $pax        = (int)($passengers ?: 1);
+        $outPrice   = (int)$selectedOutboundFlight->price;
+        $retPrice   = ($roundTrip && $selectedReturnFlight) ? (int)$selectedReturnFlight->price : 0;
+        $totalPrice = ($outPrice + $retPrice) * $pax;
         ?>
 
         <?= $this->element('progress_stepper', [
             'currentStep' => 3,
-            'roundTrip' => $roundTrip ?? false
+            'roundTrip'   => $roundTrip ?? false
         ]) ?>
 
-        <h1 class="mb-4 flight-step-heading">Review Your Journey</h1>
-
-        <div class="card mb-4 shadow-sm">
-            <div class="card-body">
-                <p class="text-muted mb-3">Please review your selected flights before sending your enquiry.</p>
-                <?php if (!empty($selectionIncomplete)): ?>
-                    <div class="alert alert-warning">
-                        Your outbound flight is selected, but your round-trip itinerary is not complete. Please return to the results page to select a return flight.
-                    </div>
-                <?php endif; ?>
-                <h5 class="card-title mb-3">Trip summary</h5>
-                <p class="mb-1"><strong>Route:</strong> <?= h($from_label ?? $from) ?> → <?= h($to_label ?? $to) ?></p>
-                <p class="mb-1"><strong>Depart:</strong> <?= h($formatFlightDate($departure_date)) ?></p>
-                <p class="mb-1"><strong>Return:</strong> <?= h($roundTrip ? $formatFlightDate($return_date) : 'One-way') ?></p>
-                <p class="mb-1"><strong>Passengers:</strong> <?= h($passengers ?: 1) ?></p>
-                <p class="mb-0"><strong>Cabin:</strong> <?= h($seat_type ? ucwords(strtolower(str_replace('_', ' ', $seat_type))) : 'Any class') ?></p>
-            </div>
+        <div class="page-step-header mb-4">
+            <h1 class="flight-step-heading mb-1">Review Your Journey</h1>
+            <p class="text-muted mb-0">One final look at your flight selection before we secure your seats.</p>
         </div>
 
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="card flight-card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Outbound flight</h5>
-                        <p><strong><?= h($selectedOutboundFlight->airline->name ?? 'Unknown Airline') ?></strong></p>
-                        <p><?= h($selectedOutboundFlight->departure_airport->code ?? '') ?> → <?= h($selectedOutboundFlight->arrival_airport->code ?? '') ?></p>
-                        <p><?= h($formatFlightTime($selectedOutboundFlight->departure_time)) ?> → <?= h($formatFlightTime($selectedOutboundFlight->arrival_time)) ?></p>
-                        <p><strong>Price:</strong> $<?= h(number_format($selectedOutboundFlight->price, 0)) ?> per passenger</p>
-                    </div>
-                </div>
+        <?php if (!empty($selectionIncomplete)): ?>
+            <div class="alert alert-warning mb-4">
+                Your outbound flight is selected, but your round-trip itinerary is not complete. Please return to the results page to select a return flight.
             </div>
-            <?php if ($roundTrip && $selectedReturnFlight): ?>
-                <div class="col-lg-6">
-                    <div class="card flight-card shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">Return flight</h5>
-                            <p><strong><?= h($selectedReturnFlight->airline->name ?? 'Unknown Airline') ?></strong></p>
-                            <p><?= h($selectedReturnFlight->departure_airport->code ?? '') ?> → <?= h($selectedReturnFlight->arrival_airport->code ?? '') ?></p>
-                            <p><?= h($formatFlightTime($selectedReturnFlight->departure_time)) ?> → <?= h($formatFlightTime($selectedReturnFlight->arrival_time)) ?></p>
-                            <p><strong>Price:</strong> $<?= h(number_format($selectedReturnFlight->price, 0)) ?> per passenger</p>
+        <?php endif; ?>
+
+        <?php
+        $flights = [
+            ['label' => 'Departure flight', 'flight' => $selectedOutboundFlight],
+        ];
+        if ($roundTrip && $selectedReturnFlight) {
+            $flights[] = ['label' => 'Return flight', 'flight' => $selectedReturnFlight];
+        }
+        ?>
+
+        <div class="confirm-flights">
+        <?php foreach ($flights as $item):
+            $f = $item['flight'];
+        ?>
+            <h2 class="flight-section-heading"><?= h($item['label']) ?></h2>
+            <article class="flight-card flight-card--confirm mb-4">
+                <div class="flight-card__airline">
+                    <span class="flight-card__airline-name"><?= h($f->airline->name ?? 'Unknown Airline') ?></span>
+                </div>
+                <div class="flight-card__route">
+                    <div class="flight-card__endpoint">
+                        <span class="flight-card__time"><?= h($formatTime($f->departure_time)) ?></span>
+                        <span class="flight-card__code"><?= h($f->departure_airport->code ?? '') ?></span>
+                        <span class="flight-card__city"><?= h($f->departure_airport->city ?? '') ?></span>
+                        <span class="flight-card__date"><?= h($formatDate($f->departure_time)) ?></span>
+                    </div>
+                    <div class="flight-card__timeline">
+                        <span class="flight-card__duration"><?= h($durationLabel($f)) ?></span>
+                        <div class="flight-card__line">
+                            <span class="flight-card__dot flight-card__dot--left"></span>
+                            <span class="flight-card__dot flight-card__dot--right"></span>
                         </div>
+                        <span class="flight-card__stops">Non-stop</span>
+                    </div>
+                    <div class="flight-card__endpoint flight-card__endpoint--right">
+                        <span class="flight-card__time"><?= h($formatTime($f->arrival_time)) ?></span>
+                        <span class="flight-card__code"><?= h($f->arrival_airport->code ?? '') ?></span>
+                        <span class="flight-card__city"><?= h($f->arrival_airport->city ?? '') ?></span>
+                        <span class="flight-card__date"><?= h($formatDate($f->arrival_time)) ?></span>
                     </div>
                 </div>
-            <?php endif; ?>
+                <div class="flight-card__action">
+                    <div class="flight-card__pricing">
+                        <span class="flight-card__price">$<?= h(number_format($f->price, 0)) ?></span>
+                        <span class="flight-card__per">per person</span>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
         </div>
 
-        <div class="card mb-4 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title mb-3">Total estimated cost</h5>
-                <?php $totalPrice = ((int)$selectedOutboundFlight->price + ($roundTrip && $selectedReturnFlight ? (int)$selectedReturnFlight->price : 0)) * ((int)$passengers ?: 1); ?>
-                <p class="fs-4">$<?= h(number_format($totalPrice, 0)) ?></p>
+        <!-- Total cost bar with actions -->
+        <?php
+        $backQuery = ['selected_outbound' => $selectedOutboundFlight->id];
+        if ($roundTrip && $selectedReturnFlight) {
+            $backQuery['selected_return'] = $selectedReturnFlight->id;
+            $backQuery['step'] = 'return';
+        }
+        $infoUrl = $this->Url->build(['controller' => 'Flights', 'action' => 'information']);
+        $backUrl  = $this->Url->build(['controller' => 'Flights', 'action' => 'results', '?' => $backQuery]);
+        ?>
+        <div class="confirm-total">
+            <div class="confirm-total__left">
+                <span class="confirm-total__label">$<?= h(number_format($totalPrice, 0)) ?></span>
+                <span class="confirm-total__sub"><?= $pax ?> passenger<?= $pax !== 1 ? 's' : '' ?> · <?= $roundTrip ? '2 flights' : '1 flight' ?> · <?= h($seat_type ? ucwords(strtolower(str_replace('_', ' ', $seat_type))) : 'Any class') ?></span>
             </div>
-        </div>
-
-        <div class="d-grid gap-3">
-            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'information']) ?>" class="btn btn-primary btn-lg">Continue to Information</a>
-            <?php 
-            $backQuery = ['selected_outbound' => $selectedOutboundFlight->id];
-            if ($roundTrip && $selectedReturnFlight) {
-                $backQuery['selected_return'] = $selectedReturnFlight->id;
-                $backQuery['step'] = 'return';
-            }
-            ?>
-            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results', '?' => $backQuery]) ?>" class="btn btn-outline-secondary">Back to selection</a>
+            <div class="confirm-total__right">
+                <div class="confirm-total__actions">
+                    <a href="<?= $backUrl ?>" class="confirm-total__btn">← Back</a>
+                    <a href="<?= $infoUrl ?>" class="confirm-total__btn confirm-total__btn--primary">Continue to Information</a>
+                </div>
+            </div>
         </div>
     </div>
 </section>

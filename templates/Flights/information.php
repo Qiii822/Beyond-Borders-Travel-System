@@ -34,7 +34,7 @@ $this->Html->meta([
     'rel' => 'preconnect',
 ]);
 ?>
-<section class="flight-information py-4">
+<section class="flight-search-results py-4">
     <div class="container">
         <?php
         $formatFlightDate = function (?string $date): string {
@@ -65,7 +65,7 @@ $this->Html->meta([
             'roundTrip' => $roundTrip ?? false
         ]) ?>
 
-        <h1 class="mb-4 flight-step-heading">Traveler Information</h1>
+        <h1 class="mb-4 flight-step-heading">Traveller Information</h1>
 
         <?= $this->Form->create(null, [
             'url' => ['controller' => 'Flights', 'action' => 'confirmed'],
@@ -76,7 +76,7 @@ $this->Html->meta([
 
         <div class="card mb-4 shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Lead Traveler Information</h5>
+                <h5 class="mb-0 flight-section-heading">Lead Traveller Information</h5>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -118,7 +118,7 @@ $this->Html->meta([
         <?php for ($i = 1; $i < (int)$passengers; $i++): ?>
         <div class="card mb-4 shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Additional Traveler <?= $i + 1 ?> Information</h5>
+                <h5 class="mb-0 flight-section-heading">Additional Traveller <?= $i + 1 ?> Information</h5>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -181,7 +181,7 @@ $this->Html->meta([
             <div class="card-body">
                 <div class="mb-3">
                     <?= $this->Form->control('special_requests', [
-                        'label' => 'Special Requests or Comments',
+                        'label' => ['text' => 'Special Requests or Comments', 'class' => 'form-label flight-section-heading'],
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'rows' => 4,
@@ -194,7 +194,7 @@ $this->Html->meta([
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
                 <div class="mb-3">
-                    <label class="form-label">Security Verification</label>
+                    <label class="form-label flight-section-heading">Security Verification</label>
                     <div class="cf-turnstile"
                          data-theme="light"
                          data-callback="turnstileOnSuccess"
@@ -208,14 +208,24 @@ $this->Html->meta([
             </div>
         </div>
 
-        <div class="d-grid gap-3">
-            <?= $this->Form->button('Send Enquiry', [
-                'type' => 'submit',
-                'class' => 'btn btn-primary btn-lg',
-                'disabled' => true,
-                'id' => 'submit-button'
-            ]) ?>
-            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm', '?' => ['selected_outbound' => $selectedOutboundFlight->id, 'selected_return' => $selectedReturnFlight ? $selectedReturnFlight->id : null]]) ?>" class="btn btn-outline-secondary">Back to Review</a>
+        <div class="confirm-total mt-4">
+            <div class="confirm-total__left">
+                <span class="confirm-total__label">Ready to send your enquiry?</span>
+                <span class="confirm-total__sub">Review your details above before submitting</span>
+            </div>
+            <div class="confirm-total__right">
+                <div class="confirm-total__actions">
+                    <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm', '?' => ['selected_outbound' => $selectedOutboundFlight->id, 'selected_return' => $selectedReturnFlight ? $selectedReturnFlight->id : null]]) ?>" class="confirm-total__btn">
+                        &larr; Back to Review
+                    </a>
+                    <?= $this->Form->button('Send Enquiry', [
+                        'type' => 'submit',
+                        'class' => 'confirm-total__btn confirm-total__btn--primary',
+                        'disabled' => true,
+                        'id' => 'submit-button'
+                    ]) ?>
+                </div>
+            </div>
         </div>
 
         <?= $this->Form->end() ?>
