@@ -428,6 +428,15 @@
     margin-top: .5rem;
 }
 
+.results-back-bar {
+    display: flex;
+    justify-content: flex-end;
+    background: var(--results-navy);
+    border-radius: 1rem;
+    padding: 1rem 1.5rem;
+    margin-top: .5rem;
+}
+
 .confirm-total__left {
     display: flex;
     flex-direction: column;

@@ -12,10 +12,6 @@
             if (!$datetime) return '';
             try { return $datetime->format('H:i'); } catch (Throwable $e) { return (string)$datetime; }
         };
-        $formatFlightDate2 = function ($datetime): string {
-            if (!$datetime) return '';
-            try { return $datetime->format('l jS F Y'); } catch (Throwable $e) { return (string)$datetime; }
-        };
         $currentStepNum = $step === 'return' ? 2 : 1;
         $flights = $step === 'return' ? $returnFlights : $outboundFlights;
         $airlines = [];
@@ -54,7 +50,7 @@
 
         <div class="row g-4">
 
-            <!-- ── Sidebar filters ─────────────────────────────────── -->
+            <!--  Sidebar filters  -->
             <aside class="col-lg-3">
                 <div class="card filter-panel shadow-sm">
                     <div class="card-body">
@@ -100,14 +96,13 @@
                 </div>
             </aside>
 
-            <!-- ── Flight list ──────────────────────────────────────── -->
+            <!--  Flight list  -->
             <div class="col-lg-9">
                 <?php if (!empty($invalidMessage)): ?>
                     <div class="alert alert-danger"><?= h($invalidMessage) ?></div>
                 <?php endif; ?>
 
                 <?php
-                // Decide which collection to loop
                 $loopFlights   = ($step === 'return') ? $returnFlights   : $outboundFlights;
                 $isReturn      = ($step === 'return');
                 $emptyMessage  = $isReturn
@@ -129,7 +124,6 @@
                         $pax            = (int)($passengers ?: 1);
                         $totalPrice     = $pax * (int)$flight->price;
 
-                        // Build select URL
                         $selectQuery = [];
                         if ($isReturn) {
                             if (!empty($selectedOutboundId)) $selectQuery['selected_outbound'] = $selectedOutboundId;
@@ -148,12 +142,10 @@
                              data-price="<?= h($flight->price) ?>"
                              data-duration="<?= h($durationMins) ?>">
 
-                        <!-- Airline badge -->
                         <div class="flight-card__airline">
                             <span class="flight-card__airline-name"><?= h($flight->airline->name ?? 'Unknown Airline') ?></span>
                         </div>
 
-                        <!-- Route timeline -->
                         <div class="flight-card__route">
                             <div class="flight-card__endpoint">
                                 <span class="flight-card__time"><?= h($formatFlightTime($flight->departure_time)) ?></span>
@@ -164,12 +156,11 @@
                             <div class="flight-card__timeline">
                                 <span class="flight-card__duration"><?= h($durationLabel) ?></span>
                                 <div class="flight-card__line">
-                                    <span class="flight-card__dot flight-card__dot--left"></span>
-                                    <span class="flight-card__dot flight-card__dot--right"></span>
+                                    <span class="flight-card__dot"></span>
+                                    <span class="flight-card__dot"></span>
                                 </div>
                                 <span class="flight-card__stops">Non-stop</span>
                             </div>
-
                             <div class="flight-card__endpoint flight-card__endpoint--right">
                                 <span class="flight-card__time"><?= h($formatFlightTime($flight->arrival_time)) ?></span>
                                 <span class="flight-card__code"><?= h($flight->arrival_airport->code ?? '') ?></span>
@@ -177,7 +168,6 @@
                             </div>
                         </div>
 
-                        <!-- Price + CTA -->
                         <div class="flight-card__action">
                             <div class="flight-card__pricing">
                                 <span class="flight-card__price">$<?= h(number_format($flight->price, 0)) ?></span>
@@ -205,23 +195,23 @@
                 <hr class="my-5">
                 <h2>Debug query</h2>
                 <pre><?= h(json_encode($this->request->getQuery(), JSON_PRETTY_PRINT)) ?></pre>
-            </div>
-        </div>
 
-        <!-- Back navigation -->
-        <div class="d-grid gap-3 mt-4">
-            <?php if ($step === 'return'): ?>
-                <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results',
-                    '?' => ['step' => 'departure', 'selected_outbound' => $selectedOutboundId]]) ?>"
-                   class="btn btn-outline-secondary">← Back to Departure</a>
-            <?php else: ?>
-                <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'home']) ?>"
-                   class="btn btn-outline-secondary">← Back to Search</a>
-            <?php endif; ?>
-        </div>
-    </div>
+                <!-- Back navigation -->
+                <div class="results-back-bar mt-4">
+                    <?php if ($step === 'return'): ?>
+                        <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results',
+                            '?' => ['step' => 'departure', 'selected_outbound' => $selectedOutboundId]]) ?>"
+                           class="confirm-total__btn">← Back to Departure</a>
+                    <?php else: ?>
+                        <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'home']) ?>"
+                           class="confirm-total__btn">← Back to Search</a>
+                    <?php endif; ?>
+                </div>
 
-    <!-- ── Filter JS (unchanged logic) ──────────────────────────────── -->
+            </div><!-- /.col-lg-9 -->
+        </div><!-- /.row -->
+    </div><!-- /.container -->
+
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const airlineFilter  = document.getElementById('filter-airline');
