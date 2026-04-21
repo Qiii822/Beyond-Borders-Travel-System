@@ -25,21 +25,21 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background-color: #e9ecef;
-    border: 2px solid #dee2e6;
+    background-color: var(--color-border-light);
+    border: 2px solid var(--color-border-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
     font-size: 1.1rem;
-    color: #6c757d;
+    color: var(--color-muted-alt);
     transition: all 0.3s ease;
 }
 
 .progress-step.active .step-circle {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-    color: white;
+    background-color: var(--color-navy-mid);
+    border-color: var(--color-navy-mid);
+    color: var(--color-white);
     box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15);
 }
 
@@ -47,20 +47,20 @@
     margin-top: 0.5rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #6c757d;
+    color: var(--color-muted-alt);
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .progress-step.active .step-label {
-    color: #0d6efd;
+    color: var(--color-navy-mid);
 }
 
 .progress-line {
     flex: 1;
     height: 3px;
-    background-color: #dee2e6;
+    background-color: var(--color-border-muted);
     margin: 0 -0.25rem;
     position: relative;
     top: -27px;
@@ -68,7 +68,7 @@
 }
 
 .progress-line.active {
-    background-color: #0d6efd;
+    background-color: var(--color-navy-mid);
 }
 
 @media (max-width: 576px) {
@@ -97,7 +97,7 @@
 ========================= */
 
 .flight-step-heading {
-    color: #1f3c88;
+    color: var(--color-navy-heading);
     font-weight: 700;
 }
 
@@ -105,7 +105,7 @@
     font-family: 'Raleway', sans-serif;
     font-size: 1.1rem;
     font-weight: 700;
-    color: #1f3c88;
+    color: var(--color-navy-heading);
     margin-bottom: .75rem;
 }
 
@@ -134,7 +134,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: #fff;
+    background: var(--color-white);
     color: rgba(0, 0, 0, 0.65);
     pointer-events: none;
     line-height: 1.5;
@@ -147,7 +147,7 @@
 }
 
 .custom-bg {
-    background-color: #f7f7f9;
+    background-color: var(--color-surface-alt);
 }
 
 /* =========================
@@ -156,8 +156,8 @@
 
 .flight-search-results .filter-panel {
     border-radius: 1rem;
-    border: 1px solid #e3e6ea;
-    background: #ffffff;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-white);
 }
 
 .flight-search-results .filter-panel .form-label,
@@ -184,22 +184,6 @@
 }
 
 /* =========================
-   FLIGHT RESULTS VARIABLES
-========================= */
-
-:root {
-    --results-navy:         #0b1f3b;
-    --results-navy-mid:     #1e88e5;
-    --results-navy-light:   #e8f4fd;
-    --results-navy-border:  #b5d4f4;
-    --results-muted:        #6b7280;
-    --results-border:       #e5e7eb;
-    --results-surface:      #f7f8fa;
-    --results-selected-bg:  #eef4fc;
-    --results-green:        #065f46;
-}
-
-/* =========================
    FLIGHT CARD
 ========================= */
 
@@ -219,8 +203,8 @@
     grid-template-columns: 110px 1fr auto;
     align-items: center;
     gap: 1rem;
-    background: #fff;
-    border: 1px solid #e3e6ea;
+    background: var(--color-white);
+    border: 1px solid var(--color-border-light);
     border-radius: 1rem;
     padding: 1rem 1.25rem;
     margin-bottom: .75rem;
@@ -234,8 +218,8 @@
 }
 
 .flight-card--selected {
-    border-color: var(--results-navy-mid);
-    background: var(--results-selected-bg);
+    border-color: var(--color-navy-mid);
+    background: var(--color-navy-selected);
 }
 
 /*  Airline column  */
@@ -253,7 +237,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .06em;
-    color: var(--results-muted);
+    color: var(--color-muted);
 }
 
 /*  Route timeline  */
@@ -280,26 +264,26 @@
 .flight-card__time {
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--results-navy);
+    color: var(--color-navy);
     line-height: 1;
 }
 
 .flight-card__code {
     font-size: .78rem;
     font-weight: 700;
-    color: var(--results-navy-mid);
+    color: var(--color-navy-mid);
     letter-spacing: .05em;
 }
 
 .flight-card__city {
     font-size: .72rem;
-    color: var(--results-muted);
+    color: var(--color-muted);
     white-space: nowrap;
 }
 
 .flight-card__date {
     font-size: .7rem;
-    color: var(--results-muted);
+    color: var(--color-muted);
     white-space: nowrap;
 }
 
@@ -314,7 +298,7 @@
 .flight-card__duration {
     font-size: .75rem;
     font-weight: 700;
-    color: var(--results-muted);
+    color: var(--color-muted);
     text-transform: uppercase;
     letter-spacing: .05em;
 }
@@ -322,7 +306,7 @@
 .flight-card__line {
     width: 100%;
     height: 2px;
-    background: var(--results-border);
+    background: var(--color-border);
     border-radius: 2px;
     display: flex;
     align-items: center;
@@ -333,14 +317,14 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #fff;
-    border: 2px solid var(--results-navy-mid);
+    background: var(--color-white);
+    border: 2px solid var(--color-navy-mid);
     flex-shrink: 0;
 }
 
 .flight-card__stops {
     font-size: .68rem;
-    color: var(--results-green);
+    color: var(--color-green);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .05em;
@@ -366,14 +350,14 @@
 .flight-card__price {
     font-size: 1.7rem;
     font-weight: 700;
-    color: var(--results-navy);
+    color: var(--color-navy);
     line-height: 1;
 }
 
 .flight-card__per,
 .flight-card__total {
     font-size: .7rem;
-    color: var(--results-muted);
+    color: var(--color-muted);
 }
 
 .flight-card__btn {
@@ -385,27 +369,27 @@
     font-size: .88rem;
     font-weight: 700;
     text-decoration: none;
-    background: var(--results-navy);
-    color: #fff;
-    border: 2px solid var(--results-navy);
+    background: var(--color-navy);
+    color: var(--color-white);
+    border: 2px solid var(--color-navy);
     transition: background .2s, border-color .2s;
     white-space: nowrap;
 }
 
 .flight-card__btn:hover {
-    background: var(--results-navy-mid);
-    border-color: var(--results-navy-mid);
-    color: #fff;
+    background: var(--color-navy-mid);
+    border-color: var(--color-navy-mid);
+    color: var(--color-white);
 }
 
 .flight-card__btn--selected {
-    background: #fff;
-    color: var(--results-navy);
+    background: var(--color-white);
+    color: var(--color-navy);
 }
 
 .flight-card__btn--selected:hover {
-    background: var(--results-selected-bg);
-    color: var(--results-navy);
+    background: var(--color-navy-selected);
+    color: var(--color-navy);
 }
 
 /* =========================
@@ -421,8 +405,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    background: var(--results-navy);
-    color: #fff;
+    background: var(--color-navy);
+    color: var(--color-white);
     border-radius: 1rem;
     padding: 1.25rem 1.5rem;
     margin-top: .5rem;
@@ -431,7 +415,7 @@
 .results-back-bar {
     display: flex;
     justify-content: flex-end;
-    background: var(--results-navy);
+    background: var(--color-navy);
     border-radius: 1rem;
     padding: 1rem 1.5rem;
     margin-top: .5rem;
@@ -490,24 +474,24 @@
     cursor: pointer;
     border: 2px solid rgba(255, 255, 255, .3);
     background: transparent;
-    color: #fff;
+    color: var(--color-white);
 }
 
 .confirm-total__btn:hover {
     background: rgba(255, 255, 255, .1);
-    color: #fff;
+    color: var(--color-white);
 }
 
 .confirm-total__btn--primary {
-    background: #fff;
-    color: var(--results-navy);
-    border-color: #fff;
+    background: var(--color-white);
+    color: var(--color-navy);
+    border-color: var(--color-white);
 }
 
 .confirm-total__btn--primary:hover {
-    background: var(--results-navy-light);
-    color: var(--results-navy);
-    border-color: var(--results-navy-light);
+    background: var(--color-navy-light);
+    color: var(--color-navy);
+    border-color: var(--color-navy-light);
 }
 
 /* =========================
@@ -517,25 +501,25 @@
 .stepper {
     display: flex;
     align-items: center;
-    border: 1px solid #ddd;
+    border: 1px solid var(--color-border-muted);
     border-radius: 10px;
     overflow: hidden;
     width: fit-content;
-    background: #fff;
+    background: var(--color-white);
 }
 
 .stepper-btn {
     width: 38px;
     height: 38px;
     border: none;
-    background: #f3f4f6;
+    background: var(--color-surface);
     font-size: 18px;
     cursor: pointer;
     transition: 0.2s;
 }
 
 .stepper-btn:hover {
-    background: #e5e7eb;
+    background: var(--color-border);
 }
 
 .stepper input {
@@ -543,7 +527,7 @@
     text-align: center;
     border: none;
     font-size: 14px;
-    background: white;
+    background: var(--color-white);
     outline: none;
 }
 
