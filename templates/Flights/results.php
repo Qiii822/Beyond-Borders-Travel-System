@@ -235,6 +235,17 @@
                 <pre><?= h(json_encode($this->request->getQuery(), JSON_PRETTY_PRINT)) ?></pre>
             </div>
         </div>
+
+        <div class="d-grid gap-3 mt-4">
+            <?php if ($step === 'return'): ?>
+                <?php 
+                $backQuery = ['step' => 'departure', 'selected_outbound' => $selectedOutboundId];
+                ?>
+                <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results', '?' => $backQuery]) ?>" class="btn btn-outline-secondary">Back to Departure</a>
+            <?php elseif ($step === 'departure'): ?>
+                <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'home']) ?>" class="btn btn-outline-secondary">Back to Search</a>
+            <?php endif; ?>
+        </div>
     </div>
 
     <script>
