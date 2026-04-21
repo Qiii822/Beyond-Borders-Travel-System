@@ -134,9 +134,6 @@
                                     <div class="small text-muted">
                                         <div><strong>Date of Birth:</strong> <?= h($guest->date_of_birth) ?></div>
                                         <div><strong>Gender:</strong> <?= h(ucfirst(str_replace('prefer not to say', 'Prefer not to say', $guest->gender))) ?></div>
-                                        <?php if (!empty($guest->seat_preference)): ?>
-                                            <div><strong>Seat Preference:</strong> <?= h($guest->seat_preference) ?></div>
-                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>

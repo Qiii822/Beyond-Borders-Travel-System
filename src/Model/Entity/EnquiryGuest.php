@@ -13,7 +13,6 @@ class EnquiryGuest extends Entity
         'last_name' => true,
         'date_of_birth' => true,
         'gender' => true,
-        'seat_preference' => true,
         'created' => true,
     ];
 }

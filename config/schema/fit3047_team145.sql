@@ -120,7 +120,6 @@ CREATE TABLE IF NOT EXISTS `enquiry_guests` (
   `last_name` varchar(255) NOT NULL,
   `date_of_birth` date NOT NULL,
   `gender` enum('male','female','prefer not to say') NOT NULL,
-  `seat_preference` varchar(50),
   `created` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

@@ -159,19 +159,6 @@ $this->Html->meta([
                             'required' => true
                         ]) ?>
                     </div>
-                    <div class="col-md-6">
-                        <?= $this->Form->control("guests.{$i}.seat_preference", [
-                            'label' => 'Seat Preference',
-                            'type' => 'select',
-                            'options' => [
-                                '' => 'No preference',
-                                'window' => 'Window',
-                                'aisle' => 'Aisle',
-                                'middle' => 'Middle'
-                            ],
-                            'class' => 'form-control'
-                        ]) ?>
-                    </div>
                 </div>
             </div>
         </div>

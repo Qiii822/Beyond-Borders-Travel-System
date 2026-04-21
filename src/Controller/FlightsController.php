@@ -774,7 +774,6 @@ class FlightsController extends AppController
                         'last_name' => $guestData['last_name'],
                         'date_of_birth' => $guestData['date_of_birth'] ?? null,
                         'gender' => $guestData['gender'] ?? null,
-                        'seat_preference' => $guestData['seat_preference'] ?? null,
                     ]);
 
                     $enquiryGuestsTable->save($guest);

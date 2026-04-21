@@ -47,11 +47,6 @@ class EnquiryGuestsTable extends Table
         $validator
             ->inList('gender', ['male', 'female', 'prefer not to say'], 'Invalid gender selection');
 
-        $validator
-            ->scalar('seat_preference')
-            ->maxLength('seat_preference', 50)
-            ->allowEmptyString('seat_preference');
-
         return $validator;
     }
 
