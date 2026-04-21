@@ -21,7 +21,7 @@ class FlightsController extends AppController
         // Load Turnstile component for CAPTCHA
         $this->loadComponent('Turnstile');
 
-        $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'information', 'confirmed', 'airportSuggestions']);
+        $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'airportSuggestions']);
     }
 
     private function _parseAirportCode(string $value): string
