@@ -9,9 +9,6 @@ class FlightEnquiry extends Entity
 {
     protected array $_accessible = [
         'user_id' => true,
-        'first_name' => true,
-        'last_name' => true,
-        'email' => true,
         'cabin_type' => true,
         'trip_type' => true,
         'number_of_passengers' => true,

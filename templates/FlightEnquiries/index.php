@@ -29,8 +29,8 @@
                 <?php foreach ($flightEnquiries as $flightEnquiry): ?>
                     <tr>
                         <td><?= h($flightEnquiry->id) ?></td>
-                        <td><?= h(trim(($flightEnquiry->first_name ?? '') . ' ' . ($flightEnquiry->last_name ?? ''))) ?></td>
-                        <td><?= h($flightEnquiry->email) ?></td>
+                        <td><?= h(trim(($flightEnquiry->user->first_name ?? '') . ' ' . ($flightEnquiry->user->last_name ?? ''))) ?></td>
+                        <td><?= h($flightEnquiry->user->email) ?></td>
                         <td><?= h(ucfirst(str_replace('-', ' ', $flightEnquiry->trip_type))) ?></td>
                         <td><?= h($flightEnquiry->number_of_passengers) ?></td>
                         <td>

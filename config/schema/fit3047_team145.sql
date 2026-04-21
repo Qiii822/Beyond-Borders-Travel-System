@@ -86,9 +86,6 @@ DROP TABLE IF EXISTS `flight_enquiries`;
 CREATE TABLE IF NOT EXISTS `flight_enquiries` (
   `id` int(11) NOT NULL,
   `user_id` int(11) DEFAULT NULL,
-  `first_name` varchar(255) NOT NULL,
-  `last_name` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
   `cabin_type` varchar(50) NOT NULL,
   `trip_type` enum('one-way','return') NOT NULL DEFAULT 'return',
   `number_of_passengers` int(11) NOT NULL DEFAULT 1,

@@ -20,7 +20,10 @@ class FlightEnquiriesTable extends Table
 
         $this->addBehavior('Timestamp');
 
-        $this->belongsTo('Users');
+        $this->belongsTo('Users', [
+            'foreignKey' => 'user_id',
+            'joinType' => 'INNER',
+        ]);
         $this->hasMany('EnquiryGuests', [
             'foreignKey' => 'enquiry_id',
             'dependent' => true,
@@ -36,20 +39,6 @@ class FlightEnquiriesTable extends Table
         $validator
             ->integer('id')
             ->allowEmptyString('id', null, 'create');
-
-        $validator
-            ->scalar('first_name')
-            ->maxLength('first_name', 255)
-            ->notEmptyString('first_name', 'First name is required');
-
-        $validator
-            ->scalar('last_name')
-            ->maxLength('last_name', 255)
-            ->notEmptyString('last_name', 'Last name is required');
-
-        $validator
-            ->email('email', false, 'Please provide a valid email address')
-            ->notEmptyString('email', 'Email is required');
 
         $validator
             ->scalar('cabin_type')

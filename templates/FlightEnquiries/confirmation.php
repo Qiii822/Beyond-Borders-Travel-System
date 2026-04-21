@@ -1,14 +1,14 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\FlightEnquiry $enquiry
+ * @var \App\Model\Entity\FlightEnquiry $flightEnquiry
  */
 ?>
 <section class="flight-search-results py-4">
     <div class="container">
         <?= $this->element('progress_stepper', [
             'currentStep' => 5,
-            'roundTrip' => $enquiry->trip_type === 'return'
+            'roundTrip' => $flightEnquiry->trip_type === 'return'
         ]) ?>
 
         <div class="text-center mb-5">
@@ -26,14 +26,14 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <p><strong>Enquiry ID:</strong> #<?= h($enquiry->id) ?></p>
+                        <p><strong>Enquiry ID:</strong> #<?= h($flightEnquiry->id) ?></p>
                         <p><strong>Status:</strong> <span class="badge bg-warning">Pending Review</span></p>
-                        <p><strong>Submitted:</strong> <?= h($enquiry->created ? $enquiry->created->format('l jS F Y \a\t H:i') : 'Just now') ?></p>
+                        <p><strong>Submitted:</strong> <?= h($flightEnquiry->created ? $flightEnquiry->created->format('l jS F Y \a\t H:i') : 'Just now') ?></p>
                     </div>
                     <div class="col-md-6">
-                        <p><strong>Lead Traveler:</strong> <?= h($enquiry->first_name . ' ' . $enquiry->last_name) ?></p>
-                        <p><strong>Email:</strong> <?= h($enquiry->email) ?></p>
-                        <p><strong>Passengers:</strong> <?= h($enquiry->number_of_passengers) ?></p>
+                        <p><strong>Submitted By:</strong> <?= h(($flightEnquiry->user->first_name ?? 'Unknown') . ' ' . ($flightEnquiry->user->last_name ?? '')) ?></p>
+                        <p><strong>Email:</strong> <?= h($flightEnquiry->user->email) ?></p>
+                        <p><strong>Passengers:</strong> <?= h($flightEnquiry->number_of_passengers) ?></p>
                     </div>
                 </div>
             </div>
@@ -73,7 +73,7 @@
         <div class="confirm-total">
             <div class="confirm-total__left">
                 <span class="confirm-total__label">What would you like to do next?</span>
-                <span class="confirm-total__sub">Your enquiry reference is #<?= h($enquiry->id) ?></span>
+                <span class="confirm-total__sub">Your enquiry reference is #<?= h($flightEnquiry->id) ?></span>
             </div>
             <div class="confirm-total__right">
                 <div class="confirm-total__actions">
@@ -84,6 +84,8 @@
         </div>
     </div>
 </section>
+
+debug($flightEnquiry);
 
 <style>
 .success-icon {
