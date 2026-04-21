@@ -1,10 +1,3 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
---
--- Host: localhost
--- Generation Time: Apr 16, 2026 at 11:49 AM
--- Server version: 12.2.2-MariaDB
 -- PHP Version: 8.4.18
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -172,15 +165,17 @@ CREATE TABLE IF NOT EXISTS `users` (
   `id` int(11) NOT NULL,
   `first_name` varchar(255) NOT NULL,
   `last_name` varchar(255) NOT NULL,
-  `date_of_birth` date NOT NULL,
-  `gender` enum('male','female','prefer not to say') NOT NULL,
+  `date_of_birth` date DEFAULT NULL,
+  `gender` varchar(255) DEFAULT NULL,
   `email` varchar(255) NOT NULL,
-  `phone_number` varchar(20) NOT NULL,
+  `phone_number` varchar(255) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `roles` enum('customer','admin') NOT NULL,
   `nonce` varchar(255) DEFAULT NULL,
-  `nonce_expiry` datetime DEFAULT NULL
+  `nonce_expiry` datetime DEFAULT NULL,
+  -- `avatar` varchar(255) DEFAULT NULL,
+  -- `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Indexes for dumped tables
