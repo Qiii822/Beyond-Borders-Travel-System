@@ -642,7 +642,9 @@ class FlightsController extends AppController
             'selectedOutboundFlight',
             'selectedReturnFlight',
             'roundTrip',
-            'trip_type'
+            'trip_type',
+            'selectedOutboundId',
+            'selectedReturnId'
         ));
     }
 

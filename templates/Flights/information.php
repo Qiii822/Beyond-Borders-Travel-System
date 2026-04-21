@@ -15,6 +15,8 @@
  * @var \App\Model\Entity\Flight|null $selectedReturnFlight
  * @var bool $roundTrip
  * @var string $trip_type
+ * @var string $selectedOutboundId
+ * @var string $selectedReturnId
  */
 
 use Cake\Core\Configure;
@@ -213,7 +215,7 @@ $this->Html->meta([
                 'disabled' => true,
                 'id' => 'submit-button'
             ]) ?>
-            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm']) ?>" class="btn btn-outline-secondary">Back to Review</a>
+            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm', '?' => ['selected_outbound' => $selectedOutboundFlight->id, 'selected_return' => $selectedReturnFlight ? $selectedReturnFlight->id : null]]) ?>" class="btn btn-outline-secondary">Back to Review</a>
         </div>
 
         <?= $this->Form->end() ?>
