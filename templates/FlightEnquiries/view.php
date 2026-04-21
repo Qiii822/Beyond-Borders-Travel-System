@@ -6,9 +6,9 @@
 ?>
 <div class="container py-5">
     <?= $this->Html->link('← Back to Flight Enquiries', ['action' => 'index'], ['class' => 'back-link']) ?>
-    
+
     <?= $this->Flash->render() ?>
-    
+
     <div class="card shadow-sm" style="margin-top: 1rem;">
         <div class="card-body">
             <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
@@ -17,7 +17,7 @@
                     <p style="color: #6b7280; margin: 0;">ID: <?= h($flightEnquiry->id) ?></p>
                 </div>
                 <div style="text-align: right;">
-                    <?php 
+                    <?php
                         $statusClasses = [
                             'pending' => 'status-pending',
                             'reviewing' => 'status-reviewing',
@@ -120,19 +120,19 @@
             <?php endif; ?>
 
             <!-- Passengers -->
-            <?php if (!empty($flightEnquiry->enquiry_guests) && count($flightEnquiry->enquiry_guests) > 0): ?>
+            <?php if (!empty($flightEnquiry->enquiry_passengers) && count($flightEnquiry->enquiry_passengers) > 0): ?>
                 <div class="mb-4">
                     <h5 class="mb-3" style="border-bottom: 2px solid #e5e7eb; padding-bottom: 0.75rem;">Passengers</h5>
                     <div class="row gy-3">
-                        <?php foreach ($flightEnquiry->enquiry_guests as $guest): ?>
+                        <?php foreach ($flightEnquiry->enquiry_passengers as $passengers): ?>
                             <div class="col-md-6">
                                 <div class="border rounded p-3">
                                     <div class="mb-2">
-                                        <strong><?= h(trim($guest->first_name . ' ' . $guest->last_name)) ?></strong>
+                                        <strong><?= h(trim($passengers->first_name . ' ' . $passengers->last_name)) ?></strong>
                                     </div>
                                     <div class="small text-muted">
-                                        <div><strong>Date of Birth:</strong> <?= h($guest->date_of_birth) ?></div>
-                                        <div><strong>Gender:</strong> <?= h(ucfirst(str_replace('prefer not to say', 'Prefer not to say', $guest->gender))) ?></div>
+                                        <div><strong>Date of Birth:</strong> <?= h($passengers->date_of_birth) ?></div>
+                                        <div><strong>Gender:</strong> <?= h(ucfirst(str_replace('prefer not to say', 'Prefer not to say', $passengers->gender))) ?></div>
                                     </div>
                                 </div>
                             </div>

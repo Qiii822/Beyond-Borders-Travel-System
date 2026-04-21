@@ -7,13 +7,13 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
-class EnquiryGuestsTable extends Table
+class EnquiryPassengersTable extends Table
 {
     public function initialize(array $config): void
     {
         parent::initialize($config);
 
-        $this->setTable('enquiry_guests');
+        $this->setTable('enquiry_passengers');
         $this->setDisplayField('id');
         $this->setPrimaryKey('id');
 

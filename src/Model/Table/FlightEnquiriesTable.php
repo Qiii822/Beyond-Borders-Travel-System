@@ -24,7 +24,7 @@ class FlightEnquiriesTable extends Table
             'foreignKey' => 'user_id',
             'joinType' => 'INNER',
         ]);
-        $this->hasMany('EnquiryGuests', [
+        $this->hasMany('EnquiryPassengers', [
             'foreignKey' => 'enquiry_id',
             'dependent' => true,
         ]);

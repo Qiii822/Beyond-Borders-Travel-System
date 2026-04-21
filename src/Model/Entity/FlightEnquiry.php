@@ -17,7 +17,7 @@ class FlightEnquiry extends Entity
         'date' => true,
         'created' => true,
         'modified' => true,
-        'enquiry_guests' => true,
+        'enquiry_passengers' => true,
         'flight_enquiry_flights' => true,
     ];
 
@@ -26,8 +26,8 @@ class FlightEnquiry extends Entity
     protected function _getTotalPassengers()
     {
         $count = 1; // Booker is always included
-        if (isset($this->enquiry_guests) && is_array($this->enquiry_guests)) {
-            $count += count($this->enquiry_guests);
+        if (isset($this->enquiry_passengers) && is_array($this->enquiry_passengers)) {
+            $count += count($this->enquiry_passengers);
         }
         return $count;
     }

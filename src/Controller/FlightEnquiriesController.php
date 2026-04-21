@@ -37,7 +37,7 @@ class FlightEnquiriesController extends AppController
 
         $query = $this->FlightEnquiries
             ->find()
-            ->contain(['Users', 'EnquiryGuests', 'FlightEnquiryFlights']);
+            ->contain(['Users', 'EnquiryPassengers', 'FlightEnquiryFlights']);
         $flightEnquiries = $this->paginate($query);
 
         $this->set(compact('flightEnquiries'));
@@ -55,7 +55,7 @@ class FlightEnquiriesController extends AppController
         $user = $this->request->getAttribute('identity');
 
         $flightEnquiry = $this->FlightEnquiries->get($id, [
-            'contain' => ['Users', 'EnquiryGuests', 'FlightEnquiryFlights']
+            'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights']
         ]);
 
         if (
@@ -174,9 +174,9 @@ class FlightEnquiriesController extends AppController
         $this->saveEnquiryFlights($flightEnquiryId, $flightSelection);
 
         // -------------------------
-        // Save guests
+        // Save passengers
         // -------------------------
-        $this->saveEnquiryGuests($flightEnquiryId, $data);
+        $this->saveEnquiryPassengers($flightEnquiryId, $data);
 
         // -------------------------
         // Cleanup session
@@ -238,15 +238,15 @@ class FlightEnquiriesController extends AppController
         $flightEnquiryFlights->save($entity);
     }
 
-    private function saveEnquiryGuests(int $flightEnquiryId, array $data): void
+    private function saveEnquiryPassengers(int $flightEnquiryId, array $data): void
     {
-        $guestsTable = $this->fetchTable('EnquiryGuests');
+        $passengersTable = $this->fetchTable('EnquiryPassengers');
 
         // -------------------------
-        // Lead traveller (always saved as a guest record)
+        // Lead traveller (always saved as a passenger record)
         // -------------------------
         if (!empty($data['first_name']) && !empty($data['last_name'])) {
-            $leadGuest = $guestsTable->newEntity([
+            $leadGuest = $passengersTable->newEntity([
                 'enquiry_id' => $flightEnquiryId,
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
@@ -254,29 +254,29 @@ class FlightEnquiriesController extends AppController
                 'gender' => $data['gender'] ?? null,
             ]);
 
-            $guestsTable->save($leadGuest);
+            $passengersTable->save($leadGuest);
         }
 
         // -------------------------
         // Additional travellers
         // -------------------------
-        foreach (($data['guests'] ?? []) as $guestData) {
-            if (empty($guestData['first_name']) || empty($guestData['last_name'])) {
+        foreach (($data['passengers'] ?? []) as $passengerData) {
+            if (empty($passengerData['first_name']) || empty($passengerData['last_name'])) {
                 continue;
             }
 
-            $guest = $guestsTable->newEntity([
+            $passenger = $passengersTable->newEntity([
                 'enquiry_id' => $flightEnquiryId,
-                'first_name' => $guestData['first_name'],
-                'last_name' => $guestData['last_name'],
-                'date_of_birth' => $guestData['date_of_birth'] ?? null,
-                'gender' => $guestData['gender'] ?? null,
+                'first_name' => $passengerData['first_name'],
+                'last_name' => $passengerData['last_name'],
+                'date_of_birth' => $passengerData['date_of_birth'] ?? null,
+                'gender' => $passengerData['gender'] ?? null,
             ]);
 
-            $guestsTable->save($guest);
+            $passengersTable->save($passenger);
         }
     }
-    
+
     /**
      * Confirmation page
      */
@@ -285,7 +285,7 @@ class FlightEnquiriesController extends AppController
         $user = $this->request->getAttribute('identity');
 
         $flightEnquiry = $this->FlightEnquiries->get($id, [
-            'contain' => ['Users', 'EnquiryGuests', 'FlightEnquiryFlights']
+            'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights']
         ]);
 
         if (

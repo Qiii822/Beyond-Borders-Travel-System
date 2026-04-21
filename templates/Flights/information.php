@@ -159,7 +159,7 @@ $this->Html->meta([
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <?= $this->Form->control("guests.{$i}.first_name", [
+                        <?= $this->Form->control("passengers.{$i}.first_name", [
                             'label' => 'First Name',
                             'type' => 'text',
                             'class' => 'form-control',
@@ -167,7 +167,7 @@ $this->Html->meta([
                         ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control("guests.{$i}.last_name", [
+                        <?= $this->Form->control("passengers.{$i}.last_name", [
                             'label' => 'Last Name',
                             'type' => 'text',
                             'class' => 'form-control',
@@ -175,7 +175,7 @@ $this->Html->meta([
                         ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control("guests.{$i}.date_of_birth", [
+                        <?= $this->Form->control("passengers.{$i}.date_of_birth", [
                             'label' => 'Date of Birth',
                             'type' => 'date',
                             'class' => 'form-control',
@@ -183,7 +183,7 @@ $this->Html->meta([
                         ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control("guests.{$i}.gender", [
+                        <?= $this->Form->control("passengers.{$i}.gender", [
                             'label' => 'Gender',
                             'type' => 'select',
                             'options' => [
@@ -286,7 +286,7 @@ $this->Html->meta([
 <script>
     // Autofill from account functionality
     const userAccountData = <?= json_encode($loggedInUser) ?>;
-    
+
     document.addEventListener('DOMContentLoaded', function() {
         const autofillCheckbox = document.querySelector('#autofill-account');
         const firstNameField = document.querySelector('[name="first_name"]');
@@ -295,7 +295,7 @@ $this->Html->meta([
         const phoneField = document.querySelector('[name="phone"]');
         const dobField = document.querySelector('[name="date_of_birth"]');
         const genderField = document.querySelector('[name="gender"]');
-        
+
         if (autofillCheckbox) {
             autofillCheckbox.addEventListener('change', function() {
                 if (this.checked) {

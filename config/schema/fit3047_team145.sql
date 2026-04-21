@@ -99,11 +99,12 @@ CREATE TABLE IF NOT EXISTS `flight_enquiries` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `enquiry_guests`
+-- Table structure for table `enquiry_passengers`
 --
 
 DROP TABLE IF EXISTS `enquiry_guests`;
-CREATE TABLE IF NOT EXISTS `enquiry_guests` (
+DROP TABLE IF EXISTS `enquiry_passengers`;
+CREATE TABLE IF NOT EXISTS `enquiry_passengers` (
   `id` int(11) NOT NULL,
   `enquiry_id` int(11) NOT NULL,
   `first_name` varchar(255) NOT NULL,
@@ -192,9 +193,9 @@ ALTER TABLE `airports`
   ADD KEY `country_id` (`country_id`);
 
 --
--- Indexes for table `enquiry_guests`
+-- Indexes for table `enquiry_passengers`
 --
-ALTER TABLE `enquiry_guests`
+ALTER TABLE `enquiry_passengers`
   ADD PRIMARY KEY (`id`),
   ADD KEY `enquiry_id` (`enquiry_id`);
 
@@ -278,9 +279,9 @@ ALTER TABLE `flight_enquiries`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `enquiry_guests`
+-- AUTO_INCREMENT for table `enquiry_passengers`
 --
-ALTER TABLE `enquiry_guests`
+ALTER TABLE `enquiry_passengers`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
@@ -324,10 +325,10 @@ ALTER TABLE `flight_enquiries`
   ADD CONSTRAINT `fk_users_flight_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
--- Constraints for table `enquiry_guests`
+-- Constraints for table `enquiry_passengers`
 --
-ALTER TABLE `enquiry_guests`
-  ADD CONSTRAINT `fk_flight_enquiries_enquiry_guests.enquiry_id` FOREIGN KEY (`enquiry_id`) REFERENCES `flight_enquiries` (`id`) ON DELETE CASCADE;
+ALTER TABLE `enquiry_passengers`
+  ADD CONSTRAINT `fk_flight_enquiries_enquiry_passengers.enquiry_id` FOREIGN KEY (`enquiry_id`) REFERENCES `flight_enquiries` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `flight_enquiry_flights`

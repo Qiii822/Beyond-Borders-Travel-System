@@ -5,7 +5,7 @@ namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
 
-class EnquiryGuest extends Entity
+class EnquiryPassengers extends Entity
 {
     protected array $_accessible = [
         'enquiry_id' => true,
