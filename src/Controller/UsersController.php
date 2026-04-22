@@ -141,17 +141,12 @@ class UsersController extends AppController
         $user = $this->Users->get($identity->id);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $data = $this->request->getData();
-
-            // normal users should not be able to change role
-            unset($data['roles']);
-            unset($data['email']);
-
-            $user = $this->Users->patchEntity($user, $data);
+            $user = $this->Users->patchEntity($user, $this->request->getData(), [
+                'fields' => ['first_name', 'last_name', 'date_of_birth', 'gender', 'phone_number'],
+            ]);
 
             if ($this->Users->save($user)) {
                 $this->Flash->success('Your profile has been updated.');
-
                 return $this->redirect(['action' => 'profile']);
             }
 

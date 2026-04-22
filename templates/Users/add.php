@@ -35,7 +35,7 @@
             <?= $this->Form->control('roles', [
                 'type' => 'select',
                 'options' => [
-                    'user' => 'User',
+                    'customer' => 'Customer',
                     'admin' => 'Admin'
                 ],
                 'class' => 'form-control',
