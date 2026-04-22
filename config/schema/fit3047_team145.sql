@@ -141,6 +141,12 @@ CREATE TABLE IF NOT EXISTS `flight_enquiry_flights` (
   `created` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `flights`
+--
+
 DROP TABLE IF EXISTS `flights`;
 CREATE TABLE IF NOT EXISTS `flights` (
   `id` int(11) NOT NULL,
