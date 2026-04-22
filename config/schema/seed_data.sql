@@ -1,3 +1,33 @@
+-- USERS
+INSERT INTO `users` (`id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `email`, `phone_number`, `password`, `created_at`, `roles`, `nonce`, `nonce_expiry`) VALUES
+(1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '0444444444', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-05-09 06:16:07', 'customer', NULL, NULL),
+(2, 'admin', 'user', '1998-06-26', 'prefer not to say', 'admin@example.com', '0444444444', '$2y$12$aPC1zgtQ72XhWRc3eXoWJuer0PmrmIfTgD9Ut3cVOkUGQPY6SSoBO', '2026-05-14 05:50:48', 'admin', NULL, NULL),
+(3, 'James',   'Nguyen',   '1990-03-15', 'Male',   'james.nguyen@email.com',   '+61412345678', '$2y$10$abc123hashedpassword1', '2025-01-10 09:15:00', 'customer', NULL, NULL),
+(4, 'Sarah',   'Mitchell', '1985-07-22', 'Female', 'sarah.mitchell@email.com', '+61423456789', '$2y$10$abc123hashedpassword2', '2025-02-14 11:30:00', 'customer', NULL, NULL),
+(5, 'David',   'Chen',     '1992-11-08', 'Male',   'david.chen@email.com',     '+61434567890', '$2y$10$abc123hashedpassword3', '2025-03-05 08:45:00', 'customer', NULL, NULL),
+(6, 'Michael', 'Patel',    '1995-09-17', 'Male',   'michael.patel@email.com',  '+61456789012', '$2y$10$abc123hashedpassword5', '2025-04-01 10:20:00', 'customer', NULL, NULL);
+
+-- ENQUIRIES
+INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `message`, `status`, `date`, `created`, `modified`) VALUES
+(1, 3, 'James',   'Nguyen',   'james.nguyen@email.com',   'I love your website I bet you worked hard on it.',          'reviewed', '2025-04-10 09:00:00', '2025-04-10 09:00:00', '2025-04-11 10:30:00'),
+(2, 4, 'Sarah',   'Mitchell', 'sarah.mitchell@email.com', 'Can I request a special meal option for my upcoming flight? I have a gluten intolerance.',               'reviewed', '2025-04-12 13:45:00', '2025-04-12 13:45:00', '2025-04-13 09:15:00'),
+(3, 5, 'David',   'Chen',     'david.chen@email.com',     'I need to change the departure date on my booking. Is there a fee associated with date changes?',        'pending',  '2025-04-15 16:20:00', '2025-04-15 16:20:00', '2025-04-15 16:20:00'),
+(4, NULL, 'Lucy', 'Anderson', 'lucy.anderson@email.com',  'Hi, I am interested in business class options for a flight from Sydney to Melbourne next month.',        'pending',  '2025-04-18 11:00:00', '2025-04-18 11:00:00', '2025-04-18 11:00:00'),
+(5, 6, 'Michael', 'Patel',    'michael.patel@email.com',  'I accidentally booked the wrong return date. Could you please assist me in correcting this as soon as possible?', 'pending', '2025-04-20 08:30:00', '2025-04-20 08:30:00', '2025-04-20 08:30:00');
+
+-- FLIGHT ENQUIRIES
+INSERT INTO `flight_enquiries` (`id`, `user_id`, `cabin_type`, `trip_type`, `number_of_passengers`, `status`, `special_requests`, `date`, `created`, `modified`) VALUES
+(1, 1, 'ECONOMY', 'return', 2, 'pending', 'Trip away!', '2026-04-23 00:22:49', '2026-04-23 00:22:49', '2026-04-23 00:22:49');
+
+-- FLIGHT ENQUIRIES PASSENGERS
+INSERT INTO `enquiry_passengers` (`id`, `enquiry_id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `created`) VALUES
+(1, 1, 'John', 'Doe', '1996-10-17', 'male', '2026-04-23 00:22:50'),
+(2, 1, 'Jane', 'Doe', '1980-02-11', 'female', '2026-04-23 00:22:50');
+
+-- FLIGHT ENQUIRIES FLIGHTS
+INSERT INTO `flight_enquiry_flights` (`id`, `enquiry_id`, `outbound_flight_id`, `return_flight_id`, `outbound_airline_name`, `outbound_departure_airport`, `outbound_arrival_airport`, `outbound_departure_time`, `outbound_arrival_time`, `outbound_price`, `return_airline_name`, `return_departure_airport`, `return_arrival_airport`, `return_departure_time`, `return_arrival_time`, `return_price`, `created`) VALUES
+(1, 1, 332, 643, 'Qantas', 'MEL', 'SYD', '2026-04-27 06:30:00', '2026-04-27 08:05:00', 195.00, 'Qantas', 'SYD', 'MEL', '2026-05-01 08:30:00', '2026-05-01 10:00:00', 199.00, '2026-04-23 00:22:50');
+
 -- Seed data generated with Claude
 INSERT INTO `countries` (`id`, `iso_code`, `country_name`, `continent`) VALUES
 (1, 'AF', 'Afghanistan', 'asia'),
@@ -377,14 +407,6 @@ INSERT INTO `airlines` (`id`, `name`, `code`) VALUES
 (76, 'South African Airways',       'SA'),
 (77, 'EgyptAir',                    'MS'),
 (78, 'Royal Air Maroc',             'AT');
-
-INSERT INTO `users` (`id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `email`, `phone_number`, `password`, `created_at`, `roles`, `nonce`, `nonce_expiry`) VALUES
-(1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '1234567890', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-05-09 06:16:07', 'customer', NULL, NULL),
-(2, 'admin', 'user', '1998-06-26', 'prefer not to say', 'admin@example.com', '1234567890', '$2y$12$aPC1zgtQ72XhWRc3eXoWJuer0PmrmIfTgD9Ut3cVOkUGQPY6SSoBO', '2026-05-14 05:50:48', 'admin', NULL, NULL);
-
-INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `message`, `date`) VALUES
-(1, 1, 'Test', 'User', 'testuser123@gmail.com', '1234567890', '2026-05-14 15:34:42'),
-(2, 1, 'Test', 'User', 'testuser123@gmail.com', 'dfgfgfvswfujtj', '2026-05-14 15:34:57');
 
 INSERT INTO `flights` (`id`, `airline_id`, `departure_airport_id`, `arrival_airport_id`, `departure_time`, `arrival_time`, `price`) VALUES
 -- ================================================
