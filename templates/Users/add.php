@@ -16,33 +16,19 @@
         <?= $this->Form->create($user) ?>
 
         <div class="mb-3">
-            <?= $this->Form->control('email', [
-                'class' => 'form-control',
-                'label' => 'Email'
-            ]) ?>
+            <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
         </div>
 
         <div class="mb-3">
-            <?= $this->Form->control('first_name', [
-                'class' => 'form-control',
-                'label' => 'First Name'
-            ]) ?>
+                <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
         </div>
 
         <div class="mb-3">
-            <?= $this->Form->control('last_name', [
-                'class' => 'form-control',
-                'label' => 'Last Name'
-            ]) ?>
+                 <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
         </div>
 
         <div class="mb-3">
-            <?= $this->Form->control('date_of_birth', [
-                'type' => 'date',
-                'class' => 'form-control',
-                'label' => 'Date of Birth',
-                'max' => date('Y-m-d', strtotime('-18 years'))
-            ]) ?>
+                <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control', 'required' => true, 'max' => date('Y-m-d', strtotime('-18 years'))]) ?>
         </div>
 
         <div class="mb-3">
@@ -53,6 +39,7 @@
                     'admin' => 'Admin'
                 ],
                 'class' => 'form-control',
+                'required' => true,
                 'label' => 'User Role'
             ]) ?>
         </div>

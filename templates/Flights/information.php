@@ -70,8 +70,7 @@ $this->Html->meta([
         <?= $this->Form->create(null, [
             'url' => ['controller' => 'FlightEnquiries', 'action' => 'submitFromSession'],
             'method' => 'post',
-            'class' => 'needs-validation',
-            'novalidate' => true
+            'class' => 'needs-validation'
         ]) ?>
 
         <div class="card mb-4 shadow-sm">
@@ -95,43 +94,19 @@ $this->Html->meta([
                 <?php endif; ?>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <?= $this->Form->control('first_name', [
-                            'label' => 'First Name',
-                            'type' => 'text',
-                            'class' => 'form-control lead-traveller-field',
-                            'required' => true
-                        ]) ?>
+                        <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('last_name', [
-                            'label' => 'Last Name',
-                            'type' => 'text',
-                            'class' => 'form-control lead-traveller-field',
-                            'required' => true
-                        ]) ?>
+                        <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('email', [
-                            'label' => 'Email Address',
-                            'type' => 'email',
-                            'class' => 'form-control lead-traveller-field',
-                            'required' => true
-                        ]) ?>
+                        <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('phone', [
-                            'label' => 'Phone Number',
-                            'type' => 'tel',
-                            'class' => 'form-control lead-traveller-field'
-                        ]) ?>
+                        <?= $this->Form->control('phone_number', ['label' => 'Phone Number', 'type' => 'tel', 'class' => 'form-control', 'required' => true, 'maxlength' => 10,'pattern' => '^0[2-4,7-8]\d{8}$','title' => 'Australian phone number: 10 digits starting with 02-04, 07-08 (e.g., 0212345678)','placeholder' => '0212345678']) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('date_of_birth', [
-                            'label' => 'Date of Birth',
-                            'type' => 'date',
-                            'class' => 'form-control lead-traveller-field',
-                            'required' => true
-                        ]) ?>
+                        <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control', 'required' => true, 'max' => date('Y-m-d', strtotime('-18 years'))]) ?>
                     </div>
                     <div class="col-md-6">
                         <?= $this->Form->control('gender', [
@@ -143,7 +118,7 @@ $this->Html->meta([
                                 'female' => 'Female',
                                 'prefer not to say' => 'Prefer not to say'
                             ],
-                            'class' => 'form-control lead-traveller-field',
+                            'class' => 'form-control',
                             'required' => true
                         ]) ?>
                     </div>
@@ -163,7 +138,10 @@ $this->Html->meta([
                             'label' => 'First Name',
                             'type' => 'text',
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
+                            'maxlength' => 50,
+                            'pattern' => '[A-Za-zÀ-ÿ\s]+',
+                            'title' => 'Numbers and special characters are not allowed'
                         ]) ?>
                     </div>
                     <div class="col-md-6">
@@ -171,7 +149,10 @@ $this->Html->meta([
                             'label' => 'Last Name',
                             'type' => 'text',
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
+                            'maxlength' => 50,
+                            'pattern' => '[A-Za-zÀ-ÿ\s]+',
+                            'title' => 'Numbers and special characters are not allowed'
                         ]) ?>
                     </div>
                     <div class="col-md-6">

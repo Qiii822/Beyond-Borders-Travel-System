@@ -39,24 +39,15 @@ $this->Html->meta([
                         <?= $this->Form->create($enquiry) ?>
 
                         <div class="mb-3">
-                            <?= $this->Form->control('first_name', [
-                                'label' => 'First Name',
-                                'class' => 'form-control'
-                            ]) ?>
+                            <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
                         </div>
 
                         <div class="mb-3">
-                            <?= $this->Form->control('last_name', [
-                                'label' => 'Last Name',
-                                'class' => 'form-control'
-                            ]) ?>
+                            <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
                         </div>
 
                         <div class="mb-3">
-                            <?= $this->Form->control('email', [
-                                'label' => 'Email Address',
-                                'class' => 'form-control'
-                            ]) ?>
+                            <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
                         </div>
 
                         <div class="mb-3">

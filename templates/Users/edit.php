@@ -16,10 +16,7 @@
         <?= $this->Form->create($user) ?>
 
         <div class="mb-3">
-            <?= $this->Form->control('email', [
-                'class' => 'form-control',
-                'label' => 'Email'
-            ]) ?>
+            <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
         </div>
 
         <div class="mb-3">
@@ -30,6 +27,7 @@
                     'admin' => 'Admin'
                 ],
                 'class' => 'form-control',
+                'required' => true,
                 'label' => 'User Role'
             ]) ?>
         </div>
@@ -39,6 +37,7 @@
                 'type' => 'date',
                 'class' => 'form-control',
                 'label' => 'Date of Birth',
+                'required' => true,
                 'max' => date('Y-m-d', strtotime('-18 years'))
             ]) ?>
         </div>
