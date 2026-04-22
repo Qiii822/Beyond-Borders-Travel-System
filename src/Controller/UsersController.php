@@ -83,8 +83,8 @@ class UsersController extends AppController
             $data = $this->request->getData();
 
             // If password is blank, remove it so the existing hash is kept
-            if (empty($data['password'])) {
-                unset($data['password']);
+            if (empty($data['password']) && empty($data['password_confirm'])) {
+                unset($data['password'], $data['password_confirm']);
             }
 
             $user = $this->Users->patchEntity($user, $data);

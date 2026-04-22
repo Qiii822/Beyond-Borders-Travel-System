@@ -20,6 +20,18 @@
         </div>
 
         <div class="mb-3">
+            <?= $this->Form->control('phone_number', ['label' => 'Phone Number', 'type' => 'tel', 'class' => 'form-control', 'required' => true, 'maxlength' => 10,'pattern' => '^0[2-4,7-8]\d{8}$','title' => 'Please enter a 10 digit Australian phone number without spaces.']) ?>
+        </div>
+
+        <div class="mb-3">
+            <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
+        </div>
+
+        <div class="mb-3">
+            <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
+        </div>
+
+        <div class="mb-3">
             <?= $this->Form->control('roles', [
                 'type' => 'select',
                 'options' => [
@@ -39,6 +51,21 @@
                 'label' => 'Date of Birth',
                 'required' => true,
                 'max' => date('Y-m-d', strtotime('-18 years'))
+            ]) ?>
+        </div>
+
+        <div class="mb-3">
+            <?= $this->Form->control('gender', [
+                'type' => 'select',
+                'options' => [
+                    'male' => 'Male',
+                    'female' => 'Female',
+                    'prefer not to say' => 'Prefer not to say'
+                ],
+                'empty' => 'Select Gender',
+                'label' => 'Gender',
+                'class' => 'form-control',
+                'required' => true
             ]) ?>
         </div>
 
@@ -66,10 +93,25 @@
         </div>
 
         <div class="mb-3">
-            <?= $this->Form->control('is_active', [
-                'type' => 'checkbox',
-                'label' => 'Active Account'
-            ]) ?>
+            <label style="font-weight: 600; color: #0B1F3B;">Confirm Password</label>
+            <p style="color: #6b7280; font-size: 0.85rem; margin: 0.25rem 0 0.5rem;">
+                Leave blank to keep the current password.
+            </p>
+
+            <div style="position: relative;">
+                <?= $this->Form->control('password_confirm', [
+                    'class' => 'form-control password-input',
+                    'label' => false,
+                    'id' => 'password-confirm',
+                    'type' => 'password',
+                    'value' => '',
+                    'placeholder' => 'Confirm new password',
+                    'required' => false,
+                    'style' => 'padding-right: 4rem;'
+                ]) ?>
+                <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
+            </div>
+
         </div>
 
         <div class="form-actions" style="justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
