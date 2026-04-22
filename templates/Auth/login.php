@@ -38,7 +38,6 @@ $this->Html->meta([
                 'label' => ['class' => 'form-label'],
                 'class' => 'form-control',
                 'type' => 'email',
-                'value' => $debug ? 'test@example.com' : '',
             ]) ?>
         </div>
 
@@ -51,7 +50,6 @@ $this->Html->meta([
                     'label' => false,
                     'id' => 'password',
                     'class' => 'form-control password-input',
-                    'value' => $debug ? 'password' : '',
                     'style' => 'padding-right: 3rem;',
                 ]) ?>
                 <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
