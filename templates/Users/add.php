@@ -14,23 +14,35 @@
 
     <div class="account-card">
         <?= $this->Form->create($user) ?>
-
         <div class="mb-3">
             <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'type' => 'email', 'required' => true])?>
         </div>
-
         <div class="mb-3">
-                <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
+            <?= $this->Form->control('phone_number', ['label' => 'Phone Number', 'type' => 'tel', 'class' => 'form-control', 'required' => true, 'maxlength' => 10,'pattern' => '^0[2-4,7-8]\d{8}$','title' => 'Please enter a 10 digit Australian phone number without spaces.']) ?>
         </div>
-
         <div class="mb-3">
-                 <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
+            <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
         </div>
-
         <div class="mb-3">
-                <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control', 'required' => true, 'max' => date('Y-m-d', strtotime('-18 years'))]) ?>
+            <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
         </div>
-
+        <div class="mb-3">
+            <?= $this->Form->control('gender', [
+                'type' => 'select',
+                'options' => [
+                    'male' => 'Male',
+                    'female' => 'Female',
+                    'prefer not to say' => 'Prefer not to say'
+                ],
+                'empty' => 'Select Gender',
+                'label' => 'Gender',
+                'class' => 'form-control',
+                'required' => true
+            ]) ?>
+        </div>
+        <div class="mb-3">
+            <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control', 'required' => true, 'max' => date('Y-m-d', strtotime('-18 years'))]) ?>
+        </div>
         <div class="mb-3">
             <?= $this->Form->control('roles', [
                 'type' => 'select',
@@ -43,7 +55,6 @@
                 'label' => 'User Role'
             ]) ?>
         </div>
-
         <div class="mb-3">
             <label style="font-weight: 600; color: #0B1F3B;">Password</label>
             <div style="position: relative;">
@@ -51,6 +62,20 @@
                     'class' => 'form-control password-input',
                     'label' => false,
                     'id' => 'password-field',
+                    'type' => 'password',
+                    'value' => '',
+                    'style' => 'padding-right: 4rem;'
+                ]) ?>
+                <button type="button" class="toggle-password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#1E88E5;font-size:0.85rem;font-weight:600;">Show</button>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label style="font-weight: 600; color: #0B1F3B;">Confirm Password</label>
+            <div style="position: relative;">
+                <?= $this->Form->control('password_confirm', [
+                    'class' => 'form-control password-input',
+                    'label' => false,
+                    'id' => 'password-confirm',
                     'type' => 'password',
                     'value' => '',
                     'style' => 'padding-right: 4rem;'
