@@ -77,8 +77,7 @@ function initAutofill() {
         setFieldValue('[name="first_name"]',    fill ? userAccountData.first_name    : '');
         setFieldValue('[name="last_name"]',     fill ? userAccountData.last_name     : '');
         setFieldValue('[name="email"]',         fill ? userAccountData.email         : '');
-        // Field name matches the controller: 'phone', not 'phone_number'
-        setFieldValue('[name="phone"]',         fill ? userAccountData.phone         : '');
+        setFieldValue('[name="phone"]',         fill ? userAccountData.phone_number  : '');
         setFieldValue('[name="date_of_birth"]', fill ? userAccountData.date_of_birth : '');
         setFieldValue('[name="gender"]',        fill ? userAccountData.gender        : '');
     });
