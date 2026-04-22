@@ -124,26 +124,28 @@ class FlightEnquiriesController extends AppController
 
         // Validate in order: phone → passengers → CAPTCHA.
         // Phone is validated first as it is the most basic lead-traveller requirement.
-        // CAPTCHA is last so we don't hit the Turnstile API on obviously invalid submissions.
         if ($error = $this->validatePhone($data['phone'] ?? '')) {
             $this->Flash->error($error);
+            $session->write('FlightEnquiryFormData', $data); // <-- add
             return $this->redirect($this->referer());
         }
 
         if ($error = $this->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
             $this->Flash->error($error);
+            $session->write('FlightEnquiryFormData', $data); // <-- add
             return $this->redirect($this->referer());
         }
 
         if (!$this->validateTurnstile($data['cf-turnstile-response'] ?? null)) {
             $this->Flash->error('CAPTCHA failed. Please try again.');
+            $session->write('FlightEnquiryFormData', $data); // <-- add
             return $this->redirect($this->referer());
         }
 
         $flightEnquiryId = $this->persistEnquiry($data, $selection, $passengers);
 
         if ($flightEnquiryId === null) {
-            // persistEnquiry sets its own flash message depending on what failed
+            $session->write('FlightEnquiryFormData', $data);
             return $this->redirect($this->referer());
         }
 
@@ -422,7 +424,7 @@ class FlightEnquiriesController extends AppController
         try {
             $this->saveEnquiryPassengers($flightEnquiry->id, $passengers);
         } catch (\Exception $e) {
-            $this->Flash->error('Passenger validation error: ' . $e->getMessage());
+            $this->Flash->error($e->getMessage());
             return null;
         }
 

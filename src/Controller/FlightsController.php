@@ -640,6 +640,13 @@ class FlightsController extends AppController
             ];
         }
 
+        $session  = $this->request->getSession();
+        $formData = $session->consume('FlightEnquiryFormData');
+
+        if ($formData) {
+            $this->request = $this->request->withParsedBody($formData);
+        }
+
         $this->set(compact(
             'from',
             'to',
