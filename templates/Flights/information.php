@@ -113,7 +113,7 @@ $this->Html->script('information', ['block' => true]);
                             'required' => true,
                             'maxlength' => 10,
                             'pattern' => '^0[2-478][0-9]{8}$',
-                            'title' => 'Australian phone number: 10 digits starting with 02–04 or 07–08 (e.g. 0212345678)',
+                            'title' => 'Please enter a 10 digit Australian phone number without spaces.',
                             'placeholder' => '0212345678',
                         ]) ?>
                     </div>
