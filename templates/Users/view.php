@@ -1,6 +1,9 @@
-<div class="register-page">
+<div class="admin-table-page">
+        <div style="margin-bottom: 1.5rem;">
+        <?= $this->Html->link('← Back to Users', ['action' => 'index'], ['class' => 'back-link']) ?>
+        <h1 style="margin: 0.75rem 0 0.25rem; color: #0B1F3B;">User Details</h1>
+    </div>
     <div class="users form content">
-        <legend>User Profile Details</legend>
 
         <div style="margin-bottom: 2rem;">
             <label class="profile-label">Email Address</label>
@@ -51,10 +54,10 @@
             </p>
         </div>
 
-        <!-- Actions -->
-        <div class="form-actions">
-            <?= $this->Html->link(__('EDIT PROFILE'), ['action' => 'edit', $user->id], ['class' => 'button']) ?>
-            <?= $this->Html->link(__('BACK'), ['action' => 'index'], ['class' => 'button button-outline']) ?>
+        <div class="form-actions" style="justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <?= $this->Html->link(__('EDIT PROFILE'), ['action' => 'edit', $user->id], ['class' => 'button']) ?>
+            </div>
         </div>
     </div>
 </div>
