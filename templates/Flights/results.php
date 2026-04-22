@@ -192,9 +192,9 @@
                     </div>
                 <?php endif; ?>
 
-                <hr class="my-5">
+                <!-- <hr class="my-5">
                 <h2>Debug query</h2>
-                <pre><?= h(json_encode($this->request->getQuery(), JSON_PRETTY_PRINT)) ?></pre>
+                <pre><?= h(json_encode($this->request->getQuery(), JSON_PRETTY_PRINT)) ?></pre> -->
 
                 <!-- Back navigation -->
                 <div class="results-back-bar mt-4">
