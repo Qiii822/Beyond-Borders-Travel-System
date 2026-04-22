@@ -14,8 +14,8 @@ use Cake\ORM\Entity;
  * @property string $password
  * @property string|null $nonce
  * @property \Cake\I18n\DateTime|null $nonce_expiry
- * @property \Cake\I18n\DateTime|null $created
- * @property \Cake\I18n\DateTime|null $modified
+ * @property \Cake\I18n\DateTime|null $created_at
+ * @property \Cake\I18n\DateTime|null $modified_at
  */
 class User extends Entity
 {
@@ -39,6 +39,7 @@ class User extends Entity
         'password_confirm' => true,
         'roles' => true,
         'created_at' => true,
+        'modified_at' => true,
         'nonce' => true,
         'nonce_expiry' => true,
     ];

@@ -25,8 +25,8 @@
                     <th><?= $this->Paginator->sort('id', 'ID') ?></th>
                     <th><?= $this->Paginator->sort('email', 'Email') ?></th>
                     <th><?= $this->Paginator->sort('roles', 'Role') ?></th>
-                    <th><?= $this->Paginator->sort('created', 'Created') ?></th>
-                    <th><?= $this->Paginator->sort('modified', 'Modified') ?></th>
+                    <th><?= $this->Paginator->sort('created_at', 'Created') ?></th>
+                    <th><?= $this->Paginator->sort('modified_at', 'Modified') ?></th>
                     <th style="text-align: right;"><?= __('Actions') ?></th>
                 </tr>
                 </thead>
@@ -40,8 +40,8 @@
                                     <?= h($user->roles ?? '') ?>
                                 </span>
                         </td>
-                        <td><?= h($user->created) ?></td>
-                        <td><?= h($user->modified) ?></td>
+                        <td><?= h($user->created_at) ?></td>
+                        <td><?= h($user->modified_at) ?></td>
                         <td style="text-align: right;">
                             <?= $this->Html->link('View', ['action' => 'view', $user->id], ['class' => 'btn-action btn-action-view']) ?>
                             <?= $this->Html->link('Edit', ['action' => 'edit', $user->id], ['class' => 'btn-action btn-action-success']) ?>
