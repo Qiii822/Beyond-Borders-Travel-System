@@ -39,7 +39,7 @@ class FlightEnquiriesController extends AppController
     }
 
     /**
-     * View method
+     * View method — customer-facing view of their own enquiry.
      *
      * @param string|null $id FlightEnquiry id.
      * @return \Cake\Http\Response|null|void Renders view
@@ -53,9 +53,27 @@ class FlightEnquiriesController extends AppController
             'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights'],
         ]);
 
-        if (!$user || ($user->roles !== 'admin' && $flightEnquiry->user_id !== $user->id)) {
+        if (!$user || $flightEnquiry->user_id !== $user->id) {
             throw new ForbiddenException('You are not authorised to view this enquiry.');
         }
+
+        $this->set(compact('flightEnquiry'));
+    }
+
+    /**
+     * View method
+     *
+     * @param string|null $id FlightEnquiry id.
+     * @return \Cake\Http\Response|null|void Renders view
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function manage($id = null)
+    {
+        $this->requireAdmin();
+
+        $flightEnquiry = $this->FlightEnquiries->get($id, [
+            'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights'],
+        ]);
 
         $this->set(compact('flightEnquiry'));
     }

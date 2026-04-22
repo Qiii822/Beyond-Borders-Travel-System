@@ -47,7 +47,7 @@
                         </td>
                         <td><?= h($flightEnquiry->date) ?></td>
                         <td style="text-align: right;">
-                            <?= $this->Html->link('View', ['action' => 'view', $flightEnquiry->id], ['class' => 'btn-action btn-action-view']) ?>
+                            <?= $this->Html->link('View', ['action' => 'manage', $flightEnquiry->id], ['class' => 'btn-action btn-action-view']) ?>
                             <div class="btn-action-group" style="display: inline-flex; gap: 0.25rem;">
                                 <?= $this->Html->link('Update', ['action' => 'updateStatus', $flightEnquiry->id, 'reviewing'], ['class' => 'btn-action btn-action-success', 'title' => 'Mark as Reviewing']) ?>
                             </div>
