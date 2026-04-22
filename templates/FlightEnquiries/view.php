@@ -21,7 +21,7 @@
                         $statusClasses = [
                             'pending' => 'status-pending',
                             'reviewing' => 'status-reviewing',
-                            'booked' => 'status-booked',
+                            'booked' => 'status-handled',
                             'rejected' => 'status-rejected',
                         ];
                         $statusClass = $statusClasses[$flightEnquiry->status] ?? 'status-pending';

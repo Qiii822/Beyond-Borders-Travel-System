@@ -21,7 +21,7 @@
                         $statusClasses = [
                             'pending' => 'status-pending',
                             'reviewing' => 'status-reviewing',
-                            'booked' => 'status-booked',
+                            'booked' => 'status-handled',
                             'rejected' => 'status-rejected',
                         ];
                         $statusClass = $statusClasses[$flightEnquiry->status] ?? 'status-pending';
@@ -152,21 +152,24 @@
             <?php endif; ?>
 
             <!-- Actions -->
-            <div style="display: flex; gap: 0.75rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;">
-                <?php if ($flightEnquiry->status !== 'reviewing'): ?>
-                    <?= $this->Html->link('Mark as Reviewing', ['action' => 'updateStatus', $flightEnquiry->id, 'reviewing'], ['class' => 'button button-primary']) ?>
-                <?php endif; ?>
-                <?php if ($flightEnquiry->status !== 'booked'): ?>
-                    <?= $this->Html->link('Mark as Booked', ['action' => 'updateStatus', $flightEnquiry->id, 'booked'], ['class' => 'button button-success']) ?>
-                <?php endif; ?>
-                <?php if ($flightEnquiry->status !== 'rejected'): ?>
-                    <?= $this->Html->link('Mark as Rejected', ['action' => 'updateStatus', $flightEnquiry->id, 'rejected'], ['class' => 'button button-danger']) ?>
-                <?php endif; ?>
-                <?= $this->Form->postLink('Delete', ['action' => 'delete', $flightEnquiry->id], [
-                    'confirm' => 'Are you sure you want to delete this flight enquiry?',
-                    'class' => 'button button-delete',
-                ]) ?>
-            </div>
+                <div style="display: flex; gap: 0.75rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;">
+                    <?php if ($flightEnquiry->status !== 'reviewing'): ?>
+                        <?= $this->Html->link('Mark as Reviewing', ['action' => 'updateStatus', $flightEnquiry->id, 'reviewing'], ['class' => 'btn-action btn-action-mark-reviewing']) ?>
+                    <?php endif; ?>
+                    <?php if ($flightEnquiry->status !== 'booked'): ?>
+                        <?= $this->Html->link('Mark as Booked', ['action' => 'updateStatus', $flightEnquiry->id, 'booked'], ['class' => 'btn-action btn-action-mark-booked']) ?>
+                    <?php endif; ?>
+                    <?php if ($flightEnquiry->status !== 'rejected'): ?>
+                        <?= $this->Html->link('Mark as Rejected', ['action' => 'updateStatus', $flightEnquiry->id, 'rejected'], ['class' => 'btn-action btn-action-mark-rejected']) ?>
+                    <?php endif; ?>
+                    <?php if ($flightEnquiry->status !== 'pending'): ?>
+                        <?= $this->Html->link('Mark as Pending', ['action' => 'updateStatus', $flightEnquiry->id, 'pending'], ['class' => 'btn-action btn-action-mark-pending']) ?>
+                    <?php endif; ?>
+                    <?= $this->Form->postLink('Delete', ['action' => 'delete', $flightEnquiry->id], [
+                        'confirm' => 'Are you sure you want to delete this flight enquiry?',
+                        'class' => 'btn-action btn-action-danger',
+                    ]) ?>
+                </div>
         </div>
     </div>
 </div>

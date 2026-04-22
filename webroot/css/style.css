@@ -423,24 +423,6 @@ textarea {
     color: var(--color-navy);
 }
 
-.status-badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
-.status-pending {
-    background: var(--color-warning-badge-bg);
-    color: var(--color-warning-badge-text);
-}
-
-.status-handled {
-    background: var(--color-handled-bg);
-    color: var(--color-green);
-}
-
 .btn-action {
     display: inline-block;
     padding: 5px 12px;
@@ -490,6 +472,82 @@ textarea {
 
 .admin-table-card th a:hover {
     color: var(--color-navy-mid) !important;
+}
+
+/* =========================
+   STATUSES
+========================= */
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.status-rejected {
+    background: var(--color-danger-bg);
+    color: var(--color-error-solid);
+}
+
+.status-pending {
+    background: var(--color-warning-badge-bg);
+    color: var(--color-warning-badge-text);
+}
+
+.status-reviewing {
+    background: var(--color-navy-light);
+    color: var(--color-navy-mid);
+}
+
+.status-handled {
+    background: var(--color-handled-bg);
+    color: var(--color-green);
+}
+
+/* =========================
+   ADMIN ACTIONS
+========================= */
+
+.btn-action-mark-pending {
+    background: var(--color-warning-badge-bg);
+    color: var(--color-warning-badge-text);
+}
+
+.btn-action-mark-pending:hover {
+    background: var(--color-warning-badge-text);
+    color: var(--color-white);
+}
+
+.btn-action-mark-reviewing {
+    background: var(--color-navy-light);
+    color: var(--color-navy-mid);
+}
+
+.btn-action-mark-reviewing:hover {
+    background: var(--color-navy-mid);
+    color: var(--color-white);
+}
+
+.btn-action-mark-booked {
+    background: var(--color-handled-bg);
+    color: var(--color-green);
+}
+
+.btn-action-mark-booked:hover {
+    background: var(--color-handled-hover);
+    color: var(--color-white);
+}
+
+.btn-action-mark-rejected {
+    background: var(--color-danger-bg);
+    color: var(--color-error-solid);
+}
+
+.btn-action-mark-rejected:hover {
+    background: var(--color-error-solid);
+    color: var(--color-white);
 }
 
 /* =========================
