@@ -112,7 +112,7 @@ $this->Html->script('information', ['block' => true]);
                             'class' => 'form-control',
                             'required' => true,
                             'maxlength' => 10,
-                            'pattern' => '^0[2-4,7-8]\d{8}$',
+                            'pattern' => '^0[2-478][0-9]{8}$',
                             'title' => 'Australian phone number: 10 digits starting with 02–04 or 07–08 (e.g. 0212345678)',
                             'placeholder' => '0212345678',
                         ]) ?>

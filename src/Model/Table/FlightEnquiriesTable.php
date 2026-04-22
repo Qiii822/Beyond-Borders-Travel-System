@@ -64,7 +64,7 @@ class FlightEnquiriesTable extends Table
             ->maxLength('phone', 20)
             ->notEmptyString('phone', 'Phone number is required')
             ->add('phone', 'australianPhone', [
-                'rule'    => fn($value) => (bool)preg_match('/^0[2-478]\d{8}$/', preg_replace('/\s+/', '', $value)),
+                'rule'    => fn($value) => (bool)preg_match('/^0[2-478][0-9]{8}$/', preg_replace('/\s+/', '', $value)),
                 'message' => 'Phone must be a valid Australian number (10 digits, starting 02–04 or 07–08).',
             ]);
 

@@ -222,7 +222,7 @@ class FlightEnquiriesController extends AppController
 
         // Original regex used [2-4,7-8] which included a literal comma.
         // Corrected to [2-478] to match only the intended digit ranges.
-        if (!preg_match('/^0[2-478]\d{8}$/', $clean)) {
+        if (!preg_match('/^0[2-478][0-9]{8}$/', $clean)) {
             return 'Phone number must be a valid Australian number (10 digits starting with 02–04, 07–08).';
         }
 
