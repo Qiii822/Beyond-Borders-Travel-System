@@ -37,7 +37,6 @@ class User extends Entity
         'phone_number' => true,
         'password' => true,
         'password_confirm' => true,
-        'avatar' => true,
         'roles' => true,
         'created_at' => true,
         'nonce' => true,

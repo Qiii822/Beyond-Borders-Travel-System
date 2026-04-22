@@ -91,10 +91,6 @@ $this->Html->meta([
 
         </div>
 
-        <div class="mb-4">
-            <?= $this->Form->control('avatar', ['type' => 'file', 'label' => 'Profile Image']) ?>
-        </div>
-
         <div class="form-actions">
             <?= $this->Form->button('Register', ['class' => 'button']) ?>
             <?= $this->Html->link('Back to login', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'button button-outline']) ?>
