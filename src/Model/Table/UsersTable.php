@@ -76,7 +76,27 @@ class UsersTable extends Table
         $validator
             ->scalar('password')
             ->requirePresence('password', 'create')
-            ->allowEmptyString('password', null, 'update');
+            ->notEmptyString('password', 'Password is required')
+            ->minLength('password', 8, 'Password must be at least 8 characters')
+            ->add('password', 'containsUpper', [
+                'rule' => function ($value) {
+                    return (bool)preg_match('/[A-Z]/', $value);
+                },
+                'message' => 'Password must contain at least one uppercase letter',
+            ])
+            ->add('password', 'containsLower', [
+                'rule' => function ($value) {
+                    return (bool)preg_match('/[a-z]/', $value);
+                },
+                'message' => 'Password must contain at least one lowercase letter',
+            ])
+            ->add('password', 'containsNumber', [
+                'rule' => function ($value) {
+                    return (bool)preg_match('/[0-9]/', $value);
+                },
+                'message' => 'Password must contain at least one number',
+            ]);
+
 
         $validator
             ->date('date_of_birth')
@@ -117,6 +137,22 @@ class UsersTable extends Table
                     return preg_match('/^0[2-4,7-8]\d{8}$/', $phone) === 1;
                 },
                 'message' => 'Phone number must be a valid Australian number (10 digits starting with 04, 03, 02, 07, or 08).'
+            ]);
+
+        $validator
+            ->scalar('gender')
+            ->requirePresence('gender', 'create')
+            ->notEmptyString('gender', 'Gender is required');
+
+        $validator
+            ->scalar('password_confirm')
+            ->requirePresence('password_confirm', 'create')
+            ->notEmptyString('password_confirm', 'Please retype your password')
+            ->add('password_confirm', 'match', [
+                'rule' => function ($value, $context) {
+                    return isset($context['data']['password']) && $value === $context['data']['password'];
+                },
+                'message' => 'Passwords do not match',
             ]);
 
         return $validator;

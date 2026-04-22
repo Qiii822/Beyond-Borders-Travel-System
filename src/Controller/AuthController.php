@@ -50,7 +50,7 @@ class AuthController extends AppController
             $user = $this->Users->patchEntity($user, $this->request->getData());
             $user->roles = 'customer';
             if ($this->Users->save($user)) {
-                $this->Flash->success('You have been registered. Please log in. ');
+                $this->Flash->success('You have been registered. Please log in.');
 
                 return $this->redirect(['action' => 'login']);
             }
