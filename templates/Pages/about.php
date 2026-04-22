@@ -75,9 +75,34 @@ $this->setLayout('default');
             <div class="features-grid">
                 <div class="feature-card feature-available">
                     <div class="feature-badge">Available Now</div>
-                    <h3>Flight Search & Booking</h3>
-                    <p>Search millions of flights worldwide and book instantly. Compare prices, schedules, and airlines all in one place.</p>
+                    <h3>Flight Search & Enquiries</h3>
+                    <p>Search millions of flights worldwide and enquire instantly. Compare prices, schedules, and airlines all in one place. Leave it to us to do the rest</p>
                     <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search']) ?>" class="feature-link">Start Searching</a>
+                </div>
+                <div class="feature-card feature-available">
+                    <div class="feature-badge">Available Now</div>
+                    <h3>Easy Inquiry Management</h3>
+                    <p>Submit travel inquiries and get responses from our team. Track all your requests in one place.</p>
+                </div>
+                <div class="feature-card feature-coming">
+                    <div class="feature-badge coming">Coming Soon</div>
+                    <h3>Customer Portal</h3>
+                    <p>Create an account to manage bookings, view itineraries, and track your travel plans all in one place.</p>
+                </div>
+                <div class="feature-card feature-coming">
+                    <div class="feature-badge coming">Coming Soon</div>
+                    <h3>Online Booking</h3>
+                    <p>Book flights and travel packages directly through our website. Secure payments, instant confirmations, and a seamless booking experience.</p>
+                </div>
+                <div class="feature-card feature-coming">
+                    <div class="feature-badge coming">Coming Soon</div>
+                    <h3>Custom Travel Builder</h3>
+                    <p>Build your own travel package by selecting flights, accommodation, and activities tailored to your preferences.</p>
+                </div>
+                <div class="feature-card feature-coming">
+                    <div class="feature-badge coming">Coming Soon</div>
+                    <h3>Booking Notifications</h3>
+                    <p>Receive real-time updates on your bookings, including confirmations, changes, and travel reminders.</p>
                 </div>
                 <div class="feature-card feature-coming">
                     <div class="feature-badge coming">Coming Soon</div>
@@ -88,11 +113,6 @@ $this->setLayout('default');
                     <div class="feature-badge coming">Coming Soon</div>
                     <h3>AI-Powered Recommendations</h3>
                     <p>Personalized travel suggestions powered by intelligent AI. Get destination ideas tailored just for you.</p>
-                </div>
-                <div class="feature-card feature-available">
-                    <div class="feature-badge">Available Now</div>
-                    <h3>Easy Inquiry Management</h3>
-                    <p>Submit travel inquiries and get responses from our team. Track all your requests in one place.</p>
                 </div>
             </div>
         </section>
