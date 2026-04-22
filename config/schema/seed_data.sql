@@ -2,10 +2,10 @@
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `email`, `phone_number`, `password`, `created_at`, `roles`, `nonce`, `nonce_expiry`) VALUES
 (1, 'John', 'Doe', '1996-10-17', 'male', 'testuser123@gmail.com', '0444444444', '$2y$12$X.xLu5Y.lNu8pPsBdfmIT.VMyhymqy5.p42GVI1gr39txstRYopme', '2026-05-09 06:16:07', 'customer', NULL, NULL),
 (2, 'admin', 'user', '1998-06-26', 'prefer not to say', 'admin@example.com', '0444444444', '$2y$12$aPC1zgtQ72XhWRc3eXoWJuer0PmrmIfTgD9Ut3cVOkUGQPY6SSoBO', '2026-05-14 05:50:48', 'admin', NULL, NULL),
-(3, 'James',   'Nguyen',   '1990-03-15', 'Male',   'james.nguyen@email.com',   '+61412345678', '$2y$10$abc123hashedpassword1', '2025-01-10 09:15:00', 'customer', NULL, NULL),
-(4, 'Sarah',   'Mitchell', '1985-07-22', 'Female', 'sarah.mitchell@email.com', '+61423456789', '$2y$10$abc123hashedpassword2', '2025-02-14 11:30:00', 'customer', NULL, NULL),
-(5, 'David',   'Chen',     '1992-11-08', 'Male',   'david.chen@email.com',     '+61434567890', '$2y$10$abc123hashedpassword3', '2025-03-05 08:45:00', 'customer', NULL, NULL),
-(6, 'Michael', 'Patel',    '1995-09-17', 'Male',   'michael.patel@email.com',  '+61456789012', '$2y$10$abc123hashedpassword5', '2025-04-01 10:20:00', 'customer', NULL, NULL);
+(3, 'James',   'Nguyen',   '1990-03-15', 'male',   'james.nguyen@email.com',   '0412345678', '$2y$10$abc123hashedpassword1', '2025-01-10 09:15:00', 'customer', NULL, NULL),
+(4, 'Sarah',   'Mitchell', '1985-07-22', 'female', 'sarah.mitchell@email.com', '0423456789', '$2y$10$abc123hashedpassword2', '2025-02-14 11:30:00', 'customer', NULL, NULL),
+(5, 'David',   'Chen',     '1992-11-08', 'male',   'david.chen@email.com',     '0434567890', '$2y$10$abc123hashedpassword3', '2025-03-05 08:45:00', 'customer', NULL, NULL),
+(6, 'Michael', 'Patel',    '1995-09-17', 'male',   'michael.patel@email.com',  '0456789012', '$2y$10$abc123hashedpassword5', '2025-04-01 10:20:00', 'customer', NULL, NULL);
 
 -- ENQUIRIES
 INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `message`, `status`, `date`, `created`, `modified`) VALUES
