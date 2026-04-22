@@ -1,27 +1,20 @@
 <?php
+// Template/Flights/information.php
+
 /**
  * @var \App\View\AppView $this
- * @var string $from
- * @var string $to
- * @var string $from_label
- * @var string $to_label
- * @var string $departure_date
- * @var string $return_date
- * @var string $seat_type
- * @var string $passengers
- * @var string $airline_id
- * @var string $max_price
  * @var \App\Model\Entity\Flight $selectedOutboundFlight
  * @var \App\Model\Entity\Flight|null $selectedReturnFlight
  * @var bool $roundTrip
  * @var string $trip_type
+ * @var string $passengers
  * @var string $selectedOutboundId
  * @var string $selectedReturnId
+ * @var array|null $loggedInUser
  */
 
 use Cake\Core\Configure;
 
-// Turnstile script
 $this->Html->script('https://challenges.cloudflare.com/turnstile/v0/api.js', [
     'block' => true,
     'async' => true,
@@ -33,36 +26,24 @@ $this->Html->meta([
     'link' => 'https://challenges.cloudflare.com',
     'rel' => 'preconnect',
 ]);
+
+// Pass PHP data to the external JS file via a single inline block.
+// The JS file itself contains no PHP and can be cached/minified normally.
+// $loggedInUser is cast to object|null — null is handled gracefully in the JS.
+$this->Html->scriptBlock(
+    'var userAccountData = ' . json_encode($loggedInUser ?? null) . ';',
+    ['block' => true]
+);
+
+$this->Html->script('information', ['block' => true]);
 ?>
+
 <section class="flight-search-results py-4">
     <div class="container">
-        <?php
-        $formatFlightDate = function (?string $date): string {
-            if (empty($date)) {
-                return 'Any date';
-            }
-            try {
-                $dt = new DateTimeImmutable($date);
-                return $dt->format('l jS F Y');
-            } catch (Throwable $e) {
-                return $date;
-            }
-        };
-        $formatFlightTime = function ($datetime): string {
-            if (!$datetime) {
-                return '';
-            }
-            try {
-                return $datetime->format('l jS F Y H:i');
-            } catch (Throwable $e) {
-                return (string)$datetime;
-            }
-        };
-        ?>
 
         <?= $this->element('progress_stepper', [
             'currentStep' => 4,
-            'roundTrip' => $roundTrip ?? false
+            'roundTrip' => $roundTrip ?? false,
         ]) ?>
 
         <h1 class="mb-4 flight-step-heading">Traveller Information</h1>
@@ -70,21 +51,24 @@ $this->Html->meta([
         <?= $this->Form->create(null, [
             'url' => ['controller' => 'FlightEnquiries', 'action' => 'submitFromSession'],
             'method' => 'post',
-            'class' => 'needs-validation'
+            'class' => 'needs-validation',
+            'id' => 'information-form',
         ]) ?>
 
+        <!-- Lead Traveller -->
         <div class="card mb-4 shadow-sm">
             <div class="card-header">
                 <h5 class="mb-0 flight-section-heading">Lead Traveller Information</h5>
             </div>
             <div class="card-body">
+
                 <?php if (!empty($loggedInUser)): ?>
                 <div class="mb-4 p-3 bg-light border rounded">
                     <div class="form-check">
                         <?= $this->Form->checkbox('autofill_account', [
                             'id' => 'autofill-account',
                             'class' => 'form-check-input',
-                            'value' => '1'
+                            'value' => '1',
                         ]) ?>
                         <label class="form-check-label" for="autofill-account">
                             Autofill from my account
@@ -92,21 +76,55 @@ $this->Html->meta([
                     </div>
                 </div>
                 <?php endif; ?>
+
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <?= $this->Form->control('first_name', ['label' => 'First Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
+                        <?= $this->Form->control('first_name', [
+                            'label' => 'First Name',
+                            'class' => 'form-control',
+                            'required' => true,
+                            'maxlength' => 50,
+                            'pattern' => '[A-Za-zÀ-ÿ\s]+',
+                            'title' => 'Numbers and special characters are not allowed',
+                        ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control', 'required' => true, 'maxlength' => 50, 'pattern' => '[A-Za-zÀ-ÿ\s]+', 'title' => 'Numbers and special characters are not allowed']) ?>
+                        <?= $this->Form->control('last_name', [
+                            'label' => 'Last Name',
+                            'class' => 'form-control',
+                            'required' => true,
+                            'maxlength' => 50,
+                            'pattern' => '[A-Za-zÀ-ÿ\s]+',
+                            'title' => 'Numbers and special characters are not allowed',
+                        ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
+                        <?= $this->Form->control('email', [
+                            'label' => 'Email Address',
+                            'class' => 'form-control',
+                            'required' => true,
+                        ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('phone_number', ['label' => 'Phone Number', 'type' => 'tel', 'class' => 'form-control', 'required' => true, 'maxlength' => 10,'pattern' => '^0[2-4,7-8]\d{8}$','title' => 'Australian phone number: 10 digits starting with 02-04, 07-08 (e.g., 0212345678)','placeholder' => '0212345678']) ?>
+                        <?= $this->Form->control('phone', [
+                            'label' => 'Phone Number',
+                            'type' => 'tel',
+                            'class' => 'form-control',
+                            'required' => true,
+                            'maxlength' => 10,
+                            'pattern' => '^0[2-478][0-9]{8}$',
+                            'title' => 'Australian phone number: 10 digits starting with 02–04 or 07–08 (e.g. 0212345678)',
+                            'placeholder' => '0212345678',
+                        ]) ?>
                     </div>
                     <div class="col-md-6">
-                        <?= $this->Form->control('date_of_birth', ['type' => 'date', 'label' => 'Date of Birth', 'class' => 'form-control', 'required' => true, 'max' => date('Y-m-d', strtotime('-18 years'))]) ?>
+                        <?= $this->Form->control('date_of_birth', [
+                            'type' => 'date',
+                            'label' => 'Date of Birth',
+                            'class' => 'form-control',
+                            'required' => true,
+                            'max' => date('Y-m-d'),
+                        ]) ?>
                     </div>
                     <div class="col-md-6">
                         <?= $this->Form->control('gender', [
@@ -116,20 +134,23 @@ $this->Html->meta([
                                 '' => '-- Select --',
                                 'male' => 'Male',
                                 'female' => 'Female',
-                                'prefer not to say' => 'Prefer not to say'
+                                'prefer not to say' => 'Prefer not to say',
                             ],
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
                         ]) ?>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Additional passengers (index starts at 1 to match POST array keys) -->
         <?php for ($i = 1; $i < (int)$passengers; $i++): ?>
-        <div class="card mb-4 shadow-sm">
+        <div class="card mb-4 shadow-sm passenger-card">
             <div class="card-header">
-                <h5 class="mb-0 flight-section-heading">Additional Traveller <?= $i + 1 ?> Information</h5>
+                <h5 class="mb-0 flight-section-heading">
+                    Additional Traveller <?= $i + 1 ?> Information
+                </h5>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -141,7 +162,7 @@ $this->Html->meta([
                             'required' => true,
                             'maxlength' => 50,
                             'pattern' => '[A-Za-zÀ-ÿ\s]+',
-                            'title' => 'Numbers and special characters are not allowed'
+                            'title' => 'Numbers and special characters are not allowed',
                         ]) ?>
                     </div>
                     <div class="col-md-6">
@@ -152,7 +173,7 @@ $this->Html->meta([
                             'required' => true,
                             'maxlength' => 50,
                             'pattern' => '[A-Za-zÀ-ÿ\s]+',
-                            'title' => 'Numbers and special characters are not allowed'
+                            'title' => 'Numbers and special characters are not allowed',
                         ]) ?>
                     </div>
                     <div class="col-md-6">
@@ -160,7 +181,8 @@ $this->Html->meta([
                             'label' => 'Date of Birth',
                             'type' => 'date',
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
+                            'max' => date('Y-m-d'),
                         ]) ?>
                     </div>
                     <div class="col-md-6">
@@ -168,12 +190,14 @@ $this->Html->meta([
                             'label' => 'Gender',
                             'type' => 'select',
                             'options' => [
+                                // Empty default prevents silent male selection
+                                '' => '-- Select --',
                                 'male' => 'Male',
                                 'female' => 'Female',
-                                'prefer not to say' => 'Prefer not to say'
+                                'prefer not to say' => 'Prefer not to say',
                             ],
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
                         ]) ?>
                     </div>
                 </div>
@@ -181,6 +205,7 @@ $this->Html->meta([
         </div>
         <?php endfor; ?>
 
+        <!-- Special requests -->
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
                 <div class="mb-3">
@@ -189,7 +214,7 @@ $this->Html->meta([
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'rows' => 4,
-                        'placeholder' => 'Any special requests, dietary requirements, or additional information...'
+                        'placeholder' => 'Any special requests, dietary requirements, or additional information...',
                     ]) ?>
                 </div>
             </div>
@@ -201,17 +226,18 @@ $this->Html->meta([
                     <label class="form-label flight-section-heading">Security Verification</label>
                     <div class="cf-turnstile"
                          data-theme="light"
+                         data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
                          data-callback="turnstileOnSuccess"
                          data-error-callback="turnstileOnError"
                          data-expired-callback="turnstileOnExpired"
-                         data-timeout-callback="turnstileOnTimeout"
-                         data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>">
+                         data-timeout-callback="turnstileOnTimeout">
                     </div>
-                    <small id="turnstile-message" class="text-danger d-block mt-2" style="display:none"></small>
+                    <small id="turnstile-message" class="text-danger d-block mt-2"></small>
                 </div>
             </div>
         </div>
 
+        <!-- Submit bar -->
         <div class="confirm-total mt-4">
             <div class="confirm-total__left">
                 <span class="confirm-total__label">Ready to send your enquiry?</span>
@@ -219,14 +245,21 @@ $this->Html->meta([
             </div>
             <div class="confirm-total__right">
                 <div class="confirm-total__actions">
-                    <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'confirm', '?' => ['selected_outbound' => $selectedOutboundFlight->id, 'selected_return' => $selectedReturnFlight ? $selectedReturnFlight->id : null]]) ?>" class="confirm-total__btn">
+                    <a href="<?= $this->Url->build([
+                        'controller' => 'Flights',
+                        'action' => 'confirm',
+                        '?' => [
+                            'selected_outbound' => $selectedOutboundFlight->id,
+                            'selected_return' => $selectedReturnFlight?->id,
+                        ],
+                    ]) ?>" class="confirm-total__btn">
                         &larr; Back to Review
                     </a>
                     <?= $this->Form->button('Send Enquiry', [
                         'type' => 'submit',
                         'class' => 'confirm-total__btn confirm-total__btn--primary',
                         'disabled' => true,
-                        'id' => 'submit-button'
+                        'id' => 'submit-button',
                     ]) ?>
                 </div>
             </div>
@@ -235,68 +268,3 @@ $this->Html->meta([
         <?= $this->Form->end() ?>
     </div>
 </section>
-
-<script>
-    var turnstileMessageBlock = document.querySelector('#turnstile-message');
-    var submitButton = document.querySelector('#submit-button');
-
-    function turnstileOnSuccess(token) {
-        turnstileMessageBlock.style.display = 'none';
-        submitButton.removeAttribute('disabled');
-    }
-
-    function turnstileOnError() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge error. Please refresh and try again.";
-        submitButton.setAttribute('disabled', true);
-    }
-
-    function turnstileOnExpired() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge expired. Please validate again.";
-        submitButton.setAttribute('disabled', true);
-    }
-
-    function turnstileOnTimeout() {
-        turnstileMessageBlock.style.display = 'block';
-        turnstileMessageBlock.innerText = "Challenge timed out. Please try again.";
-        submitButton.setAttribute('disabled', true);
-    }
-</script>
-
-<script>
-    // Autofill from account functionality
-    const userAccountData = <?= json_encode($loggedInUser) ?>;
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const autofillCheckbox = document.querySelector('#autofill-account');
-        const firstNameField = document.querySelector('[name="first_name"]');
-        const lastNameField = document.querySelector('[name="last_name"]');
-        const emailField = document.querySelector('[name="email"]');
-        const phoneField = document.querySelector('[name="phone"]');
-        const dobField = document.querySelector('[name="date_of_birth"]');
-        const genderField = document.querySelector('[name="gender"]');
-
-        if (autofillCheckbox) {
-            autofillCheckbox.addEventListener('change', function() {
-                if (this.checked) {
-                    // Fill with account data
-                    if (firstNameField) firstNameField.value = userAccountData.first_name || '';
-                    if (lastNameField) lastNameField.value = userAccountData.last_name || '';
-                    if (emailField) emailField.value = userAccountData.email || '';
-                    if (phoneField) phoneField.value = userAccountData.phone_number || '';
-                    if (dobField) dobField.value = userAccountData.date_of_birth || '';
-                    if (genderField) genderField.value = userAccountData.gender || '';
-                } else {
-                    // Clear the fields
-                    if (firstNameField) firstNameField.value = '';
-                    if (lastNameField) lastNameField.value = '';
-                    if (emailField) emailField.value = '';
-                    if (phoneField) phoneField.value = '';
-                    if (dobField) dobField.value = '';
-                    if (genderField) genderField.value = '';
-                }
-            });
-        }
-    });
-</script>
