@@ -48,9 +48,6 @@
                         <td><?= h($flightEnquiry->date) ?></td>
                         <td style="text-align: right;">
                             <?= $this->Html->link('View', ['action' => 'manage', $flightEnquiry->id], ['class' => 'btn-action btn-action-view']) ?>
-                            <div class="btn-action-group" style="display: inline-flex; gap: 0.25rem;">
-                                <?= $this->Html->link('Update', ['action' => 'updateStatus', $flightEnquiry->id, 'reviewing'], ['class' => 'btn-action btn-action-success', 'title' => 'Mark as Reviewing']) ?>
-                            </div>
                             <?= $this->Form->postLink('Delete', ['action' => 'delete', $flightEnquiry->id], [
                                 'confirm' => 'Are you sure you want to delete this flight enquiry?',
                                 'class' => 'btn-action btn-action-danger',
