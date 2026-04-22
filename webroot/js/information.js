@@ -86,6 +86,7 @@ function initAutofill() {
 function setFieldValue(selector, value) {
     var el = document.querySelector(selector);
     if (el) el.value = value || '';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 // =============================================================================
