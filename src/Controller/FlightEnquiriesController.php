@@ -61,7 +61,24 @@ class FlightEnquiriesController extends AppController
     }
 
     /**
-     * View method
+     * My Enquiries method — customer-facing list of their own enquiries.
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function myEnquiries()
+    {
+        $user = $this->request->getAttribute('identity');
+
+        $query = $this->FlightEnquiries
+            ->find()
+            ->where(['FlightEnquiries.user_id' => $user->id])
+            ->contain(['EnquiryPassengers', 'FlightEnquiryFlights']);
+
+        $this->set('flightEnquiries', $this->paginate($query));
+    }
+
+    /**
+     * Manage method
      *
      * @param string|null $id FlightEnquiry id.
      * @return \Cake\Http\Response|null|void Renders view

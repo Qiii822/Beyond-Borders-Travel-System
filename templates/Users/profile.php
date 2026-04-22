@@ -30,4 +30,14 @@
         </div>
 
     </div>
+
+    <div class="account-card">
+        <div class="account-header">    
+            <h1>My Flight Enquiries</h1>
+        </div>
+        <p>View flight enquiries, passenger details, and manage booking enquiries.</p>
+        <a href="<?= $this->Url->build(['controller' => 'FlightEnquiries', 'action' => 'myEnquiries']) ?>" class="primary-btn">
+            View my Enquiries
+        </a>
+    </div>
 </div>
