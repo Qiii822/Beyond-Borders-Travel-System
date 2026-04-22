@@ -1,38 +1,60 @@
-<?php
-/**
- * @var \App\View\AppView $this
- * @var \App\Model\Entity\User $user
- */
-$this->layout = 'login'; // Uses your clean layout
-?>
 <div class="register-page">
     <div class="users form content">
         <legend>User Profile Details</legend>
 
         <div style="margin-bottom: 2rem;">
-            <label style="color: #6b7280; font-size: 0.9rem;">Email Address</label>
-            <p style="font-size: 1.2rem; font-weight: 600; color: #1e3a5f; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px;">
+            <label class="profile-label">Email Address</label>
+            <p class="profile-value">
                 <?= h($user->email) ?>
             </p>
         </div>
 
         <div style="margin-bottom: 2rem;">
-            <label style="color: #6b7280; font-size: 0.9rem;">First Name</label>
-            <p style="font-size: 1.2rem; font-weight: 600; color: #1e3a5f; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px;">
+            <label class="profile-label">First Name</label>
+            <p class="profile-value">
                 <?= h($user->first_name ?: 'Not set') ?>
             </p>
         </div>
 
         <div style="margin-bottom: 2rem;">
-            <label style="color: #6b7280; font-size: 0.9rem;">Last Name</label>
-            <p style="font-size: 1.2rem; font-weight: 600; color: #1e3a5f; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px;">
+            <label class="profile-label">Last Name</label>
+            <p class="profile-value">
                 <?= h($user->last_name ?: 'Not set') ?>
             </p>
         </div>
 
+        <div style="margin-bottom: 2rem;">
+            <label class="profile-label">Phone Number</label>
+            <p class="profile-value">
+                <?= h($user->phone_number ?: 'Not set') ?>
+            </p>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label class="profile-label">User Role</label>
+            <p class="profile-value">
+                <?= h(ucfirst($user->roles ?: 'Not set')) ?>
+            </p>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label class="profile-label">Date of Birth</label>
+            <p class="profile-value">
+                <?= $user->date_of_birth ? $user->date_of_birth->format('d M Y') : 'Not set' ?>
+            </p>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label class="profile-label">Gender</label>
+            <p class="profile-value">
+                <?= h(ucfirst($user->gender ?: 'Not set')) ?>
+            </p>
+        </div>
+
+        <!-- Actions -->
         <div class="form-actions">
             <?= $this->Html->link(__('EDIT PROFILE'), ['action' => 'edit', $user->id], ['class' => 'button']) ?>
-            <?= $this->Html->link(__('BACK'), ['controller' => 'Users', 'action' => 'index'], ['class' => 'button button-outline']) ?>
+            <?= $this->Html->link(__('BACK'), ['action' => 'index'], ['class' => 'button button-outline']) ?>
         </div>
     </div>
 </div>
