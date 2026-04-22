@@ -102,6 +102,7 @@ $this->Html->script('information', ['block' => true]);
                         <?= $this->Form->control('email', [
                             'label' => 'Email Address',
                             'class' => 'form-control',
+                            'type' => 'email',
                             'required' => true,
                         ]) ?>
                     </div>

@@ -37,6 +37,7 @@ $this->Html->meta([
                 'autofocus' => true,
                 'label' => ['class' => 'form-label'],
                 'class' => 'form-control',
+                'type' => 'email',
                 'value' => $debug ? 'test@example.com' : '',
             ]) ?>
         </div>

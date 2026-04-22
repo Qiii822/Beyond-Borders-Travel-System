@@ -33,7 +33,7 @@ $this->Html->meta([
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem;">
 
             <div class="mb-3">
-                <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
+                <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'type' => 'email', 'required' => true])?>
             </div>
             <div class="mb-3">
                 <?= $this->Form->control('phone_number', ['label' => 'Phone Number', 'type' => 'tel', 'class' => 'form-control', 'required' => true, 'maxlength' => 10,'pattern' => '^0[2-4,7-8]\d{8}$','title' => 'Please enter a 10 digit Australian phone number without spaces.']) ?>

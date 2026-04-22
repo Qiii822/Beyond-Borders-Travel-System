@@ -27,6 +27,7 @@ $this->assign('title', 'Forget Password');
                 'label' => false,
                 'class' => 'form-control',
                 'placeholder' => 'Email address',
+                'type' => 'email'
             ]) ?>
         </div>
 

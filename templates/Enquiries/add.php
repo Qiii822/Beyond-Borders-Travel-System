@@ -47,7 +47,7 @@ $this->Html->meta([
                         </div>
 
                         <div class="mb-3">
-                            <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'required' => true])?>
+                            <?= $this->Form->control('email', ['label' => 'Email Address', 'class' => 'form-control', 'type' => 'email', 'required' => true])?>
                         </div>
 
                         <div class="mb-3">
