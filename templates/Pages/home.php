@@ -1,19 +1,8 @@
 <?php
-// Placeholder data
-$destinations = [
-    ['name' => 'Bali', 'country' => 'Indonesia', 'price' => 899],
-    ['name' => 'Paris', 'country' => 'France', 'price' => 1199],
-    ['name' => 'Tokyo', 'country' => 'Japan', 'price' => 1349],
-    ['name' => 'New York', 'country' => 'USA', 'price' => 749],
-    ['name' => 'Sydney', 'country' => 'Australia', 'price' => 1549],
-    ['name' => 'Singapore', 'country' => 'Singapore', 'price' => 679],
-];
-
-$deals = [
-    ['from' => 'Melbourne', 'to' => 'Bali', 'airline' => 'Garuda Indonesia', 'price' => 299, 'tag' => 'Best Value'],
-    ['from' => 'Sydney', 'to' => 'Tokyo', 'airline' => 'Japan Airlines', 'price' => 649, 'tag' => 'Limited Seats'],
-    ['from' => 'Brisbane', 'to' => 'Paris', 'airline' => 'Air France', 'price' => 999, 'tag' => 'Popular'],
-];
+/**
+ * Home page view
+ * @var \App\View\AppView $this
+ */
 ?>
 
 <!-- Hero / Search Section -->
@@ -212,57 +201,316 @@ $deals = [
 
 <?php $this->end(); ?>
 
-<section id="services-342">
-    <div class="cs-container">
-        <div class="cs-content">
-            <span class="cs-topper">Popular Destinations</span>
-            <h2 class="cs-title">Where Travelers Are Booking Right Now</h2>
-            <p class="cs-text">
-                Explore some of our most loved routes and destination picks, curated to help you find your next trip faster.
+
+<!-- How It Works -->
+<section class="home-section">
+    <div class="home-container">
+        <div class="home-section-header">
+            <span class="home-topper">Simple & Straightforward</span>
+            <h2 class="home-section-title">How It Works</h2>
+            <p class="home-section-text">
+                Getting your next trip off the ground takes just a few steps. We handle the hard parts so you can focus on the exciting parts.
             </p>
         </div>
-        <ul class="cs-card-group">
-        <?php foreach ($destinations as $dest): ?>
-            <li class="cs-item">
-                <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results', '?' => ['from' => 'Melbourne', 'to' => $dest['name'], 'depart' => date('Y-m-d', strtotime('+30 days')), 'passengers' => 1]]) ?>" class="cs-link">
-                    <picture class="cs-picture">
-                        <source media="(max-width: 600px)" srcset="https://placehold.co/640x420?text=<?= urlencode($dest['name']) ?>">
-                        <source media="(min-width: 601px)" srcset="https://placehold.co/900x540?text=<?= urlencode($dest['name']) ?>">
-                        <img loading="lazy"
-                             decoding="async"
-                             src="https://placehold.co/900x540?text=<?= urlencode($dest['name']) ?>"
-                             alt="<?= h($dest['name']) ?>"
-                             width="413"
-                             height="240"
-                             aria-hidden="true">
-                    </picture>
-                    <h3 class="cs-h3"><?= h($dest['name']) ?>, <?= h($dest['country']) ?></h3>
-                    <p class="cs-item-text">Popular fares currently starting from $<?= h($dest['price']) ?> one-way.</p>
-                </a>
-            </li>
-        <?php endforeach; ?>
-        </ul>
+        <div class="how-it-works-grid">
+            <div class="hiw-step">
+                <div class="hiw-number">1</div>
+                <h3>Search Flights</h3>
+                <p>Enter your origin, destination, and travel dates above. Our search pulls live availability across a wide range of airlines and routes worldwide.</p>
+            </div>
+            <div class="hiw-step">
+                <div class="hiw-number">2</div>
+                <h3>Submit an Enquiry</h3>
+                <p>Found something that looks right? Submit an enquiry and one of our travel specialists will get back to you promptly to confirm details and pricing.</p>
+            </div>
+            <div class="hiw-step">
+                <div class="hiw-number">3</div>
+                <h3>We Take Care of the Rest</h3>
+                <p>Once you're happy to proceed, we manage the booking process on your behalf — no hold music, no back-and-forth with airlines, no stress.</p>
+            </div>
+        </div>
     </div>
 </section>
 
-<!-- Deals Section -->
-<section class="section section-alt">
-    <h2 class="section-title">Hot Deals</h2>
-    <div class="deals-grid">
-        <?php foreach ($deals as $deal): ?>
-            <div class="deal-card">
-                <div class="deal-tag"><?= h($deal['tag']) ?></div>
-                <div class="deal-route">
-                    <span class="deal-city"><?= h($deal['from']) ?></span>
-                    <span class="deal-arrow">→</span>
-                    <span class="deal-city"><?= h($deal['to']) ?></span>
+
+<!-- Why Choose Us -->
+<section class="home-section home-section-alt">
+    <div class="home-container">
+        <div class="home-section-header">
+            <span class="home-topper">Why Beyond Borders</span>
+            <h2 class="home-section-title">Travel with Confidence</h2>
+            <p class="home-section-text">
+                We're not just another flight aggregator. We're a dedicated travel agency that puts your experience first — from your first search to your safe return home.
+            </p>
+        </div>
+        <div class="why-grid">
+            <div class="why-card">
+                <div class="why-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                    </svg>
                 </div>
-                <p class="deal-airline"><?= h($deal['airline']) ?></p>
-                <div class="deal-footer">
-                    <span class="deal-price">$<?= h($deal['price']) ?></span>
-                    <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search', '?' => ['from' => $deal['from'], 'to' => $deal['to']]]) ?>" class="button button-small">Book Now</a>
-                </div>
+                <h3>Expert Guidance</h3>
+                <p>Our team knows travel. Whether it's visa requirements, layover times, or airline-specific quirks, we give you accurate, practical advice you can rely on.</p>
             </div>
-        <?php endforeach; ?>
+            <div class="why-card">
+                <div class="why-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855A7.97 7.97 0 0 0 5.145 4H7.5V1.077zM4.09 4a9.267 9.267 0 0 1 .64-1.539 6.7 6.7 0 0 1 .597-.933A7.025 7.025 0 0 0 2.255 4H4.09zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a6.958 6.958 0 0 0-.656 2.5h2.49zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5H4.847zM8.5 5v2.5h2.99a12.495 12.495 0 0 0-.337-2.5H8.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5H4.51zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5H8.5zM5.145 12c.138.386.295.744.468 1.068.552 1.035 1.218 1.65 1.887 1.855V12H5.145zm.182 2.472a6.696 6.696 0 0 1-.597-.933A9.268 9.268 0 0 1 4.09 12H2.255a7.024 7.024 0 0 0 3.072 2.472zM3.82 11a13.652 13.652 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5H3.82zm6.853 3.472A7.024 7.024 0 0 0 13.745 12H11.91a9.27 9.27 0 0 1-.64 1.539 6.688 6.688 0 0 1-.597.933zM8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855.173-.324.33-.682.468-1.068H8.5zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.65 13.65 0 0 1-.312 2.5zm2.802-3.5a6.959 6.959 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5h2.49zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7.024 7.024 0 0 0-3.072-2.472c.218.284.418.598.597.933zM10.855 4a7.966 7.966 0 0 0-.468-1.068C9.835 1.897 9.17 1.282 8.5 1.077V4h2.355z"/>
+                    </svg>
+                </div>
+                <h3>Global Reach</h3>
+                <p>From short-haul hops to multi-continent itineraries, we work with airlines and routes across the globe. Wherever you want to go, we can help you get there.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                    </svg>
+                </div>
+                <h3>Your Details, Safe</h3>
+                <p>We treat your personal information with care. Enquiries are handled securely and your data is never shared with third parties without your consent.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4.414a1 1 0 0 0-.707.293L.854 15.146A.5.5 0 0 1 0 14.793V2zm5 4a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
+                    </svg>
+                </div>
+                <h3>Real People, Real Support</h3>
+                <p>When you submit an enquiry, a real person responds. No bots, no automated runaround — just straightforward help from someone who knows what they're talking about.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+                    </svg>
+                </div>
+                <h3>Tailored to You</h3>
+                <p>Every traveller is different. We take the time to understand what you need and present options that actually make sense for your schedule, budget, and preferences.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+                    </svg>
+                </div>
+                <h3>Fast Turnaround</h3>
+                <p>We know that flight availability moves quickly. That's why we prioritise responding to enquiries promptly, so you don't miss out on the fare you've been eyeing.</p>
+            </div>
+        </div>
     </div>
 </section>
+
+
+<!-- CTA -->
+<section class="home-section home-cta-section">
+    <div class="home-container home-cta-inner">
+        <h2>Not Sure Where to Start?</h2>
+        <p>
+            Reach out and we'll help you figure it out. Whether you have a destination in mind or just know you need a break, 
+            our team is happy to point you in the right direction.
+        </p>
+        <div class="home-cta-buttons">
+            <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search']) ?>" class="primary-btn">Search Flights</a>
+            <a href="<?= $this->Url->build('/contact') ?>" class="secondary-btn">Get in Touch</a>
+        </div>
+    </div>
+</section>
+
+
+<style>
+/* ── Shared section scaffolding ─────────────────────────────────── */
+.home-section {
+    padding: 4rem 1rem;
+}
+
+.home-section-alt {
+    background: var(--color-surface);
+}
+
+.home-container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.home-section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.home-topper {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--color-navy-mid);
+    margin-bottom: 0.75rem;
+}
+
+.home-section-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    margin: 0 0 1rem;
+}
+
+.home-section-text {
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    max-width: 620px;
+    margin: 0 auto;
+    line-height: 1.7;
+}
+
+/* ── How It Works ───────────────────────────────────────────────── */
+.how-it-works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+}
+
+.hiw-step {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-card);
+}
+
+.hiw-number {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-navy-light);
+    color: var(--color-navy);
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hiw-step h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    margin: 0;
+}
+
+.hiw-step p {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    margin: 0;
+    line-height: 1.65;
+}
+
+/* ── Why Choose Us ──────────────────────────────────────────────── */
+.why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1.5rem;
+}
+
+.why-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.why-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-lg);
+}
+
+.why-icon {
+    color: var(--color-navy-mid);
+}
+
+.why-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    margin: 0;
+}
+
+.why-card p {
+    font-size: 0.93rem;
+    color: var(--color-muted);
+    margin: 0;
+    line-height: 1.65;
+}
+
+/* ── CTA ────────────────────────────────────────────────────────── */
+.home-cta-section {
+    background: linear-gradient(135deg, var(--color-navy-light) 0%, var(--color-surface) 100%);
+}
+
+.home-cta-inner {
+    text-align: center;
+}
+
+.home-cta-inner h2 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    margin: 0 0 1rem;
+}
+
+.home-cta-inner p {
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    max-width: 580px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+}
+
+.home-cta-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.home-cta-buttons a {
+    padding: 12px 28px;
+    font-size: 1rem;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .home-section {
+        padding: 3rem 1rem;
+    }
+
+    .home-section-title {
+        font-size: 1.5rem;
+    }
+
+    .how-it-works-grid,
+    .why-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-cta-buttons {
+        flex-direction: column;
+    }
+
+    .home-cta-buttons a {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
