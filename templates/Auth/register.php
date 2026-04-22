@@ -91,8 +91,21 @@ $this->Html->meta([
 
         </div>
 
+        <div class="mb-4">
+            <div class="cf-turnstile"
+                 data-size="flexible"
+                 data-theme="light"
+                 data-callback="turnstileOnSuccess"
+                 data-error-callback="turnstileOnError"
+                 data-expired-callback="turnstileOnExpired"
+                 data-timeout-callback="turnstileOnTimeout"
+                 data-sitekey="<?= Configure::read('Captcha.turnstile.siteKey') ?>"
+            ></div>
+            <blockquote id="turnstile-message" class="text-danger small mt-2" style="display:none"></blockquote>
+        </div>
+
         <div class="form-actions">
-            <?= $this->Form->button('Register', ['class' => 'button']) ?>
+            <?= $this->Form->button('Register', ['class' => 'button action-button', 'disabled' => true]) ?>
             <?= $this->Html->link('Back to login', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'button button-outline']) ?>
         </div>
 
@@ -101,23 +114,30 @@ $this->Html->meta([
 </div>
 
 <script>
+    // Callbacks for Turnstile. Register button is disabled until Turnstile passes.
     var turnstileMessageBlock = document.querySelector('#turnstile-message');
     var actionButton = document.querySelector('button.action-button');
 
     function turnstileOnSuccess(token) {
-        if (turnstileMessageBlock) turnstileMessageBlock.style.display = 'none';
-        if (actionButton) actionButton.removeAttribute('disabled');
+        turnstileMessageBlock.style.display = 'none';
+        actionButton.removeAttribute('disabled');
     }
-    function turnstileOnError() {
-        if (turnstileMessageBlock) { turnstileMessageBlock.style.display = 'block'; turnstileMessageBlock.innerText = "Challenge error. Please refresh and try again."; }
-        if (actionButton) actionButton.setAttribute('disabled', 'disabled');
+
+    function turnstileOnError(errorCode) {
+        turnstileMessageBlock.style.display = 'block';
+        turnstileMessageBlock.innerText = "Challenge error. Please refresh the webpage and try again.";
+        actionButton.setAttribute('disabled');
     }
+
     function turnstileOnExpired() {
-        if (turnstileMessageBlock) { turnstileMessageBlock.style.display = 'block'; turnstileMessageBlock.innerText = "Challenge token expired. Please validate again."; }
-        if (actionButton) actionButton.setAttribute('disabled', 'disabled');
+        turnstileMessageBlock.style.display = 'block';
+        turnstileMessageBlock.innerText = "Challenge token expired. Please validate again.";
+        actionButton.setAttribute('disabled');
     }
+
     function turnstileOnTimeout() {
-        if (turnstileMessageBlock) { turnstileMessageBlock.style.display = 'block'; turnstileMessageBlock.innerText = "Challenge timed out. Please try again."; }
-        if (actionButton) actionButton.setAttribute('disabled', 'disabled');
+        turnstileMessageBlock.style.display = 'block';
+        turnstileMessageBlock.innerText = "Challenge timed out. Please validate again.";
+        actionButton.setAttribute('disabled');
     }
 </script>
