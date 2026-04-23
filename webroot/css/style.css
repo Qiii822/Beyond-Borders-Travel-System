@@ -309,7 +309,7 @@ textarea {
 
 .account-card {
     max-width: 720px;
-    margin: 0 auto;
+    margin: 0 auto 1.5rem;
     padding: 2rem;
     background: var(--color-white);
     border-radius: 16px;
