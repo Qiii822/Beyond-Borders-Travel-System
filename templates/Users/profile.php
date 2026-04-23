@@ -50,9 +50,14 @@
                 <div class="recent-enquiries">
                     <h3>Recent Enquiries</h3>
                     <?php foreach ($flightEnquiries as $enquiry): ?>
+                        <?php
+                        $arrivalAirportId = !empty($enquiry->flight_enquiry_flights) && !empty($enquiry->flight_enquiry_flights[0]->flight) ? $enquiry->flight_enquiry_flights[0]->flight->arrival_airport_id : null;
+                        $destination = $arrivalAirportId && isset($airportMap[$arrivalAirportId]) ? $airportMap[$arrivalAirportId] : 'Unknown';
+                        $tripLabel = $enquiry->trip_type === 'one-way' ? 'One way trip to' : 'Return trip to';
+                        ?>
                         <div class="enquiry-preview">
                             <div class="enquiry-info">
-                                <strong>#<?= h($enquiry->id) ?> - <?= h(ucfirst(str_replace('-', ' ', $enquiry->trip_type))) ?></strong>
+                                <strong>#<?= h($enquiry->id) ?> - <?= h($tripLabel . ' ' . $destination) ?></strong>
                                 <span class="status-badge status-<?= h($enquiry->status) ?>"><?= h(ucfirst($enquiry->status)) ?></span>
                                 <small><?= h($enquiry->created->format('d/m/Y')) ?></small>
                             </div>

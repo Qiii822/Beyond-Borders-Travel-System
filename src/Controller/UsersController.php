@@ -132,12 +132,27 @@ class UsersController extends AppController
         $flightEnquiries = $flightEnquiriesTable
             ->find()
             ->where(['user_id' => $user->id])
-            ->contain(['EnquiryPassengers', 'FlightEnquiryFlights'])
+            ->contain(['EnquiryPassengers', 'FlightEnquiryFlights.Flights'])
             ->limit(3)
             ->order(['created' => 'DESC'])
             ->toArray();
 
-        $this->set(compact('user', 'flightEnquiries'));
+        // Load airport names for destinations
+        $airportIds = [];
+        foreach ($flightEnquiries as $enquiry) {
+            if (!empty($enquiry->flight_enquiry_flights) && !empty($enquiry->flight_enquiry_flights[0]->flight) && !empty($enquiry->flight_enquiry_flights[0]->flight->arrival_airport_id)) {
+                $airportIds[] = $enquiry->flight_enquiry_flights[0]->flight->arrival_airport_id;
+            }
+        }
+        $airportIds = array_unique($airportIds);
+        $airportsTable = $this->getTableLocator()->get('Airports');
+        $airports = !empty($airportIds) ? $airportsTable->find()->where(['id IN' => $airportIds])->toArray() : [];
+        $airportMap = [];
+        foreach ($airports as $airport) {
+            $airportMap[$airport->id] = $airport->name;
+        }
+
+        $this->set(compact('user', 'flightEnquiries', 'airportMap'));
     }
 
     public function editProfile()
