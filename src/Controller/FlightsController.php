@@ -150,6 +150,79 @@ class FlightsController extends AppController
         ]);
     }
 
+    public function add()
+    {
+        $user = $this->request->getAttribute('identity');
+        if (!$user || $user->roles !== 'admin') {
+            throw new ForbiddenException('Admin access only.');
+        }
+
+        $flight = $this->Flights->newEmptyEntity();
+
+        if ($this->request->is('post')) {
+            $flight = $this->Flights->patchEntity($flight, $this->request->getData());
+
+            if ($this->Flights->save($flight)) {
+                $this->Flash->success(__('The flight has been saved.'));
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('The flight could not be saved. Please try again.'));
+        }
+
+        $this->set([
+            'flight'         => $flight,
+            'airlineOptions' => $this->_airlineOptions(),
+            'airportOptions' => $this->_airportOptions(),
+            'countryOptions' => $this->_countryOptions(),
+        ]);
+    }
+
+    public function edit($id = null)
+    {
+        $user = $this->request->getAttribute('identity');
+        if (!$user || $user->roles !== 'admin') {
+            throw new ForbiddenException('Admin access only.');
+        }
+
+        $flight = $this->Flights->get($id, contain: ['Airlines', 'DepartureAirports', 'ArrivalAirports']);
+
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $flight = $this->Flights->patchEntity($flight, $this->request->getData());
+
+            if ($this->Flights->save($flight)) {
+                $this->Flash->success(__('The flight has been saved.'));
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('The flight could not be saved. Please try again.'));
+        }
+
+        $this->set([
+            'flight'         => $flight,
+            'airlineOptions' => $this->_airlineOptions(),
+            'airportOptions' => $this->_airportOptions(),
+        ]);
+    }
+
+    public function delete($id = null)
+    {
+        $user = $this->request->getAttribute('identity');
+        if (!$user || $user->roles !== 'admin') {
+            throw new ForbiddenException('Admin access only.');
+        }
+
+        $this->request->allowMethod(['post', 'delete']);
+
+        $flight = $this->Flights->get($id);
+
+        if ($this->Flights->delete($flight)) {
+            $this->Flash->success(__('Flight #{0} has been deleted.', $id));
+        } else {
+            $this->Flash->error(__('Flight #{0} could not be deleted. Please try again.', $id));
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
     public function results()
     {
         // Get search criteria from session instead of URL parameters
