@@ -53,7 +53,7 @@
 
     <div class="actions">
         <?= $this->Form->button(__('Save Changes'), ['class' => 'button']) ?>
-        <?= $this->Html->link(__('Cancel'), ['action' => 'view', $flight->id], ['class' => 'button button-outline']) ?>
+        <?= $this->Html->link(__('Cancel'), ['action' => 'index', $flight->id], ['class' => 'button button-outline']) ?>
     </div>
     <?= $this->Form->end() ?>
 </div>
