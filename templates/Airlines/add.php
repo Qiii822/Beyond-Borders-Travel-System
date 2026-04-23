@@ -4,24 +4,36 @@
  * @var \App\Model\Entity\Airline $airline
  */
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('List Airlines'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
+<div class="admin-table-page">
+
+    <div style="margin-bottom: 1.5rem;">
+        <?= $this->Html->link('← Back to Airlines', ['action' => 'index'], ['class' => 'back-link']) ?>
+        <div style="margin-top: 0.75rem;">
+            <h1 style="margin: 0; color: #0B1F3B;">Add New Airline</h1>
+            <p style="color: #6b7280; margin: 0.25rem 0 0;">Create a new airline entry</p>
         </div>
-    </aside>
-    <div class="column column-80">
-        <div class="airlines form content">
+    </div>
+
+    <div class="airlines form content">
+        <div class="admin-card">
             <?= $this->Form->create($airline) ?>
             <fieldset>
-                <legend><?= __('Add Airline') ?></legend>
-                <?php
-                    echo $this->Form->control('name');
-                    echo $this->Form->control('code');
-                ?>
+                <legend>Airline Information</legend>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <?= $this->Form->control('name', [
+                        'label' => 'Airline Name',
+                        'class' => 'form-control'
+                    ]) ?>
+                    <?= $this->Form->control('code', [
+                        'label' => 'Airline Code',
+                        'class' => 'form-control'
+                    ]) ?>
+                </div>
             </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
+            <div class="form-actions">
+                <?= $this->Form->button(__('Create Airline'), ['class' => 'button']) ?>
+                <?= $this->Html->link('Cancel', ['action' => 'index'], ['class' => 'button button-outline']) ?>
+            </div>
             <?= $this->Form->end() ?>
         </div>
     </div>

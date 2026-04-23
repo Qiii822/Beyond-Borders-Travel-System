@@ -19,12 +19,23 @@ class AdminController extends AppController
     {
         $user = $this->request->getAttribute('identity');
 
-        // ❌ not logged in
         if (!$user) {
             throw new ForbiddenException('You are not authorised.');
         }
 
-        // ❌ not admin
+        if ($user->roles !== 'admin') {
+            throw new ForbiddenException('Admin access only.');
+        }
+    }
+
+        public function content()
+    {
+        $user = $this->request->getAttribute('identity');
+
+        if (!$user) {
+            throw new ForbiddenException('You are not authorised.');
+        }
+
         if ($user->roles !== 'admin') {
             throw new ForbiddenException('Admin access only.');
         }
