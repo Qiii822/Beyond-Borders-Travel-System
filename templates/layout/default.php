@@ -34,7 +34,7 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     <?= $this->Html->css('fonts') ?>
 
     <!-- Custom CSS -->
-    <?= $this->Html->css(['cake', 'style', 'home', 'nav', 'flight-search']) ?>
+    <?= $this->Html->css(['cake', 'style', 'home', 'nav', 'flight-search', 'flight-cards']) ?>
 
 
     <?= $this->fetch('meta') ?>

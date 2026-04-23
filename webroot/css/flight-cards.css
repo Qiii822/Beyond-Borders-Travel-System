@@ -1,0 +1,181 @@
+/* =========================
+   FLIGHT CARDS (Shared base styles)
+========================= */
+
+.flight-enquiry-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--color-white);
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: box-shadow 0.2s, transform 0.15s;
+}
+
+.flight-enquiry-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    transform: translateY(-1px);
+}
+
+/* Airline column */
+.flight-enquiry-card__airline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 80px;
+    text-align: center;
+}
+
+.flight-enquiry-card__airline-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    font-family: 'Raleway', sans-serif;
+}
+
+/* Route section */
+.flight-enquiry-card__route {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.flight-enquiry-card__endpoint {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 60px;
+}
+
+.flight-enquiry-card__endpoint--right {
+    align-items: flex-end;
+}
+
+.flight-enquiry-card__time {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    line-height: 1;
+    font-family: 'Raleway', sans-serif;
+}
+
+.flight-enquiry-card__code {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-navy-mid);
+    letter-spacing: 0.05em;
+    font-family: 'Raleway', sans-serif;
+}
+
+.flight-enquiry-card__city {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.flight-enquiry-card__timeline {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.flight-enquiry-card__duration {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'Raleway', sans-serif;
+}
+
+.flight-enquiry-card__line {
+    width: 100%;
+    height: 2px;
+    background: var(--color-border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.flight-enquiry-card__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-white);
+    border: 2px solid var(--color-navy-mid);
+    flex-shrink: 0;
+}
+
+.flight-enquiry-card__stops {
+    font-size: 0.65rem;
+    color: var(--color-green);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'Raleway', sans-serif;
+}
+
+/* Price section */
+.flight-enquiry-card__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 100px;
+}
+
+.flight-enquiry-card__price-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    line-height: 1;
+    font-family: 'Raleway', sans-serif;
+}
+
+.flight-enquiry-card__price-label {
+    font-size: 0.65rem;
+    color: var(--color-muted);
+    font-family: 'Raleway', sans-serif;
+}
+
+/* Flight type header */
+.flight-enquiry-type {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-navy-mid);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'Raleway', sans-serif;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .flight-enquiry-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .flight-enquiry-card__airline {
+        flex-direction: row;
+        align-self: flex-start;
+        min-width: auto;
+    }
+
+    .flight-enquiry-card__price {
+        align-items: flex-start;
+        align-self: flex-end;
+        min-width: auto;
+    }
+}
