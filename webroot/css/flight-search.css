@@ -124,26 +124,11 @@
 }
 
 .flight-search-results input[type="date"] {
-    position: relative;
+    color-scheme: light;
 }
 
-.flight-search-results input[type="date"]:before {
-    content: attr(placeholder);
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--color-white);
-    color: rgba(0, 0, 0, 0.65);
-    pointer-events: none;
-    line-height: 1.5;
-    padding: 10px 0.5rem 0 0.5rem;
-}
-
-.flight-search-results input[type="date"]:focus:before,
-.flight-search-results input[type="date"]:not([value=""]):before {
-    display: none;
+.flight-search-results input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
 }
 
 .custom-bg {
