@@ -27,11 +27,6 @@ $userRole = $loggedIn ? $identity->get('roles') : null;
                         </a>
                     </li>
                     <li class="cs-li">
-                        <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results']) ?>" class="cs-li-link">
-                            Search Flights
-                        </a>
-                    </li>
-                    <li class="cs-li">
                         <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'about']) ?>" class="cs-li-link">
                             About
                         </a>
