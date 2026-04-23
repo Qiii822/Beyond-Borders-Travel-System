@@ -302,7 +302,7 @@ textarea {
 ========================= */
 
 .account-page {
-    max-width: 700px;
+    max-width: 1200px;
     margin: 2rem auto;
     padding: 0 1rem;
 }
@@ -362,6 +362,21 @@ textarea {
     font-size: 0.875rem;
     border-radius: 0.25rem;
     white-space: nowrap;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--color-navy);
+    color: var(--color-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0 auto;
+    box-shadow: var(--shadow-card);
 }
 
 /* =========================
