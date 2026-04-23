@@ -4,7 +4,7 @@
  * @var \Cake\Datasource\ResultSetInterface<\App\Model\Entity\FlightEnquiry> $flightEnquiries
  */
 ?>
-<div class="account-table-page">
+<div class="admin-table-page">
 
     <div style="margin-bottom: 1.5rem;">
         <?= $this->Html->link('← Back to My Account', ['controller' => 'Users', 'action' => 'profile'], ['class' => 'back-link']) ?>
@@ -17,12 +17,12 @@
     <?= $this->Flash->render() ?>
 
     <?php if (empty($flightEnquiries) || count($flightEnquiries) === 0): ?>
-        <div class="account-table-card" style="text-align: center; padding: 3rem 2rem;">
+        <div class="admin-table-card" style="text-align: center; padding: 3rem 2rem;">
             <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 1.5rem;">You have no flight enquiries yet.</p>
             <?= $this->Html->link('Search Flights', ['controller' => 'Pages', 'action' => 'display', 'home'], ['class' => 'primary-btn']) ?>
         </div>
     <?php else: ?>
-        <div class="account-table-card" style="padding: 0; overflow: hidden;">
+        <div class="admin-table-card" style="padding: 0; overflow: hidden;">
             <div class="table-responsive">
                 <table class="table table-striped table-hover align-middle mb-0">
                     <thead class="table-light">
