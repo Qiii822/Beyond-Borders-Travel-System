@@ -49,7 +49,7 @@
         </div>
     </fieldset>
 
-    <div class="table-responsive">
+    <div class="admin-table-page">
         <table id="flights-table">
             <thead>
                 <tr>
@@ -124,7 +124,6 @@
                             : '-' ?>
                     </td>
                     <td class="actions">
-                        <?= $this->Html->link(__('View'),   ['action' => 'view',   $flight->id]) ?>
                         <?= $this->Html->link(__('Edit'),   ['action' => 'edit',   $flight->id]) ?>
                         <?= $this->Form->postLink(
                             __('Delete'),
