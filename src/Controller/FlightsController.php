@@ -104,6 +104,24 @@ class FlightsController extends AppController
         if (!empty($q['airline_id'])) {
             $query->andWhere(['Flights.airline_id' => $q['airline_id']]);
         }
+
+        if (!empty($q['country_id'])) {
+            $airportIds = $this->fetchTable('Airports')
+                ->find()
+                ->select(['id'])
+                ->where(['country_id' => $q['country_id']])
+                ->all()
+                ->extract('id')
+                ->toList();
+
+            $query->andWhere([
+                'OR' => [
+                    'Flights.departure_airport_id IN' => $airportIds ?: [0],
+                    'Flights.arrival_airport_id IN'   => $airportIds ?: [0],
+                ],
+            ]);
+        }
+
         if (!empty($q['departure_airport_id'])) {
             $query->andWhere(['Flights.departure_airport_id' => $q['departure_airport_id']]);
         }
@@ -126,7 +144,7 @@ class FlightsController extends AppController
 
         $this->set(compact('flights') + [
             'airlineOptions' => $this->_airlineOptions(),
-            'airportOptions' => $this->_airportOptions(),
+            'airportOptions' => $this->_airportOptions((int)($q['country_id'] ?? 0) ?: null),
             'countryOptions' => $this->_countryOptions(),
         ]);
     }
@@ -461,17 +479,17 @@ class FlightsController extends AppController
 
         // Store validated search criteria in session for security
         $searchCriteria = [
-            'from' => $from,
-            'to' => $to,
-            'from_code' => $fromCode,
-            'to_code' => $toCode,
-            'depart' => $depart,
+            'from'        => $from,
+            'to'          => $to,
+            'from_code'   => $fromCode,
+            'to_code'     => $toCode,
+            'depart'      => $depart,
             'return-date' => $query['return-date'] ?? '',
-            'airline_id' => $query['airline_id'] ?? '',
-            'seat_type' => $query['seat_type'] ?? '',
-            'passengers' => $query['passengers'] ?? '1',
-            'max_price' => $query['max_price'] ?? '',
-            'trip_type' => $trip_type,
+            'airline_id'  => $query['airline_id'] ?? '',
+            'seat_type'   => $query['seat_type'] ?? '',
+            'passengers'  => $query['passengers'] ?? '1',
+            'max_price'   => $query['max_price'] ?? '',
+            'trip_type'   => $trip_type,
         ];
 
         $this->request->getSession()->write('FlightSearch', $searchCriteria);
