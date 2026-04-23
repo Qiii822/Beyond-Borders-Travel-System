@@ -215,6 +215,7 @@ $this->Html->script('information', ['block' => true]);
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'rows' => 4,
+                        'maxlength' => 500,
                         'placeholder' => 'Any special requests, dietary requirements, or additional information...',
                     ]) ?>
                 </div>
