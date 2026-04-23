@@ -169,17 +169,35 @@
                         </div>
 
                         <!-- Row 3: Dates -->
+                        <?php
+                        $today = date('Y-m-d');
+                        $maxDate = date('Y-m-d', strtotime('+4 years'));
+                        ?>
+
                         <div class="row">
                             <div class="form-group col-md align-items-start flex-column">
                                 <label for="departure-date" class="d-inline-flex">Depart</label>
-                                <input type="date" class="form-control" id="departure-date" name="depart"
-                                       onkeydown="return false" onclick="this.showPicker()" value="<?= h($query['depart'] ?? '') ?>">
+                                <input type="date"
+                                    class="form-control"
+                                    id="departure-date"
+                                    name="depart"
+                                    min="<?= $today ?>"
+                                    max="<?= $maxDate ?>"
+                                    onkeydown="return false"
+                                    onclick="this.showPicker()"
+                                    value="<?= h($query['depart'] ?? '') ?>">
                             </div>
+
                             <div class="form-group col-md align-items-start flex-column" id="return-date-group">
                                 <label for="return-date" class="d-inline-flex">Return</label>
-                                <input type="date" class="form-control" id="return-date"
-                                       name="return-date" onclick="this.showPicker()"
-                                       value="<?= h($query['return-date'] ?? '') ?>">
+                                <input type="date"
+                                    class="form-control"
+                                    id="return-date"
+                                    name="return-date"
+                                    min="<?= $today ?>"
+                                    max="<?= $maxDate ?>"
+                                    onclick="this.showPicker()"
+                                    value="<?= h($query['return-date'] ?? '') ?>">
                             </div>
                         </div>
 
