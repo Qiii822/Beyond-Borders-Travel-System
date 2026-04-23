@@ -35,6 +35,14 @@ class FlightsController extends AppController
             ->toArray();
     }
 
+    private function _countryOptions(): array
+    {
+        return $this->fetchTable('Countries')
+            ->find('list', keyField: 'id', valueField: 'country_name')
+            ->order(['country_name' => 'ASC'])
+            ->toArray();
+    }
+
     private function _parseAirportCode(string $value): string
     {
         if (preg_match('/\(([A-Z]{3})\)$/', strtoupper(trim($value)), $matches)) {
@@ -119,6 +127,7 @@ class FlightsController extends AppController
         $this->set(compact('flights') + [
             'airlineOptions' => $this->_airlineOptions(),
             'airportOptions' => $this->_airportOptions(),
+            'countryOptions' => $this->_countryOptions(),
         ]);
     }
 

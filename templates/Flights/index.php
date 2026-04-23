@@ -27,6 +27,14 @@
                 ]) ?>
             </div>
             <div>
+                <?= $this->Form->control('country_id', [
+                    'label'   => __('Country'),
+                    'options' => $countryOptions,
+                    'empty'   => __('-- All Countries --'),
+                    'value'   => $this->request->getQuery('country_id'),
+                ]) ?>
+            </div>
+            <div>
                 <?= $this->Form->control('departure_airport_id', [
                     'label'   => __('Departure Airport'),
                     'options' => $airportOptions,
