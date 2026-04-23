@@ -12,9 +12,17 @@
 
         <div class="admin-dashboard-grid">
             <div class="admin-card">
-                <h2>Manage Flight Data</h2>
-                <p>View, update and maintain flight data.</p>
+                <h2>Manage Flights</h2>
+                <p>View, update and maintain flights.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'index']) ?>" class="primary-btn">
+                    Open Users
+                </a>
+            </div>
+
+            <div class="admin-card">
+                <h2>Manage Airlines</h2>
+                <p>View, update and maintain Airlines.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Airlines', 'action' => 'index']) ?>" class="primary-btn">
                     Open Users
                 </a>
             </div>
