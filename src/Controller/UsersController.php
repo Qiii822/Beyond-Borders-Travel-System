@@ -127,7 +127,17 @@ class UsersController extends AppController
 
         $user = $this->Users->get($identity->id);
 
-        $this->set(compact('user'));
+        // Load recent flight enquiries for preview
+        $flightEnquiriesTable = $this->getTableLocator()->get('FlightEnquiries');
+        $flightEnquiries = $flightEnquiriesTable
+            ->find()
+            ->where(['user_id' => $user->id])
+            ->contain(['EnquiryPassengers', 'FlightEnquiryFlights'])
+            ->limit(3)
+            ->order(['created' => 'DESC'])
+            ->toArray();
+
+        $this->set(compact('user', 'flightEnquiries'));
     }
 
     public function editProfile()

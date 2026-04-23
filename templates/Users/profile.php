@@ -45,9 +45,25 @@
                 <div class="account-header">    
                     <h1>My Flight Enquiries</h1>
                 </div>
-                <p>View flight enquiries, passenger details, and manage booking enquiries.</p>
+
+                <?php if (!empty($flightEnquiries)): ?>
+                <div class="recent-enquiries">
+                    <h3>Recent Enquiries</h3>
+                    <?php foreach ($flightEnquiries as $enquiry): ?>
+                        <div class="enquiry-preview">
+                            <div class="enquiry-info">
+                                <strong>#<?= h($enquiry->id) ?> - <?= h(ucfirst(str_replace('-', ' ', $enquiry->trip_type))) ?></strong>
+                                <span class="status-badge status-<?= h($enquiry->status) ?>"><?= h(ucfirst($enquiry->status)) ?></span>
+                                <small><?= h($enquiry->created->format('d/m/Y')) ?></small>
+                            </div>
+                            <?= $this->Html->link('View', ['controller' => 'FlightEnquiries', 'action' => 'view', $enquiry->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
+
                 <a href="<?= $this->Url->build(['controller' => 'FlightEnquiries', 'action' => 'myEnquiries']) ?>" class="primary-btn">
-                    View my Enquiries
+                    View All
                 </a>
             </div>
         </div>
