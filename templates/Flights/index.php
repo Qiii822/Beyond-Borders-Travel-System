@@ -59,7 +59,8 @@
         </fieldset>
 
         <div class="admin-table-page">
-            <table id="flights-table">
+            <div class="admin-table-card">
+                <table id="flights-table">
                 <thead>
                     <tr>
                         <th><?= $this->Paginator->sort('id') ?></th>
@@ -145,6 +146,7 @@
                 </tbody>
             </table>
             <p id="no-results" style="display:none;text-align:center"><?= __('No flights match the current filters.') ?></p>
+            </div>
         </div>
 
         <div class="paginator">

@@ -4,73 +4,98 @@
  * @var \App\Model\Entity\Airline $airline
  */
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('Edit Airline'), ['action' => 'edit', $airline->id], ['class' => 'side-nav-item']) ?>
-            <?= $this->Form->postLink(__('Delete Airline'), ['action' => 'delete', $airline->id], ['confirm' => __('Are you sure you want to delete # {0}?', $airline->id), 'class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('List Airlines'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('New Airline'), ['action' => 'add'], ['class' => 'side-nav-item']) ?>
+<div class="admin-table-page">
+
+    <div style="margin-bottom: 1.5rem;">
+        <?= $this->Html->link('← Back to Airlines', ['action' => 'index'], ['class' => 'back-link']) ?>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 0.75rem;">
+            <div>
+                <h1 style="margin: 0; color: #0B1F3B;"><?= h($airline->name) ?></h1>
+                <p style="color: #6b7280; margin: 0.25rem 0 0;">Airline Code: <?= h($airline->code) ?></p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <?= $this->Html->link('Edit', ['action' => 'edit', $airline->id], ['class' => 'button button-small']) ?>
+                <?= $this->Form->postLink(
+                    'Delete',
+                    ['action' => 'delete', $airline->id],
+                    [
+                        'method' => 'delete',
+                        'confirm' => __('Are you sure you want to delete # {0}?', $airline->id),
+                        'class' => 'button button-outline button-small',
+                        'style' => 'color: var(--color-error-solid); border-color: var(--color-error-solid);'
+                    ]
+                ) ?>
+            </div>
         </div>
-    </aside>
-    <div class="column column-80">
-        <div class="airlines view content">
-            <h3><?= h($airline->name) ?></h3>
-            <table>
-                <tr>
-                    <th><?= __('Name') ?></th>
-                    <td><?= h($airline->name) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Code') ?></th>
-                    <td><?= h($airline->code) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Id') ?></th>
-                    <td><?= $this->Number->format($airline->id) ?></td>
-                </tr>
-            </table>
-            <div class="related">
-                <h4><?= __('Related Flights') ?></h4>
-                <?php if (!empty($airline->flights)) : ?>
-                <div class="table-responsive">
+    </div>
+
+    <div class="airlines view content">
+        <div class="admin-card">
+            <h2 style="margin-top: 0;">Airline Details</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div>
+                    <strong>ID:</strong> <?= $this->Number->format($airline->id) ?>
+                </div>
+                <div>
+                    <strong>Name:</strong> <?= h($airline->name) ?>
+                </div>
+                <div>
+                    <strong>Code:</strong> <?= h($airline->code) ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="related" style="margin-top: 2rem;">
+            <h2>Related Flights</h2>
+            <?php if (!empty($airline->flights)) : ?>
+                <div class="admin-table-card">
                     <table>
-                        <tr>
-                            <th><?= __('Id') ?></th>
-                            <th><?= __('Departure Airport Id') ?></th>
-                            <th><?= __('Arrival Airport Id') ?></th>
-                            <th><?= __('Departure Time') ?></th>
-                            <th><?= __('Arrival Time') ?></th>
-                            <th><?= __('Price') ?></th>
-                            <th class="actions"><?= __('Actions') ?></th>
-                        </tr>
-                        <?php foreach ($airline->flights as $flight) : ?>
-                        <tr>
-                            <td><?= h($flight->id) ?></td>
-                            <td><?= h($flight->departure_airport_id) ?></td>
-                            <td><?= h($flight->arrival_airport_id) ?></td>
-                            <td><?= h($flight->departure_time) ?></td>
-                            <td><?= h($flight->arrival_time) ?></td>
-                            <td><?= h($flight->price) ?></td>
-                            <td class="actions">
-                                <?= $this->Html->link(__('View'), ['controller' => 'Flights', 'action' => 'view', $flight->id]) ?>
-                                <?= $this->Html->link(__('Edit'), ['controller' => 'Flights', 'action' => 'edit', $flight->id]) ?>
-                                <?= $this->Form->postLink(
-                                    __('Delete'),
-                                    ['controller' => 'Flights', 'action' => 'delete', $flight->id],
-                                    [
-                                        'method' => 'delete',
-                                        'confirm' => __('Are you sure you want to delete # {0}?', $flight->id),
-                                    ]
-                                ) ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
+                        <thead>
+                            <tr>
+                                <th><?= __('ID') ?></th>
+                                <th><?= __('From') ?></th>
+                                <th><?= __('To') ?></th>
+                                <th><?= __('Departure') ?></th>
+                                <th><?= __('Arrival') ?></th>
+                                <th><?= __('Price') ?></th>
+                                <th class="actions"><?= __('Actions') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($airline->flights as $flight) : ?>
+                            <tr>
+                                <td><?= h($flight->id) ?></td>
+                                <td>
+                                    <?php if ($flight->hasValue('departure_airport')) : ?>
+                                        <?= h($flight->departure_airport->city . ' (' . $flight->departure_airport->code . ')') ?>
+                                    <?php else: ?>
+                                        <?= h($flight->departure_airport_id) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if ($flight->hasValue('arrival_airport')) : ?>
+                                        <?= h($flight->arrival_airport->city . ' (' . $flight->arrival_airport->code . ')') ?>
+                                    <?php else: ?>
+                                        <?= h($flight->arrival_airport_id) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= h($flight->departure_time) ?></td>
+                                <td><?= h($flight->arrival_time) ?></td>
+                                <td><?= $this->Number->currency($flight->price, 'USD') ?></td>
+                                <td class="actions">
+                                    <?= $this->Html->link(__('View'), ['controller' => 'Flights', 'action' => 'view', $flight->id], ['class' => 'btn-action btn-action-view']) ?>
+                                    <?= $this->Html->link(__('Edit'), ['controller' => 'Flights', 'action' => 'edit', $flight->id], ['class' => 'btn-action btn-action-success']) ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
                     </table>
                 </div>
-                <?php endif; ?>
-            </div>
+            <?php else: ?>
+                <div class="admin-card">
+                    <p style="margin: 0; color: var(--color-muted);">No flights found for this airline.</p>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
