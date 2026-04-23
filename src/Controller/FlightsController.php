@@ -37,10 +37,11 @@ class FlightsController extends AppController
 
     private function _countryOptions(): array
     {
-        return $this->fetchTable('Countries')
+        $results = $this->fetchTable('Countries')
             ->find('list', keyField: 'id', valueField: 'country_name')
             ->order(['country_name' => 'ASC'])
             ->toArray();
+        return $results;
     }
 
     private function _parseAirportCode(string $value): string
@@ -99,7 +100,7 @@ class FlightsController extends AppController
         $q = $this->request->getQuery();
 
         $query = $this->Flights->find()
-            ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports']);
+            ->contain(['Airlines', 'DepartureAirports' => ['Countries'], 'ArrivalAirports']);
 
         if (!empty($q['airline_id'])) {
             $query->andWhere(['Flights.airline_id' => $q['airline_id']]);
@@ -144,61 +145,8 @@ class FlightsController extends AppController
 
         $this->set(compact('flights') + [
             'airlineOptions' => $this->_airlineOptions(),
-            'airportOptions' => $this->_airportOptions((int)($q['country_id'] ?? 0) ?: null),
-            'countryOptions' => $this->_countryOptions(),
-        ]);
-    }
-
-    public function view(int $id)
-    {
-        $user = $this->request->getAttribute('identity');
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
-
-        $flight = $this->Flights->get($id, contain: ['Airlines', 'DepartureAirports', 'ArrivalAirports']);
-
-        $this->set(compact('flight'));
-    }
-
-    public function edit(int $id)
-    {
-        $user = $this->request->getAttribute('identity');
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
-
-        $flight = $this->Flights->get($id, contain: ['Airlines', 'DepartureAirports', 'ArrivalAirports']);
-
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $data = $this->request->getData();
-
-            // Validate departure < arrival
-            $dept = !empty($data['departure_time'])
-                ? \DateTimeImmutable::createFromFormat('Y-m-d\TH:i', $data['departure_time'])
-                : null;
-            $arrv = !empty($data['arrival_time'])
-                ? \DateTimeImmutable::createFromFormat('Y-m-d\TH:i', $data['arrival_time'])
-                : null;
-
-            if ($dept && $arrv && $arrv <= $dept) {
-                $this->Flash->error(__('Arrival time must be after departure time.'));
-            } elseif ($data['departure_airport_id'] === $data['arrival_airport_id']) {
-                $this->Flash->error(__('Departure and arrival airports must be different.'));
-            } else {
-                $flight = $this->Flights->patchEntity($flight, $data);
-
-                if ($this->Flights->save($flight)) {
-                    $this->Flash->success(__('Flight #{0} has been saved.', $id));
-                    return $this->redirect(['action' => 'view', $id]);
-                }
-                $this->Flash->error(__('The flight could not be saved. Please check the form for errors.'));
-            }
-        }
-
-        $this->set(compact('flight') + [
-            'airlineOptions' => $this->_airlineOptions(),
             'airportOptions' => $this->_airportOptions(),
+            'countryOptions' => $this->_countryOptions(),
         ]);
     }
 
