@@ -88,6 +88,6 @@
 <style>
 .success-icon {
     font-size: 4rem;
-    color: var(--results-green);
+    color: var(--color-success-text);
 }
 </style>
