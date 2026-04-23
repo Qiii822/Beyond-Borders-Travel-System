@@ -29,6 +29,14 @@
                     Open Users
                 </a>
             </div>
+
+            <div class="admin-card">
+                <h2>Manage Site Content</h2>
+                <p>View, update and maintain flight data.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Admin', 'action' => 'content']) ?>" class="primary-btn">
+                    Content Dashboard
+                </a>
+            </div>
         </div>
     </div>
 </div>
