@@ -21,8 +21,16 @@
 
             <div class="admin-card">
                 <h2>Manage Airlines</h2>
-                <p>View, update and maintain Airlines.</p>
+                <p>View, update and maintain airlines.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Airlines', 'action' => 'index']) ?>" class="primary-btn">
+                    Open Users
+                </a>
+            </div>
+
+            <div class="admin-card">
+                <h2>Manage Airports</h2>
+                <p>View, update and maintain airports.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Airports', 'action' => 'index']) ?>" class="primary-btn">
                     Open Users
                 </a>
             </div>
