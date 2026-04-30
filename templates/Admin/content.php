@@ -15,7 +15,7 @@
                 <h2>Manage Flights</h2>
                 <p>View, update and maintain flights.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Users
+                    Manage
                 </a>
             </div>
 
@@ -23,7 +23,7 @@
                 <h2>Manage Airlines</h2>
                 <p>View, update and maintain airlines.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Airlines', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Users
+                    Manage
                 </a>
             </div>
 
@@ -31,7 +31,7 @@
                 <h2>Manage Airports</h2>
                 <p>View, update and maintain airports.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Airports', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Users
+                    Manage
                 </a>
             </div>
         </div>
