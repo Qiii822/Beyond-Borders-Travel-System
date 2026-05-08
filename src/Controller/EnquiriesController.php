@@ -38,6 +38,18 @@ class EnquiriesController extends AppController
         }
 
         $query = $this->Enquiries->find();
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query = $query->where([
+                'OR' => [
+                    'Enquiries.first_name LIKE' => '%' . $search . '%',
+                    'Enquiries.last_name LIKE' => '%' . $search . '%',
+                    'Enquiries.email LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
         $enquiries = $this->paginate($query);
 
         $this->set(compact('enquiries'));

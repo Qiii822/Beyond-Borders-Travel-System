@@ -17,6 +17,17 @@
         </div>
     </div>
 
+    <div style="margin-bottom: 1rem; max-width: 360px;">
+        <?= $this->Form->create(null, ['type' => 'get', 'url' => ['action' => 'index']]) ?>
+        <?= $this->Form->control('search', [
+            'label' => false,
+            'placeholder' => '🔍  Search by email or role...',
+            'value' => $this->request->getQuery('search'),
+            'class' => 'form-control',
+        ]) ?>
+        <?= $this->Form->end() ?>
+    </div>
+
     <div class="admin-table-card">
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">

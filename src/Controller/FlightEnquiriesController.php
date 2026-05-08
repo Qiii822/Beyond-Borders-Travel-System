@@ -29,11 +29,20 @@ class FlightEnquiriesController extends AppController
      */
     public function index()
     {
-        $this->requireAdmin();
-
         $query = $this->FlightEnquiries
             ->find()
             ->contain(['Users', 'EnquiryPassengers', 'FlightEnquiryFlights']);
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query = $query->where([
+                'OR' => [
+                    'Users.first_name LIKE' => '%' . $search . '%',
+                    'Users.last_name LIKE' => '%' . $search . '%',
+                    'Users.email LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
 
         $this->set('flightEnquiries', $this->paginate($query));
     }

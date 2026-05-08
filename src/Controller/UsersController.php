@@ -26,6 +26,17 @@ class UsersController extends AppController
         }
 
         $query = $this->Users->find();
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query = $query->where([
+                'OR' => [
+                    'Users.email LIKE' => '%' . $search . '%',
+                    'Users.roles LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
         $users = $this->paginate($query);
 
         $this->set(compact('users'));
