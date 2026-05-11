@@ -34,6 +34,14 @@
                     Manage
                 </a>
             </div>
+
+            <div class="admin-card">
+                <h2>Site Settings</h2>
+                <p>Edit home page content.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Admin', 'action' => 'siteSettings']) ?>" class="primary-btn">
+                    Manage
+                </a>
+            </div>
         </div>
     </div>
 </div>

@@ -32,11 +32,13 @@
 
             <div class="admin-card">
                 <h2>Manage Site Content</h2>
-                <p>View, update and maintain flight data.</p>
+                <p>Manage website content, settings,
+                    and home page details.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Admin', 'action' => 'content']) ?>" class="primary-btn">
                     Content Dashboard
                 </a>
             </div>
+
         </div>
     </div>
 </div>

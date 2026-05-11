@@ -2,12 +2,16 @@
 $identity = $this->Identity ?? null;
 $loggedIn = $identity?->isLoggedIn();
 $userRole = $loggedIn ? $identity->get('roles') : null;
+
+$contentBlocks = \Cake\ORM\TableRegistry::getTableLocator()->get('ContentBlocks.ContentBlocks');
+$siteNameBlock = $contentBlocks->find()->where(['slug' => 'site_name'])->first();
+$siteName = $siteNameBlock->value ?? 'Beyond Borders Travel';
 ?>
 <header id="cs-navigation">
     <div class="cs-container">
         <!--Nav Logo-->
         <a href="<?= $this->Url->build('/') ?>" class="cs-logo" aria-label="Return to Travel Borders Home page">
-            Beyond Borders Travel
+            <?= h($siteName) ?>
         </a>
         <!--Navigation List-->
         <nav class="cs-nav" aria-label="main navigation">

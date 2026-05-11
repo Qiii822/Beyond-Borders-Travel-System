@@ -6,7 +6,13 @@
 ?>
 
 <!-- Hero / Search Section -->
-<?php $this->start('hero'); ?>
+<?php
+$contentBlocks = \Cake\ORM\TableRegistry::getTableLocator()->get('ContentBlocks.ContentBlocks');
+$heroTitleBlock = $contentBlocks->find()->where(['slug' => 'hero_title'])->first();
+$heroSubtitleBlock = $contentBlocks->find()->where(['slug' => 'hero_subtitle'])->first();
+$heroTitle = $heroTitleBlock->value ?? 'Your Next Journey Awaits';
+$heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curated travel experiences for every itinerary.';
+?>
 
 <section id="hero-2274">
     <picture class="cs-hero-background">
@@ -26,8 +32,8 @@
 
                 <!-- Left: hero text -->
                 <div class="col-lg-5 mb-4 mb-lg-0">
-                    <h1 class="hero-title">Your Next Journey Awaits</h1>
-                    <p class="hero-subtitle">Discover premium flights and curated travel experiences for every itinerary.</p>
+                    <h1 class="hero-title"><?= h($heroTitle) ?></h1>
+                    <p class="hero-subtitle"><?= h($heroSubtitle) ?></p>f
                 </div>
 
                 <!-- Right: search card -->
@@ -327,7 +333,7 @@
     <div class="home-container home-cta-inner">
         <h2>Not Sure Where to Start?</h2>
         <p>
-            Reach out and we'll help you figure it out. Whether you have a destination in mind or just know you need a break, 
+            Reach out and we'll help you figure it out. Whether you have a destination in mind or just know you need a break,
             our team is happy to point you in the right direction.
         </p>
         <div class="home-cta-buttons">
