@@ -48,7 +48,7 @@
 
                 <?php if (!empty($flightBookings)): ?>
                 <div class="recent-enquiries">
-                    <h3>Recent Enquiries</h3>
+                    <h3>Recent Bookings</h3>
                     <?php foreach ($flightBookings as $enquiry): ?>
                         <?php
                         $arrivalAirportId = !empty($enquiry->flight_booking_flights) && !empty($enquiry->flight_booking_flights[0]->flight) ? $enquiry->flight_booking_flights[0]->flight->arrival_airport_id : null;
@@ -65,10 +65,14 @@
                         </div>
                     <?php endforeach; ?>
                 </div>
+                <?php else: ?>
+                <div class="recent-enquiries">
+                    <p>No Bookings Found</p>
+                </div>
                 <?php endif; ?>
 
                 <a href="<?= $this->Url->build(['controller' => 'FlightBookings', 'action' => 'myBookings']) ?>" class="primary-btn">
-                    View All
+                    <?= !empty($flightBookings) ? 'View All' : 'Make a Booking' ?>
                 </a>
             </div>
         </div>
