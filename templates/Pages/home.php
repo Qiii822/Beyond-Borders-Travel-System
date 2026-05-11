@@ -6,6 +6,7 @@
 ?>
 
 <!-- Hero / Search Section -->
+<?php $this->start('hero'); ?>
 <?php
 $contentBlocks = \Cake\ORM\TableRegistry::getTableLocator()->get('ContentBlocks.ContentBlocks');
 $heroTitleBlock = $contentBlocks->find()->where(['slug' => 'hero_title'])->first();
