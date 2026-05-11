@@ -82,7 +82,7 @@ class HotelsTable extends Table
             ->notEmptyString('city');
 
         $validator
-            ->boolean('star_rating')
+            ->integer('star_rating')
             ->allowEmptyString('star_rating');
 
         $validator
