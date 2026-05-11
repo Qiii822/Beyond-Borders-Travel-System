@@ -6,6 +6,8 @@
 ?>
 <section class="hotel-booking-confirmation py-4">
     <div class="container">
+        <?= $this->element('hotel_progress_stepper', ['currentStep' => 4]) ?>
+
         <div class="text-center mb-5">
             <div class="success-icon mb-3">
                 <i class="fas fa-check-circle"></i>

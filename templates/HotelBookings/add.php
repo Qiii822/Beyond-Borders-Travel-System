@@ -2,7 +2,6 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\HotelBooking $hotelBooking
- * @var \Cake\Collection\CollectionInterface|string[] $users
  * @var \Cake\Collection\CollectionInterface|string[] $hotels
  */
 ?>
@@ -32,6 +31,7 @@
                                 'class' => 'form-control',
                                 'label' => ['text' => 'Hotel', 'class' => 'form-label'],
                                 'required' => true,
+                                'value' => $this->request->getQuery('hotel_id') ?? null
                             ]) ?>
                         </div>
 
@@ -45,6 +45,7 @@
                                         'class' => 'form-control',
                                         'label' => ['text' => 'Check-in Date', 'class' => 'form-label'],
                                         'required' => true,
+                                        'value' => $this->request->getQuery('check_in') ?? null
                                     ]) ?>
                                 </div>
                                 <div class="col-md-6">
@@ -53,6 +54,7 @@
                                         'class' => 'form-control',
                                         'label' => ['text' => 'Check-out Date', 'class' => 'form-label'],
                                         'required' => true,
+                                        'value' => $this->request->getQuery('check_out') ?? null
                                     ]) ?>
                                 </div>
                             </div>

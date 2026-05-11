@@ -10,6 +10,15 @@ namespace App\Controller;
  */
 class HotelBookingsController extends AppController
 {
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        // Load Turnstile component for CAPTCHA
+        $this->loadComponent('Turnstile');
+
+        $this->Authentication->addUnauthenticatedActions(['add']);
+    }
     /**
      * Index method - Admin view of all bookings
      *
@@ -130,6 +139,58 @@ class HotelBookingsController extends AppController
         }
         $hotels = $this->HotelBookings->Hotels->find('list', limit: 200)->all();
         $this->set(compact('hotelBooking', 'hotels'));
+    }
+
+    /**
+     * Submit From Session method - Create hotel booking from information form
+     *
+     * @return \Cake\Http\Response|null|void Redirects on successful submission
+     */
+    public function submitFromSession()
+    {
+        if (!$this->request->is('post')) {
+            return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
+        }
+
+        $session   = $this->request->getSession();
+        $selection = $session->read('HotelSelection');
+
+        if (empty($selection)) {
+            $this->Flash->error('Your session has expired. Please search again.');
+            return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
+        }
+
+        $data = $this->request->getData();
+
+        if (!empty($data['cf-turnstile-response'])) {
+            $result = $this->Turnstile->validateTurnstile($data['cf-turnstile-response'], $this->request->clientIp());
+            if (empty($result['success'])) {
+                $this->Flash->error('CAPTCHA failed. Please try again.');
+                $session->write('HotelBookingFormData', $data);
+                return $this->redirect($this->referer());
+            }
+        }
+
+        $data['hotel_id']       = $selection['hotel_id'];
+        $data['check_in_date']  = $selection['check_in_date'];
+        $data['check_out_date'] = $selection['check_out_date'];
+        $data['price']          = $selection['price'];
+        $data['user_id']        = $this->Authentication->getIdentity()?->get('id');
+        $data['status']         = 'pending';
+
+        $hotelBooking = $this->HotelBookings->newEmptyEntity();
+        $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, $data);
+
+        if ($this->HotelBookings->save($hotelBooking)) {
+            $session->delete('HotelSelection');
+            $this->Flash->success(__('Your hotel booking request has been submitted successfully.'));
+            return $this->redirect(['action' => 'confirmation', $hotelBooking->id]);
+        }
+
+        \Cake\Log\Log::debug(json_encode($hotelBooking->getErrors()));
+        $session->write('HotelBookingFormData', $data);
+        $this->Flash->error(__('The hotel booking could not be submitted. Please, try again.'));
+        return $this->redirect($this->referer());
     }
 
     /**

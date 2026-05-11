@@ -58,9 +58,6 @@
                                 <span class="status-badge <?= $statusClass ?>"><?= h(ucfirst($hotelBooking->status)) ?></span>
                             </td>
                             <td><?= number_format($hotelBooking->price ?? 0, 2) ?> AUD</td>
-                            <td style="text-align: right;">
-                                <?= $this->Html->link('View Details', ['action' => 'view', $hotelBooking->id], ['class' => 'btn-action btn-action-view']) ?>
-                            </td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
