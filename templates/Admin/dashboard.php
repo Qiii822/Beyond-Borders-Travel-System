@@ -23,6 +23,14 @@
             </div>
 
             <div class="admin-card">
+                <h2>Manage Hotel Bookings</h2>
+                <p>View hotel bookings, guest details, and manage booking requests.</p>
+                <a href="<?= $this->Url->build(['controller' => 'HotelBookings', 'action' => 'index']) ?>" class="primary-btn">
+                    Open Hotel Bookings
+                </a>
+            </div>
+
+            <div class="admin-card">
                 <h2>Manage Users</h2>
                 <p>View user details, manage accounts, and maintain user information.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'index']) ?>" class="primary-btn">

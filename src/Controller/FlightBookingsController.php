@@ -535,25 +535,6 @@ class FlightBookingsController extends AppController
         }
     }
 
-    // =========================================================================
-    // Helpers
-    // =========================================================================
-
-    /**
-     * Throws ForbiddenException if the current user is not an admin.
-     *
-     * Extracted from the repeated three-line guard that appeared in index(),
-     * updateStatus(), and delete().
-     */
-    private function requireAdmin(): void
-    {
-        $user = $this->request->getAttribute('identity');
-
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
-    }
-
     /**
      * Formats a nested CakePHP entity error array into a single readable string.
      *
