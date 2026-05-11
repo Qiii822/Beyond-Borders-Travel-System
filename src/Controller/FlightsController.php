@@ -92,10 +92,7 @@ class FlightsController extends AppController
 
     public function index()
     {
-        $user = $this->request->getAttribute('identity');
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
 
         $q = $this->request->getQuery();
 
@@ -152,10 +149,7 @@ class FlightsController extends AppController
 
     public function add()
     {
-        $user = $this->request->getAttribute('identity');
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
 
         $flight = $this->Flights->newEmptyEntity();
 
@@ -179,10 +173,7 @@ class FlightsController extends AppController
 
     public function edit($id = null)
     {
-        $user = $this->request->getAttribute('identity');
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
 
         $flight = $this->Flights->get($id, contain: ['Airlines', 'DepartureAirports', 'ArrivalAirports']);
 
@@ -205,10 +196,7 @@ class FlightsController extends AppController
 
     public function delete($id = null)
     {
-        $user = $this->request->getAttribute('identity');
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
 
         $this->request->allowMethod(['post', 'delete']);
 

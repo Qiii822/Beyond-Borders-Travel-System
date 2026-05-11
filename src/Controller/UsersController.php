@@ -19,11 +19,7 @@ class UsersController extends AppController
      */
     public function index()
     {
-        $user = $this->request->getAttribute('identity');
-
-        if (!$user || $user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
 
         $query = $this->Users->find();
 

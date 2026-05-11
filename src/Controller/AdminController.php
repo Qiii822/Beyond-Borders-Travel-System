@@ -17,28 +17,12 @@ class AdminController extends AppController
 
     public function dashboard()
     {
-        $user = $this->request->getAttribute('identity');
-
-        if (!$user) {
-            throw new ForbiddenException('You are not authorised.');
-        }
-
-        if ($user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
     }
 
     public function content()
     {
-        $user = $this->request->getAttribute('identity');
-
-        if (!$user) {
-            throw new ForbiddenException('You are not authorised.');
-        }
-
-        if ($user->roles !== 'admin') {
-            throw new ForbiddenException('Admin access only.');
-        }
+        $this->requireAdmin();
     }
 
     public function siteSettings()

@@ -51,4 +51,13 @@ class AppController extends Controller
          */
         //$this->loadComponent('FormProtection');
     }
+
+    protected function requireAdmin(): void
+    {
+        $user = $this->request->getAttribute('identity');
+
+        if (!$user || $user->roles !== 'admin') {
+            throw new \Cake\Http\Exception\ForbiddenException('Admin access only.');
+        }
+    }
 }

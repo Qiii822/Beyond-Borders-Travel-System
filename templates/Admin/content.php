@@ -36,6 +36,14 @@
             </div>
 
             <div class="admin-card">
+                <h2>Manage Hotels</h2>
+                <p>View, update and maintain hotels.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Hotels', 'action' => 'index']) ?>" class="primary-btn">
+                    Manage
+                </a>
+            </div>
+
+            <div class="admin-card">
                 <h2>Site Settings</h2>
                 <p>Edit home page content.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Admin', 'action' => 'siteSettings']) ?>" class="primary-btn">
