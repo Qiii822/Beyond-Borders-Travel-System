@@ -173,7 +173,7 @@ CREATE TABLE IF NOT EXISTS `hotels` (
   `country_id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
   `city` varchar(255) NOT NULL,
-  `star_rating` tinyint(1) DEFAULT NULL,
+  `star_rating` tinyint DEFAULT NULL,
   `price_per_night` decimal(10,2) NOT NULL,
   `created` datetime DEFAULT current_timestamp(),
   `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
