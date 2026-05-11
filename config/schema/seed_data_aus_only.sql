@@ -52,6 +52,29 @@ INSERT INTO `airlines` (`id`, `name`, `code`) VALUES
 (2, 'Jetstar Airways',  'JQ'),
 (3, 'Virgin Australia', 'VA');
 
+-- HOTELS
+INSERT INTO `hotels` (`id`, `country_id`, `name`, `city`, `star_rating`, `price_per_night`, `created`, `modified`) VALUES
+(1, 9, 'Park Hyatt Sydney',           'Sydney',    5, 950.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(2, 9, 'The Langham Sydney',          'Sydney',    5, 720.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(3, 9, 'Ibis Sydney Airport',         'Sydney',    3, 180.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(4, 9, 'Crown Towers Melbourne',      'Melbourne', 5, 880.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(5, 9, 'The Adelphi Hotel Melbourne', 'Melbourne', 4, 320.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(6, 9, 'Ibis Melbourne',              'Melbourne', 3, 150.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(7, 9, 'W Brisbane',                  'Brisbane',  5, 580.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(8, 9, 'Ovolo The Valley Brisbane',   'Brisbane',  4, 290.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(9, 9, 'Ibis Brisbane',               'Brisbane',  3, 140.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(10, 9, 'COMO The Treasury Perth',    'Perth',     5, 620.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(11, 9, 'Alex Hotel Perth',           'Perth',     4, 260.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+(12, 9, 'Ibis Perth',                 'Perth',     3, 130.00, '2026-01-01 00:00:00', '2026-01-01 00:00:00');
+
+-- HOTEL BOOKINGS
+INSERT INTO `hotel_bookings` (`id`, `user_id`, `hotel_id`, `check_in_date`, `check_out_date`, `room_type`, `status`, `price`, `special_requests`, `created`, `modified`) VALUES
+(1, 1, 1, '2026-04-27', '2026-05-01', 'Deluxe King',  'booked',    3800.00, NULL,                          '2026-04-23 00:22:49', '2026-04-23 00:22:49'),
+(2, 3, 4, '2026-05-10', '2026-05-14', 'Superior King','pending',   3520.00, 'High floor room preferred.',  '2026-05-01 09:00:00', '2026-05-01 09:00:00'),
+(3, 4, 7, '2026-05-15', '2026-05-18', 'Queen Room',   'reviewing', 1740.00, 'Early check-in requested.',   '2026-05-02 11:00:00', '2026-05-02 11:00:00'),
+(4, 5, 3, '2026-06-01', '2026-06-03', 'Standard Twin','pending',    360.00, NULL,                          '2026-05-03 08:00:00', '2026-05-03 08:00:00'),
+(5, 6, 10,'2026-06-10', '2026-06-15', 'Deluxe King',  'pending',   3100.00, 'Anniversary, flowers please.','2026-05-04 10:00:00', '2026-05-04 10:00:00');
+
 -- Flights
 INSERT INTO `flights` (`id`, `airline_id`, `departure_airport_id`, `arrival_airport_id`, `departure_time`, `arrival_time`, `price`) VALUES
 (1, 1, 91, 92, '2026-04-23 06:00:00', '2026-04-23 07:30:00', 189),

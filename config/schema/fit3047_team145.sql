@@ -164,6 +164,45 @@ CREATE TABLE IF NOT EXISTS `flights` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `hotels`
+--
+
+DROP TABLE IF EXISTS `hotels`;
+CREATE TABLE IF NOT EXISTS `hotels` (
+  `id` int(11) NOT NULL,
+  `country_id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `city` varchar(255) NOT NULL,
+  `star_rating` tinyint(1) DEFAULT NULL,
+  `price_per_night` decimal(10,2) NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `hotel_bookings`
+--
+
+DROP TABLE IF EXISTS `hotel_bookings`;
+CREATE TABLE IF NOT EXISTS `hotel_bookings` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `hotel_id` int(11) NOT NULL,
+  `check_in_date` date NOT NULL,
+  `check_out_date` date NOT NULL,
+  `room_type` varchar(255) DEFAULT NULL,
+  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
+  `price` decimal(10,2) NOT NULL,
+  `special_requests` text,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `users`
 --
 
@@ -183,6 +222,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `nonce_expiry` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
 -- Indexes for dumped tables
 --
 
@@ -245,6 +285,21 @@ ALTER TABLE `flights`
   ADD KEY `arrival_airport_id` (`arrival_airport_id`);
 
 --
+-- Indexes for table `hotels`
+--
+ALTER TABLE `hotels`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `country_id` (`country_id`);
+
+--
+-- Indexes for table `hotel_bookings`
+--
+ALTER TABLE `hotel_bookings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `hotel_id` (`hotel_id`);
+
+--
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
@@ -304,6 +359,18 @@ ALTER TABLE `flights`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `hotels`
+--
+ALTER TABLE `hotels`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `hotel_bookings`
+--
+ALTER TABLE `hotel_bookings`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
@@ -352,3 +419,16 @@ ALTER TABLE `flights`
   ADD CONSTRAINT `fk_flights_airline_id` FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`),
   ADD CONSTRAINT `fk_flights_arrival_airport_id` FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`),
   ADD CONSTRAINT `fk_flights_departure_airport_id` FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`);
+
+--
+-- Constraints for table `hotels`
+--
+ALTER TABLE `hotels`
+  ADD CONSTRAINT `fk_hotels_countries.country_id` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`);
+
+--
+-- Constraints for table `hotel_bookings`
+--
+ALTER TABLE `hotel_bookings`
+  ADD CONSTRAINT `fk_users_hotel_bookings.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_hotels_hotel_bookings.hotel_id` FOREIGN KEY (`hotel_id`) REFERENCES `hotels` (`id`);
