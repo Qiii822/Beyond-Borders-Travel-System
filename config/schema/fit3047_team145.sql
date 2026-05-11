@@ -79,11 +79,12 @@ CREATE TABLE IF NOT EXISTS `enquiries` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `flight_enquiries`
+-- Table structure for table `flight_bookings`
 --
 
 DROP TABLE IF EXISTS `flight_enquiries`;
-CREATE TABLE IF NOT EXISTS `flight_enquiries` (
+DROP TABLE IF EXISTS `flight_bookings`;
+CREATE TABLE IF NOT EXISTS `flight_bookings` (
   `id` int(11) NOT NULL,
   `user_id` int(11) DEFAULT NULL,
   `cabin_type` varchar(50) NOT NULL,
@@ -99,14 +100,15 @@ CREATE TABLE IF NOT EXISTS `flight_enquiries` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `enquiry_passengers`
+-- Table structure for table `booking_passengers`
 --
 
 DROP TABLE IF EXISTS `enquiry_guests`;
 DROP TABLE IF EXISTS `enquiry_passengers`;
-CREATE TABLE IF NOT EXISTS `enquiry_passengers` (
+DROP TABLE IF EXISTS `booking_passengers`;
+CREATE TABLE IF NOT EXISTS `booking_passengers` (
   `id` int(11) NOT NULL,
-  `enquiry_id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
   `first_name` varchar(255) NOT NULL,
   `last_name` varchar(255) NOT NULL,
   `date_of_birth` date NOT NULL,
@@ -117,13 +119,14 @@ CREATE TABLE IF NOT EXISTS `enquiry_passengers` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `flight_enquiry_flights`
+-- Table structure for table `flight_booking_flights`
 --
 
 DROP TABLE IF EXISTS `flight_enquiry_flights`;
-CREATE TABLE IF NOT EXISTS `flight_enquiry_flights` (
+DROP TABLE IF EXISTS `flight_booking_flights`;
+CREATE TABLE IF NOT EXISTS `flight_booking_flights` (
   `id` int(11) NOT NULL,
-  `enquiry_id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
   `outbound_flight_id` int(11),
   `return_flight_id` int(11),
   `outbound_airline_name` varchar(255),
@@ -197,18 +200,18 @@ ALTER TABLE `airports`
   ADD KEY `country_id` (`country_id`);
 
 --
--- Indexes for table `enquiry_passengers`
+-- Indexes for table `booking_passengers`
 --
-ALTER TABLE `enquiry_passengers`
+ALTER TABLE `booking_passengers`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `enquiry_id` (`enquiry_id`);
+  ADD KEY `booking_id` (`booking_id`);
 
 --
--- Indexes for table `flight_enquiry_flights`
+-- Indexes for table `flight_booking_flights`
 --
-ALTER TABLE `flight_enquiry_flights`
+ALTER TABLE `flight_booking_flights`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `enquiry_id` (`enquiry_id`),
+  ADD KEY `booking_id` (`booking_id`),
   ADD KEY `outbound_flight_id` (`outbound_flight_id`),
   ADD KEY `return_flight_id` (`return_flight_id`);
 
@@ -226,9 +229,9 @@ ALTER TABLE `enquiries`
   ADD KEY `user_id` (`user_id`);
 
 --
--- Indexes for table `flight_enquiries`
+-- Indexes for table `flight_bookings`
 --
-ALTER TABLE `flight_enquiries`
+ALTER TABLE `flight_bookings`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
 
@@ -277,21 +280,21 @@ ALTER TABLE `enquiries`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `flight_enquiries`
+-- AUTO_INCREMENT for table `flight_bookings`
 --
-ALTER TABLE `flight_enquiries`
+ALTER TABLE `flight_bookings`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `enquiry_passengers`
+-- AUTO_INCREMENT for table `booking_passengers`
 --
-ALTER TABLE `enquiry_passengers`
+ALTER TABLE `booking_passengers`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `flight_enquiry_flights`
+-- AUTO_INCREMENT for table `flight_booking_flights`
 --
-ALTER TABLE `flight_enquiry_flights`
+ALTER TABLE `flight_booking_flights`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
@@ -323,24 +326,24 @@ ALTER TABLE `enquiries`
   ADD CONSTRAINT `fk_users_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
--- Constraints for table `flight_enquiries`
+-- Constraints for table `flight_bookings`
 --
-ALTER TABLE `flight_enquiries`
-  ADD CONSTRAINT `fk_users_flight_enquiries.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+ALTER TABLE `flight_bookings`
+  ADD CONSTRAINT `fk_users_flight_bookings.user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
--- Constraints for table `enquiry_passengers`
+-- Constraints for table `booking_passengers`
 --
-ALTER TABLE `enquiry_passengers`
-  ADD CONSTRAINT `fk_flight_enquiries_enquiry_passengers.enquiry_id` FOREIGN KEY (`enquiry_id`) REFERENCES `flight_enquiries` (`id`) ON DELETE CASCADE;
+ALTER TABLE `booking_passengers`
+  ADD CONSTRAINT `fk_flight_bookings_booking_passengers.booking_id` FOREIGN KEY (`booking_id`) REFERENCES `flight_bookings` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `flight_enquiry_flights`
+-- Constraints for table `flight_booking_flights`
 --
-ALTER TABLE `flight_enquiry_flights`
-  ADD CONSTRAINT `fk_flight_enquiries_flight_enquiry_flights.enquiry_id` FOREIGN KEY (`enquiry_id`) REFERENCES `flight_enquiries` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_flights_flight_enquiry_flights.outbound_flight_id` FOREIGN KEY (`outbound_flight_id`) REFERENCES `flights` (`id`),
-  ADD CONSTRAINT `fk_flights_flight_enquiry_flights.return_flight_id` FOREIGN KEY (`return_flight_id`) REFERENCES `flights` (`id`);
+ALTER TABLE `flight_booking_flights`
+  ADD CONSTRAINT `fk_flight_bookings_flight_booking_flights.booking_id` FOREIGN KEY (`booking_id`) REFERENCES `flight_bookings` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_flights_flight_booking_flights.outbound_flight_id` FOREIGN KEY (`outbound_flight_id`) REFERENCES `flights` (`id`),
+  ADD CONSTRAINT `fk_flights_flight_booking_flights.return_flight_id` FOREIGN KEY (`return_flight_id`) REFERENCES `flights` (`id`);
 
 --
 -- Constraints for table `flights`

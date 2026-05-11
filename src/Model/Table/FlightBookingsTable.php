@@ -1,5 +1,5 @@
 <?php
-// FlightEnquiriesTable.php
+// FlightBookingsTable.php
 declare(strict_types=1);
 
 namespace App\Model\Table;
@@ -8,13 +8,13 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
-class FlightEnquiriesTable extends Table
+class FlightBookingsTable extends Table
 {
     public function initialize(array $config): void
     {
         parent::initialize($config);
 
-        $this->setTable('flight_enquiries');
+        $this->setTable('flight_bookings');
         $this->setDisplayField('email');
         $this->setPrimaryKey('id');
 
@@ -24,12 +24,12 @@ class FlightEnquiriesTable extends Table
             'foreignKey' => 'user_id',
             'joinType'   => 'LEFT',
         ]);
-        $this->hasMany('EnquiryPassengers', [
-            'foreignKey' => 'enquiry_id',
+        $this->hasMany('BookingPassengers', [
+            'foreignKey' => 'booking_id',
             'dependent'  => true,
         ]);
-        $this->hasMany('FlightEnquiryFlights', [
-            'foreignKey' => 'enquiry_id',
+        $this->hasMany('FlightBookingFlights', [
+            'foreignKey' => 'booking_id',
             'dependent'  => true,
         ]);
     }
@@ -99,7 +99,7 @@ class FlightEnquiriesTable extends Table
     public function buildRules(RulesChecker $rules): RulesChecker
     {
         // allowNullableNullValue permits guest submissions where user_id is null.
-        // Without this, the existsIn rule rejects any enquiry from an unauthenticated user.
+        // Without this, the existsIn rule rejects any booking from an unauthenticated user.
         $rules->add($rules->existsIn(['user_id'], 'Users'), [
             'errorField'             => 'user_id',
             'allowNullableNullValue' => true,

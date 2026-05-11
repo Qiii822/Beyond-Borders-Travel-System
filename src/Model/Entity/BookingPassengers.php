@@ -5,10 +5,10 @@ namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
 
-class EnquiryPassengers extends Entity
+class BookingPassengers extends Entity
 {
     protected array $_accessible = [
-        'enquiry_id' => true,
+        'booking_id' => true,
         'first_name' => true,
         'last_name' => true,
         'date_of_birth' => true,

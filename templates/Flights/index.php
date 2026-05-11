@@ -10,8 +10,8 @@
         <?= $this->Html->link('← Back to Site Content', ['controller' => 'Admin', 'action' => 'content'], ['class' => 'back-link']) ?>
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 0.75rem;">
             <div>
-                <h1 style="margin: 0; color: #0B1F3B;">Flight Enquiries</h1>
-                <p style="color: #6b7280; margin: 0.25rem 0 0;">Manage flight enquiries, passenger details, and booking requests.</p>
+                <h1 style="margin: 0; color: #0B1F3B;">Flight Bookings</h1>
+                <p style="color: #6b7280; margin: 0.25rem 0 0;">Manage flight bookings, passenger details, and booking requests.</p>
             </div>
             <?= $this->Html->link('+ New Flight', ['action' => 'add'], ['class' => 'button', 'style' => 'padding: 10px 20px; white-space: nowrap;']) ?>
         </div>

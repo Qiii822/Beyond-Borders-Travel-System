@@ -1,5 +1,5 @@
 <?php
-// EnquiryPassengersTable.php
+// BookingPassengersTable.php
 declare(strict_types=1);
 
 namespace App\Model\Table;
@@ -8,7 +8,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
-class EnquiryPassengersTable extends Table
+class BookingPassengersTable extends Table
 {
     /**
      * Minimum passenger age in years.
@@ -20,14 +20,14 @@ class EnquiryPassengersTable extends Table
     {
         parent::initialize($config);
 
-        $this->setTable('enquiry_passengers');
+        $this->setTable('booking_passengers');
         $this->setDisplayField('id');
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
 
-        $this->belongsTo('FlightEnquiries', [
-            'foreignKey' => 'enquiry_id',
+        $this->belongsTo('FlightBookings', [
+            'foreignKey' => 'booking_id',
         ]);
     }
 
@@ -88,7 +88,7 @@ class EnquiryPassengersTable extends Table
 
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['enquiry_id'], 'FlightEnquiries'), ['errorField' => 'enquiry_id']);
+        $rules->add($rules->existsIn(['booking_id'], 'FlightBookings'), ['errorField' => 'booking_id']);
 
         return $rules;
     }

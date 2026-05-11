@@ -4,8 +4,8 @@
         <?= $this->Html->link('← Back to Admin Panel', ['controller' => 'Admin', 'action' => 'dashboard'], ['class' => 'back-link']) ?>
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 0.75rem;">
             <div>
-                <h1 style="margin: 0; color: #0B1F3B;">Flight Enquiries</h1>
-                <p style="color: #6b7280; margin: 0.25rem 0 0;">Manage flight enquiries, passenger details, and booking requests.</p>
+                <h1 style="margin: 0; color: #0B1F3B;">Flight Bookings</h1>
+                <p style="color: #6b7280; margin: 0.25rem 0 0;">Manage flight bookings, passenger details, and booking requests.</p>
             </div>
         </div>
     </div>
@@ -37,13 +37,13 @@
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($flightEnquiries as $flightEnquiry): ?>
+                <?php foreach ($flightBookings as $flightBooking): ?>
                     <tr>
-                        <td><?= h($flightEnquiry->id) ?></td>
-                        <td><?= h(trim(($flightEnquiry->user->first_name ?? '') . ' ' . ($flightEnquiry->user->last_name ?? ''))) ?></td>
-                        <td><?= h($flightEnquiry->user->email) ?></td>
-                        <td><?= h(ucfirst(str_replace('-', ' ', $flightEnquiry->trip_type))) ?></td>
-                        <td><?= h($flightEnquiry->number_of_passengers) ?></td>
+                        <td><?= h($flightBooking->id) ?></td>
+                        <td><?= h(trim(($flightBooking->user->first_name ?? '') . ' ' . ($flightBooking->user->last_name ?? ''))) ?></td>
+                        <td><?= h($flightBooking->user->email) ?></td>
+                        <td><?= h(ucfirst(str_replace('-', ' ', $flightBooking->trip_type))) ?></td>
+                        <td><?= h($flightBooking->number_of_passengers) ?></td>
                         <td>
                             <?php
                                 $statusClasses = [
@@ -52,15 +52,15 @@
                                     'booked' => 'status-handled',
                                     'rejected' => 'status-rejected',
                                 ];
-                                $statusClass = $statusClasses[$flightEnquiry->status] ?? 'status-pending';
+                                $statusClass = $statusClasses[$flightBooking->status] ?? 'status-pending';
                             ?>
-                            <span class="status-badge <?= $statusClass ?>"><?= h(ucfirst($flightEnquiry->status)) ?></span>
+                            <span class="status-badge <?= $statusClass ?>"><?= h(ucfirst($flightBooking->status)) ?></span>
                         </td>
-                        <td><?= h($flightEnquiry->date) ?></td>
+                        <td><?= h($flightBooking->date) ?></td>
                         <td style="text-align: right;">
-                            <?= $this->Html->link('View', ['action' => 'manage', $flightEnquiry->id], ['class' => 'btn-action btn-action-view']) ?>
-                            <?= $this->Form->postLink('Delete', ['action' => 'delete', $flightEnquiry->id], [
-                                'confirm' => 'Are you sure you want to delete this flight enquiry?',
+                            <?= $this->Html->link('View', ['action' => 'manage', $flightBooking->id], ['class' => 'btn-action btn-action-view']) ?>
+                            <?= $this->Form->postLink('Delete', ['action' => 'delete', $flightBooking->id], [
+                                'confirm' => 'Are you sure you want to delete this flight booking?',
                                 'class' => 'btn-action btn-action-danger',
                             ]) ?>
                         </td>

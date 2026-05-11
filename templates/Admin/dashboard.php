@@ -15,10 +15,10 @@
             </div>
 
             <div class="admin-card">
-                <h2>Manage Flight Enquiries</h2>
-                <p>View flight enquiries, passenger details, and manage booking enquiries.</p>
-                <a href="<?= $this->Url->build(['controller' => 'FlightEnquiries', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Flight Enquiries
+                <h2>Manage Flight Bookings</h2>
+                <p>View flight bookings, passenger details, and manage booking enquiries.</p>
+                <a href="<?= $this->Url->build(['controller' => 'FlightBookings', 'action' => 'index']) ?>" class="primary-btn">
+                    Open Flight Bookings
                 </a>
             </div>
 

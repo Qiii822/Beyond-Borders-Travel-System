@@ -138,21 +138,21 @@ class UsersController extends AppController
 
         $user = $this->Users->get($identity->id);
 
-        // Load recent flight enquiries for preview
-        $flightEnquiriesTable = $this->getTableLocator()->get('FlightEnquiries');
-        $flightEnquiries = $flightEnquiriesTable
+        // Load recent flight bookings for preview
+        $flightBookingsTable = $this->getTableLocator()->get('FlightBookings');
+        $flightBookings = $flightBookingsTable
             ->find()
             ->where(['user_id' => $user->id])
-            ->contain(['EnquiryPassengers', 'FlightEnquiryFlights.Flights'])
+            ->contain(['BookingPassengers', 'FlightBookingFlights.Flights'])
             ->limit(3)
             ->order(['created' => 'DESC'])
             ->toArray();
 
         // Load airport names for destinations
         $airportIds = [];
-        foreach ($flightEnquiries as $enquiry) {
-            if (!empty($enquiry->flight_enquiry_flights) && !empty($enquiry->flight_enquiry_flights[0]->flight) && !empty($enquiry->flight_enquiry_flights[0]->flight->arrival_airport_id)) {
-                $airportIds[] = $enquiry->flight_enquiry_flights[0]->flight->arrival_airport_id;
+        foreach ($flightBookings as $enquiry) {
+            if (!empty($enquiry->flight_booking_flights) && !empty($enquiry->flight_booking_flights[0]->flight) && !empty($enquiry->flight_booking_flights[0]->flight->arrival_airport_id)) {
+                $airportIds[] = $enquiry->flight_booking_flights[0]->flight->arrival_airport_id;
             }
         }
         $airportIds = array_unique($airportIds);
@@ -163,7 +163,7 @@ class UsersController extends AppController
             $airportMap[$airport->id] = $airport->name;
         }
 
-        $this->set(compact('user', 'flightEnquiries', 'airportMap'));
+        $this->set(compact('user', 'flightBookings', 'airportMap'));
     }
 
     public function editProfile()

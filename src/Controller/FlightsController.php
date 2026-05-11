@@ -797,7 +797,7 @@ class FlightsController extends AppController
         }
 
         $session  = $this->request->getSession();
-        $formData = $session->consume('FlightEnquiryFormData');
+        $formData = $session->consume('FlightBookingFormData');
 
         if ($formData) {
             $this->request = $this->request->withParsedBody($formData);

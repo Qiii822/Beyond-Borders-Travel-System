@@ -6,11 +6,11 @@ namespace App\Controller;
 use Cake\Http\Exception\ForbiddenException;
 
 /**
- * FlightEnquiries Controller
+ * FlightBookings Controller
  *
- * @property \App\Model\Table\FlightEnquiriesTable $FlightEnquiries
+ * @property \App\Model\Table\FlightBookingsTable $FlightBookings
  */
-class FlightEnquiriesController extends AppController
+class FlightBookingsController extends AppController
 {
     public function initialize(): void
     {
@@ -29,9 +29,11 @@ class FlightEnquiriesController extends AppController
      */
     public function index()
     {
-        $query = $this->FlightEnquiries
+        $this->requireAdmin();
+
+        $query = $this->FlightBookings
             ->find()
-            ->contain(['Users', 'EnquiryPassengers', 'FlightEnquiryFlights']);
+            ->contain(['Users', 'BookingPassengers', 'FlightBookingFlights']);
 
         $search = $this->request->getQuery('search');
         if (!empty($search)) {
@@ -45,12 +47,13 @@ class FlightEnquiriesController extends AppController
         }
 
         $this->set('flightEnquiries', $this->paginate($query));
+        $this->set('flightBookings', $this->paginate($query));
     }
 
     /**
      * View method — customer-facing view of their own enquiry.
      *
-     * @param string|null $id FlightEnquiry id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
@@ -58,15 +61,15 @@ class FlightEnquiriesController extends AppController
     {
         $user = $this->request->getAttribute('identity');
 
-        $flightEnquiry = $this->FlightEnquiries->get($id, [
-            'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights'],
+        $flightBooking = $this->FlightBookings->get($id, [
+            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
         ]);
 
-        if (!$user || $flightEnquiry->user_id !== $user->id) {
+        if (!$user || $flightBooking->user_id !== $user->id) {
             throw new ForbiddenException('You are not authorised to view this enquiry.');
         }
 
-        $this->set(compact('flightEnquiry'));
+        $this->set(compact('flightBooking'));
     }
 
     /**
@@ -74,22 +77,22 @@ class FlightEnquiriesController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
-    public function myEnquiries()
+    public function myBookings()
     {
         $user = $this->request->getAttribute('identity');
 
-        $query = $this->FlightEnquiries
+        $query = $this->FlightBookings
             ->find()
-            ->where(['FlightEnquiries.user_id' => $user->id])
-            ->contain(['EnquiryPassengers', 'FlightEnquiryFlights']);
+            ->where(['FlightBookings.user_id' => $user->id])
+            ->contain(['BookingPassengers', 'FlightBookingFlights']);
 
-        $this->set('flightEnquiries', $this->paginate($query));
+        $this->set('flightBookings', $this->paginate($query));
     }
 
     /**
      * Manage method
      *
-     * @param string|null $id FlightEnquiry id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
@@ -97,15 +100,15 @@ class FlightEnquiriesController extends AppController
     {
         $this->requireAdmin();
 
-        $flightEnquiry = $this->FlightEnquiries->get($id, [
-            'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights'],
+        $flightBooking = $this->FlightBookings->get($id, [
+            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
         ]);
 
-        $this->set(compact('flightEnquiry'));
+        $this->set(compact('flightBooking'));
     }
 
     /**
-     * Handles flight enquiry submission from session-stored flight selection.
+     * Handles flight booking submission from session-stored flight selection.
      *
      * Flow:
      *   1. Read flight selection from session (set during flight search)
@@ -135,32 +138,32 @@ class FlightEnquiriesController extends AppController
         // Phone is validated first as it is the most basic lead-traveller requirement.
         if ($error = $this->validatePhone($data['phone'] ?? '')) {
             $this->Flash->error($error);
-            $session->write('FlightEnquiryFormData', $data); // <-- add
+            $session->write('FlightBookingFormData', $data); // <-- add
             return $this->redirect($this->referer());
         }
 
         if ($error = $this->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
             $this->Flash->error($error);
-            $session->write('FlightEnquiryFormData', $data); // <-- add
+            $session->write('FlightBookingFormData', $data); // <-- add
             return $this->redirect($this->referer());
         }
 
         if (!$this->validateTurnstile($data['cf-turnstile-response'] ?? null)) {
             $this->Flash->error('CAPTCHA failed. Please try again.');
-            $session->write('FlightEnquiryFormData', $data); // <-- add
+            $session->write('FlightBookingFormData', $data); // <-- add
             return $this->redirect($this->referer());
         }
 
-        $flightEnquiryId = $this->persistEnquiry($data, $selection, $passengers);
+        $flightBookingId = $this->persistEnquiry($data, $selection, $passengers);
 
-        if ($flightEnquiryId === null) {
-            $session->write('FlightEnquiryFormData', $data);
+        if ($flightBookingId === null) {
+            $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
         $session->delete('FlightSelection');
 
-        return $this->redirect(['action' => 'confirmation', $flightEnquiryId]);
+        return $this->redirect(['action' => 'confirmation', $flightBookingId]);
     }
 
     /**
@@ -170,7 +173,7 @@ class FlightEnquiriesController extends AppController
      * user_id being null on both sides — confirmed enquiries without accounts
      * should be accessed via a signed URL or token rather than this action.
      *
-     * @param string|null $id FlightEnquiry id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
@@ -178,21 +181,21 @@ class FlightEnquiriesController extends AppController
     {
         $user = $this->request->getAttribute('identity');
 
-        $flightEnquiry = $this->FlightEnquiries->get($id, [
-            'contain' => ['Users', 'EnquiryPassengers', 'FlightEnquiryFlights'],
+        $flightBooking = $this->FlightBookings->get($id, [
+            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
         ]);
 
-        if (!$user || ($user->roles !== 'admin' && $flightEnquiry->user_id !== $user->id)) {
+        if (!$user || ($user->roles !== 'admin' && $flightBooking->user_id !== $user->id)) {
             throw new ForbiddenException('You are not authorised to view this enquiry.');
         }
 
-        $this->set(compact('flightEnquiry'));
+        $this->set(compact('flightBooking'));
     }
 
     /**
      * Update status method
      *
-     * @param string|null $id FlightEnquiry id.
+     * @param string|null $id FlightBooking id.
      * @param string|null $status New status.
      * @return \Cake\Http\Response|null|void Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
@@ -206,13 +209,13 @@ class FlightEnquiriesController extends AppController
             return $this->redirect(['action' => 'index']);
         }
 
-        $flightEnquiry         = $this->FlightEnquiries->get($id);
-        $flightEnquiry->status = $status;
+        $flightBooking         = $this->FlightBookings->get($id);
+        $flightBooking->status = $status;
 
-        if ($this->FlightEnquiries->save($flightEnquiry)) {
+        if ($this->FlightBookings->save($flightBooking)) {
             $this->Flash->success(__('Flight enquiry status has been updated.'));
         } else {
-            $this->Flash->error(__('The flight enquiry status could not be updated. Please try again.'));
+            $this->Flash->error(__('The flight booking status could not be updated. Please try again.'));
         }
 
         return $this->redirect(['action' => 'index']);
@@ -221,7 +224,7 @@ class FlightEnquiriesController extends AppController
     /**
      * Delete method
      *
-     * @param string|null $id FlightEnquiry id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
@@ -230,12 +233,12 @@ class FlightEnquiriesController extends AppController
         $this->request->allowMethod(['post', 'delete']);
         $this->requireAdmin();
 
-        $flightEnquiry = $this->FlightEnquiries->get($id);
+        $flightBooking = $this->FlightBookings->get($id);
 
-        if ($this->FlightEnquiries->delete($flightEnquiry)) {
-            $this->Flash->success(__('The flight enquiry has been deleted.'));
+        if ($this->FlightBookings->delete($flightBooking)) {
+            $this->Flash->success(__('The flight booking has been deleted.'));
         } else {
-            $this->Flash->error(__('The flight enquiry could not be deleted. Please try again.'));
+            $this->Flash->error(__('The flight booking could not be deleted. Please try again.'));
         }
 
         return $this->redirect(['action' => 'index']);
@@ -248,7 +251,7 @@ class FlightEnquiriesController extends AppController
     /**
      * Validates the lead traveller's phone number.
      *
-     * The format rule is also defined on FlightEnquiriesTable, but we validate
+     * The format rule is also defined on FlightBookingsTable, but we validate
      * here first so we can give the user an immediate, human-readable flash
      * message rather than relying on entity errors being bubbled up.
      *
@@ -356,7 +359,7 @@ class FlightEnquiriesController extends AppController
      *
      * Building this once and passing it through validation → persistence avoids
      * the duplication that existed in the original code, where the same array
-     * was constructed separately in the validation block and in saveEnquiryPassengers().
+     * was constructed separately in the validation block and in saveBookingPassengers().
      *
      * @param array $data        Raw POST data.
      * @param int   $numPassengers Total passenger count from the flight selection.
@@ -404,10 +407,10 @@ class FlightEnquiriesController extends AppController
      */
     private function persistEnquiry(array $data, array $selection, array $passengers): ?int
     {
-        $flightEnquiriesTable = $this->fetchTable('FlightEnquiries');
+        $flightBookingsTable = $this->fetchTable('FlightBookings');
         $user                 = $this->request->getAttribute('identity');
 
-        $flightEnquiry = $flightEnquiriesTable->newEntity([
+        $flightBooking = $flightBookingsTable->newEntity([
             'user_id'              => $user?->id,
             'first_name'           => $data['first_name'],
             'last_name'            => $data['last_name'],
@@ -423,36 +426,36 @@ class FlightEnquiriesController extends AppController
             'date'                 => date('Y-m-d H:i:s'),
         ]);
 
-        if (!$flightEnquiriesTable->save($flightEnquiry)) {
+        if (!$flightBookingsTable->save($flightBooking)) {
             $this->Flash->error('Unable to save enquiry. Please try again.');
             return null;
         }
 
-        $this->saveEnquiryFlights($flightEnquiry->id, $selection);
+        $this->saveEnquiryFlights($flightBooking->id, $selection);
 
         try {
-            $this->saveEnquiryPassengers($flightEnquiry->id, $passengers);
+            $this->saveBookingPassengers($flightBooking->id, $passengers);
         } catch (\Exception $e) {
             $this->Flash->error($e->getMessage());
             return null;
         }
 
-        return $flightEnquiry->id;
+        return $flightBooking->id;
     }
 
     /**
      * Saves outbound (and optionally return) flight details against the enquiry.
      *
-     * Flight data is snapshotted onto the FlightEnquiryFlights record rather than
+     * Flight data is snapshotted onto the FlightBookingFlights record rather than
      * just storing the flight ID, so the enquiry remains accurate even if the
      * Flights table is updated or the flight is removed later.
      *
-     * @param int   $flightEnquiryId The saved enquiry ID.
+     * @param int   $flightBookingId The saved enquiry ID.
      * @param array $selection       Flight selection from session.
      */
-    private function saveEnquiryFlights(int $flightEnquiryId, array $selection): void
+    private function saveEnquiryFlights(int $flightBookingId, array $selection): void
     {
-        $flightEnquiryFlights = $this->fetchTable('FlightEnquiryFlights');
+        $flightBookingFlights = $this->fetchTable('FlightBookingFlights');
         $flights              = $this->fetchTable('Flights');
 
         $outbound = $flights->find()
@@ -464,8 +467,8 @@ class FlightEnquiriesController extends AppController
             return;
         }
 
-        $entity = $flightEnquiryFlights->newEntity([
-            'enquiry_id'                 => $flightEnquiryId,
+        $entity = $flightBookingFlights->newEntity([
+            'booking_id'                 => $flightBookingId,
             'outbound_flight_id'         => $outbound->id,
             'outbound_airline_name'      => $outbound->airline->name,
             'outbound_departure_airport' => $outbound->departure_airport->code,
@@ -492,7 +495,7 @@ class FlightEnquiriesController extends AppController
             }
         }
 
-        $flightEnquiryFlights->save($entity);
+        $flightBookingFlights->save($entity);
     }
 
     /**
@@ -502,13 +505,13 @@ class FlightEnquiriesController extends AppController
      * rather than re-building it from raw POST data, avoiding the duplication
      * present in the original code.
      *
-     * @param int   $flightEnquiryId The saved enquiry ID.
+     * @param int   $flightBookingId The saved enquiry ID.
      * @param array $passengers      Pre-built passenger list.
      * @throws \Exception On entity-level validation failure with a formatted message.
      */
-    private function saveEnquiryPassengers(int $flightEnquiryId, array $passengers): void
+    private function saveBookingPassengers(int $flightBookingId, array $passengers): void
     {
-        $passengersTable = $this->fetchTable('EnquiryPassengers');
+        $passengersTable = $this->fetchTable('BookingPassengers');
 
         foreach ($passengers as $index => $p) {
             // Skip completely blank rows — unused extra passenger form slots
@@ -517,7 +520,7 @@ class FlightEnquiriesController extends AppController
             }
 
             $passenger = $passengersTable->newEntity([
-                'enquiry_id'    => $flightEnquiryId,
+                'booking_id'    => $flightBookingId,
                 'first_name'    => $p['first_name'],
                 'last_name'     => $p['last_name'],
                 'date_of_birth' => $p['date_of_birth'] ?? null,

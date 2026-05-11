@@ -15,17 +15,17 @@ INSERT INTO `enquiries` (`id`, `user_id`, `first_name`, `last_name`, `email`, `m
 (4, NULL, 'Lucy', 'Anderson', 'lucy.anderson@email.com',  'Hi, I am interested in business class options for a flight from Sydney to Melbourne next month.',        'pending',  '2025-04-18 11:00:00', '2025-04-18 11:00:00', '2025-04-18 11:00:00'),
 (5, 6, 'Michael', 'Patel',    'michael.patel@email.com',  'I accidentally booked the wrong return date. Could you please assist me in correcting this as soon as possible?', 'pending', '2025-04-20 08:30:00', '2025-04-20 08:30:00', '2025-04-20 08:30:00');
 
--- FLIGHT ENQUIRIES
-INSERT INTO `flight_enquiries` (`id`, `user_id`, `cabin_type`, `trip_type`, `number_of_passengers`, `status`, `special_requests`, `date`, `created`, `modified`) VALUES
+-- FLIGHT BOOKINGS
+INSERT INTO `flight_bookings` (`id`, `user_id`, `cabin_type`, `trip_type`, `number_of_passengers`, `status`, `special_requests`, `date`, `created`, `modified`) VALUES
 (1, 1, 'ECONOMY', 'return', 2, 'pending', 'Trip away!', '2026-04-23 00:22:49', '2026-04-23 00:22:49', '2026-04-23 00:22:49');
 
--- FLIGHT ENQUIRIES PASSENGERS
-INSERT INTO `enquiry_passengers` (`id`, `enquiry_id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `created`) VALUES
+-- FLIGHT BOOKINGS PASSENGERS
+INSERT INTO `booking_passengers` (`id`, `booking_id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `created`) VALUES
 (1, 1, 'John', 'Doe', '1996-10-17', 'male', '2026-04-23 00:22:50'),
 (2, 1, 'Jane', 'Doe', '1980-02-11', 'female', '2026-04-23 00:22:50');
 
--- FLIGHT ENQUIRIES FLIGHTS
-INSERT INTO `flight_enquiry_flights` (`id`, `enquiry_id`, `outbound_flight_id`, `return_flight_id`, `outbound_airline_name`, `outbound_departure_airport`, `outbound_arrival_airport`, `outbound_departure_time`, `outbound_arrival_time`, `outbound_price`, `return_airline_name`, `return_departure_airport`, `return_arrival_airport`, `return_departure_time`, `return_arrival_time`, `return_price`, `created`) VALUES
+-- FLIGHT BOOKINGS FLIGHTS
+INSERT INTO `flight_booking_flights` (`id`, `booking_id`, `outbound_flight_id`, `return_flight_id`, `outbound_airline_name`, `outbound_departure_airport`, `outbound_arrival_airport`, `outbound_departure_time`, `outbound_arrival_time`, `outbound_price`, `return_airline_name`, `return_departure_airport`, `return_arrival_airport`, `return_departure_time`, `return_arrival_time`, `return_price`, `created`) VALUES
 (1, 1, 332, 643, 'Qantas', 'MEL', 'SYD', '2026-04-27 06:30:00', '2026-04-27 08:05:00', 195.00, 'Qantas', 'SYD', 'MEL', '2026-05-01 08:30:00', '2026-05-01 10:00:00', 199.00, '2026-04-23 00:22:50');
 
 -- ================================================

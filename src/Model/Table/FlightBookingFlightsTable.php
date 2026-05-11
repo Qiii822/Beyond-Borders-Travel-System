@@ -7,20 +7,20 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
-class FlightEnquiryFlightsTable extends Table
+class FlightBookingFlightsTable extends Table
 {
     public function initialize(array $config): void
     {
         parent::initialize($config);
 
-        $this->setTable('flight_enquiry_flights');
+        $this->setTable('flight_booking_flights');
         $this->setDisplayField('id');
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
 
-        $this->belongsTo('FlightEnquiries', [
-            'foreignKey' => 'enquiry_id',
+        $this->belongsTo('FlightBookings', [
+            'foreignKey' => 'booking_id',
         ]);
         $this->belongsTo('Flights', [
             'foreignKey' => 'outbound_flight_id',
@@ -38,8 +38,8 @@ class FlightEnquiryFlightsTable extends Table
             ->allowEmptyString('id', null, 'create');
 
         $validator
-            ->integer('enquiry_id')
-            ->notEmptyString('enquiry_id', 'Enquiry is required');
+            ->integer('booking_id')
+            ->notEmptyString('booking_id', 'Enquiry is required');
 
         $validator
             ->integer('outbound_flight_id')
@@ -108,7 +108,7 @@ class FlightEnquiryFlightsTable extends Table
 
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['enquiry_id'], 'FlightEnquiries'), ['errorField' => 'enquiry_id']);
+        $rules->add($rules->existsIn(['booking_id'], 'FlightBookings'), ['errorField' => 'booking_id']);
 
         return $rules;
     }

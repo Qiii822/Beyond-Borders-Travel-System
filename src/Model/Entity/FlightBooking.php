@@ -5,7 +5,7 @@ namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
 
-class FlightEnquiry extends Entity
+class FlightBooking extends Entity
 {
     protected array $_accessible = [
         'user_id' => true,
@@ -17,8 +17,8 @@ class FlightEnquiry extends Entity
         'date' => true,
         'created' => true,
         'modified' => true,
-        'enquiry_passengers' => true,
-        'flight_enquiry_flights' => true,
+        'booking_passengers' => true,
+        'flight_booking_flights' => true,
     ];
 
     protected array $_virtual = ['total_passengers'];
@@ -26,8 +26,8 @@ class FlightEnquiry extends Entity
     protected function _getTotalPassengers()
     {
         $count = 1; // Booker is always included
-        if (isset($this->enquiry_passengers) && is_array($this->enquiry_passengers)) {
-            $count += count($this->enquiry_passengers);
+        if (isset($this->booking_passengers) && is_array($this->booking_passengers)) {
+            $count += count($this->booking_passengers);
         }
         return $count;
     }

@@ -43,15 +43,15 @@
         <div class="col-lg-6">
             <div class="account-card">
                 <div class="account-header">    
-                    <h1>My Flight Enquiries</h1>
+                    <h1>My Flight Bookings</h1>
                 </div>
 
-                <?php if (!empty($flightEnquiries)): ?>
+                <?php if (!empty($flightBookings)): ?>
                 <div class="recent-enquiries">
                     <h3>Recent Enquiries</h3>
-                    <?php foreach ($flightEnquiries as $enquiry): ?>
+                    <?php foreach ($flightBookings as $enquiry): ?>
                         <?php
-                        $arrivalAirportId = !empty($enquiry->flight_enquiry_flights) && !empty($enquiry->flight_enquiry_flights[0]->flight) ? $enquiry->flight_enquiry_flights[0]->flight->arrival_airport_id : null;
+                        $arrivalAirportId = !empty($enquiry->flight_booking_flights) && !empty($enquiry->flight_booking_flights[0]->flight) ? $enquiry->flight_booking_flights[0]->flight->arrival_airport_id : null;
                         $destination = $arrivalAirportId && isset($airportMap[$arrivalAirportId]) ? $airportMap[$arrivalAirportId] : 'Unknown';
                         $tripLabel = $enquiry->trip_type === 'one-way' ? 'One way trip to' : 'Return trip to';
                         ?>
@@ -61,13 +61,13 @@
                                 <span class="status-badge status-<?= h($enquiry->status) ?>"><?= h(ucfirst($enquiry->status)) ?></span>
                                 <small><?= h($enquiry->created->format('d/m/Y')) ?></small>
                             </div>
-                            <?= $this->Html->link('View', ['controller' => 'FlightEnquiries', 'action' => 'view', $enquiry->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
+                            <?= $this->Html->link('View', ['controller' => 'FlightBookings', 'action' => 'view', $enquiry->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
 
-                <a href="<?= $this->Url->build(['controller' => 'FlightEnquiries', 'action' => 'myEnquiries']) ?>" class="primary-btn">
+                <a href="<?= $this->Url->build(['controller' => 'FlightBookings', 'action' => 'myBookings']) ?>" class="primary-btn">
                     View All
                 </a>
             </div>

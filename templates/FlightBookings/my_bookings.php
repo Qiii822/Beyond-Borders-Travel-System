@@ -1,7 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \Cake\Datasource\ResultSetInterface<\App\Model\Entity\FlightEnquiry> $flightEnquiries
+ * @var \Cake\Datasource\ResultSetInterface<\App\Model\Entity\FlightBooking> $flightBookings
  */
 ?>
 <div class="admin-table-page">
@@ -9,16 +9,16 @@
     <div style="margin-bottom: 1.5rem;">
         <?= $this->Html->link('← Back to My Account', ['controller' => 'Users', 'action' => 'profile'], ['class' => 'back-link']) ?>
         <div style="margin-top: 0.75rem;">
-            <h1 style="margin: 0; color: #0B1F3B;">My Flight Enquiries</h1>
+            <h1 style="margin: 0; color: #0B1F3B;">My Flight Bookings</h1>
             <p style="color: #6b7280; margin: 0.25rem 0 0;">View and track your flight booking enquiries.</p>
         </div>
     </div>
 
     <?= $this->Flash->render() ?>
 
-    <?php if (empty($flightEnquiries) || count($flightEnquiries) === 0): ?>
+    <?php if (empty($flightBookings) || count($flightBookings) === 0): ?>
         <div class="admin-table-card" style="text-align: center; padding: 3rem 2rem;">
-            <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 1.5rem;">You have no flight enquiries yet.</p>
+            <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 1.5rem;">You have no flight bookings yet.</p>
             <?= $this->Html->link('Search Flights', ['controller' => 'Pages', 'action' => 'display', 'home'], ['class' => 'primary-btn']) ?>
         </div>
     <?php else: ?>
@@ -37,12 +37,12 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <?php foreach ($flightEnquiries as $flightEnquiry): ?>
+                    <?php foreach ($flightBookings as $flightBooking): ?>
                         <tr>
-                            <td style="color: #6b7280;">#<?= h($flightEnquiry->id) ?></td>
-                            <td><?= h(ucfirst(str_replace('-', ' ', $flightEnquiry->trip_type))) ?></td>
-                            <td><?= h($flightEnquiry->number_of_passengers) ?></td>
-                            <td><?= h(ucfirst($flightEnquiry->cabin_type)) ?></td>
+                            <td style="color: #6b7280;">#<?= h($flightBooking->id) ?></td>
+                            <td><?= h(ucfirst(str_replace('-', ' ', $flightBooking->trip_type))) ?></td>
+                            <td><?= h($flightBooking->number_of_passengers) ?></td>
+                            <td><?= h(ucfirst($flightBooking->cabin_type)) ?></td>
                             <td>
                                 <?php
                                     $statusClasses = [
@@ -51,13 +51,13 @@
                                         'booked'    => 'status-handled',
                                         'rejected'  => 'status-rejected',
                                     ];
-                                    $statusClass = $statusClasses[$flightEnquiry->status] ?? 'status-pending';
+                                    $statusClass = $statusClasses[$flightBooking->status] ?? 'status-pending';
                                 ?>
-                                <span class="status-badge <?= $statusClass ?>"><?= h(ucfirst($flightEnquiry->status)) ?></span>
+                                <span class="status-badge <?= $statusClass ?>"><?= h(ucfirst($flightBooking->status)) ?></span>
                             </td>
-                            <td><?= h($flightEnquiry->date) ?></td>
+                            <td><?= h($flightBooking->date) ?></td>
                             <td style="text-align: right;">
-                                <?= $this->Html->link('View Details', ['action' => 'view', $flightEnquiry->id], ['class' => 'btn-action btn-action-view']) ?>
+                                <?= $this->Html->link('View Details', ['action' => 'view', $flightBooking->id], ['class' => 'btn-action btn-action-view']) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

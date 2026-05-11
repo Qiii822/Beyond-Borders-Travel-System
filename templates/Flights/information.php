@@ -49,7 +49,7 @@ $this->Html->script('information', ['block' => true]);
         <h1 class="mb-4 flight-step-heading">Traveller Information</h1>
 
         <?= $this->Form->create(null, [
-            'url' => ['controller' => 'FlightEnquiries', 'action' => 'submitFromSession'],
+            'url' => ['controller' => 'FlightBookings', 'action' => 'submitFromSession'],
             'method' => 'post',
             'class' => 'needs-validation',
             'id' => 'information-form',
