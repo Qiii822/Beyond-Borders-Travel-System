@@ -21,9 +21,13 @@
                 </div>
 
                 <div class="text-center mb-3">
-                    <div class="profile-avatar">
-                        <?= h(strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1))) ?>
-                    </div>
+                    <?php if (!empty($user->profile_photo)): ?>
+                        <img src="<?= h($user->profile_photo) ?>" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto;">
+                    <?php else: ?>
+                        <div class="profile-avatar">
+                            <?= h(strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1))) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <p class="account-subtitle">Here is your profile information.</p>
@@ -42,7 +46,7 @@
 
         <div class="col-lg-6">
             <div class="account-card">
-                <div class="account-header">    
+                <div class="account-header">
                     <h1>My Flight Bookings</h1>
                 </div>
 

@@ -5,7 +5,7 @@
         <p style="color: #6b7280; margin: 0.25rem 0 0;">Edit your site name, hero text and hero image.</p>
     </div>
 
-    <?= $this->Form->create(null, ['type' => 'post', 'url' => ['action' => 'siteSettings']]) ?>
+    <?= $this->Form->create(null, ['type' => 'file', 'url' => ['action' => 'siteSettings']]) ?>
 
     <div class="admin-table-card" style="padding: 2rem; max-width: 700px;">
 
@@ -27,6 +27,12 @@
                    value="<?= h($blocks['hero_subtitle']->value ?? 'Discover premium flights and curated travel experiences.') ?>">
         </div>
 
+        <div style="margin-bottom: 1.5rem;">
+            <label style="font-weight: 600; color: #0B1F3B; display: block; margin-bottom: 0.5rem;">Logo Image</label>
+            <img src="/img/logo.png" style="height: 40px; margin-bottom: 0.5rem; display: block;" alt="Current logo">
+            <input type="file" name="logo_file" accept="image/*" class="form-control">
+            <small style="color: #6b7280;">Upload a new logo (PNG, JPG, SVG). This will replace the current logo.</small>
+        </div>
         <div style="margin-top: 2rem;">
             <button type="submit" class="button" style="padding: 10px 24px;">Save Settings</button>
         </div>
