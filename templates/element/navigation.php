@@ -10,8 +10,12 @@ $siteName = $siteNameBlock->value ?? 'Beyond Borders Travel';
 <header id="cs-navigation">
     <div class="cs-container">
         <!--Nav Logo-->
-        <a href="<?= $this->Url->build('/') ?>" class="cs-logo" aria-label="Return to Travel Borders Home page">
-            <?= h($siteName) ?>
+        <a href="<?= $this->Url->build('/') ?>" class="cs-logo site-brand" aria-label="Return to Travel Borders Home page">
+            <?= $this->Html->image('logo.png', [
+                'alt' => 'Beyond Borders Travel Logo',
+                'class' => 'site-logo'
+            ]) ?>
+            <span><?= h($siteName) ?></span>
         </a>
         <!--Navigation List-->
         <nav class="cs-nav" aria-label="main navigation">

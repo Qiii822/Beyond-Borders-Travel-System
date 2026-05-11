@@ -695,3 +695,41 @@ legend {
         grid-template-columns: 1fr;
     }
 }
+
+.site-brand {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    max-width: 240px;
+    min-width: 0;
+}
+
+.site-logo {
+    width: 200px;
+    height: auto;
+    object-fit: contain;
+}
+
+.site-brand span {
+    color: #1f3c88;
+    font-weight: 700;
+    font-size: 1.4rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .site-brand {
+        max-width: 160px;
+        gap: 6px;
+    }
+
+    .site-logo {
+        width: 70px;
+    }
+
+    .site-brand span {
+        font-size: 0.7rem;
+        line-height: 1.1;
+    }
+}
