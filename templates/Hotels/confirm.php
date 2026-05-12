@@ -37,11 +37,22 @@
         </div>
 
         <?php $flightSelection = $this->request->getSession()->read('FlightSelection'); ?>
+        <?php
+            $flightSearchQuery = [
+                'depart' => $checkIn,
+                'passengers' => $guests,
+                'trip_type' => !empty($checkOut) ? 'return' : 'one-way',
+            ];
+            if (!empty($checkOut)) {
+                $flightSearchQuery['return-date'] = $checkOut;
+            }
+            $flightSearchUrl = $this->Url->build(['controller' => 'Flights', 'action' => 'search', '?' => $flightSearchQuery]);
+        ?>
         <?php if (empty($flightSelection)): ?>
             <div class="alert alert-info mb-4">
                 <strong>Need a flight too?</strong>
                 Keep your selected hotel and add flights before submitting.
-                <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search']) ?>" class="btn btn-sm btn-primary ms-3">Search Flights</a>
+                <a href="<?= $flightSearchUrl ?>" class="btn btn-sm btn-primary ms-3">Search Flights</a>
             </div>
         <?php else: ?>
             <div class="alert alert-success mb-4">
