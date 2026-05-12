@@ -14,7 +14,6 @@
  * @var \App\View\AppView $this
  */
 
-$cakeDescription = 'CakePHP: the rapid development php framework';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,7 +22,6 @@ $cakeDescription = 'CakePHP: the rapid development php framework';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
         Travel Borders Australia
-        <?= $cakeDescription ?>:
     </title>
     <?= $this->Html->meta('icon') ?>
 
