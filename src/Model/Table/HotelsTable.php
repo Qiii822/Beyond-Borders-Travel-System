@@ -41,6 +41,7 @@ class HotelsTable extends Table
     public function initialize(array $config): void
     {
         parent::initialize($config);
+        $this->getSchema()->setColumnType('star_rating', 'integer');
 
         $this->setTable('hotels');
         $this->setDisplayField('name');
