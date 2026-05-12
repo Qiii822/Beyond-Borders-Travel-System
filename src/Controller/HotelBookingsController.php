@@ -108,6 +108,12 @@ class HotelBookingsController extends AppController
         $session   = $this->request->getSession();
         $selection = $session->read('HotelSelection');
 
+        // If session data is missing, try to restore from hidden form fields
+        if (empty($selection) && $this->request->getData('_hotelSelection')) {
+            $selection = json_decode($this->request->getData('_hotelSelection'), true);
+            $session->write('HotelSelection', $selection);
+        }
+
         if (empty($selection)) {
             $this->Flash->error('Your session has expired. Please search again.');
             return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);

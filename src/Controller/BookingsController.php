@@ -23,6 +23,12 @@ use Cake\Http\Exception\ForbiddenException;
  */
 class BookingsController extends AppController
 {
+    public function initialize(): void
+    {
+        parent::initialize();
+        $this->Authentication->allowUnauthenticated(['information', 'submitInformation']);
+    }
+
     public function index()
     {
         $this->requireAdmin();
@@ -219,6 +225,157 @@ class BookingsController extends AppController
         }
 
         $this->set(compact('booking'));
+    }
+
+    /**
+     * Submit unified booking information — routes to appropriate controller based on selection.
+     *
+     * @return \Cake\Http\Response Redirect to appropriate booking submission endpoint
+     */
+    public function submitInformation()
+    {
+        $session = $this->request->getSession();
+        $flightSelection = $session->read('FlightSelection');
+        $hotelSelection = $session->read('HotelSelection');
+
+        \Cake\Log\Log::debug('BookingsController::submitInformation() called', [
+            'flightSelection' => $flightSelection ? 'EXISTS' : 'MISSING',
+            'hotelSelection' => $hotelSelection ? 'EXISTS' : 'MISSING',
+        ]);
+
+        // Store form data in session before redirecting
+        $formData = $this->request->getData();
+        
+        if ($flightSelection) {
+            // Flight-first flow (or combined flight + hotel)
+            $session->write('FlightBookingFormData', $formData);
+            \Cake\Log\Log::debug('Redirecting to FlightBookings/submitFromSession');
+            return $this->redirect(['controller' => 'FlightBookings', 'action' => 'submitFromSession']);
+        } elseif ($hotelSelection) {
+            // Hotel-only flow
+            $session->write('HotelBookingFormData', $formData);
+            \Cake\Log\Log::debug('Redirecting to HotelBookings/submitFromSession');
+            return $this->redirect(['controller' => 'HotelBookings', 'action' => 'submitFromSession']);
+        }
+
+        $this->Flash->error('No booking selection found. Please start again.');
+        return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+    }
+
+    /**
+     * Information — unified booking information form for both flight and hotel selections.
+     *
+     * Handles both flight-only, hotel-only, and combined booking information collection.
+     */
+    public function information()
+    {
+        $session = $this->request->getSession();
+        $flightSelection = $session->read('FlightSelection');
+        $hotelSelection = $session->read('HotelSelection');
+
+        // Debug: log session state
+        \Cake\Log\Log::debug('BookingsController::information() called', [
+            'flightSelection' => $flightSelection ? 'EXISTS' : 'MISSING',
+            'hotelSelection' => $hotelSelection ? 'EXISTS' : 'MISSING',
+            'sessionData' => $session->read(),
+        ]);
+
+        if (!$flightSelection && !$hotelSelection) {
+            $this->Flash->error('No booking selection found. Please start again.');
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
+        // Load flight data if flight is selected
+        $selectedOutboundFlight = null;
+        $selectedReturnFlight = null;
+        $passengers = 0;
+        $roundTrip = false;
+
+        if ($flightSelection) {
+            $flightsTable = $this->fetchTable('Flights');
+            $passengers = $flightSelection['passengers'] ?? 1;
+            $roundTrip = $flightSelection['round_trip'] ?? false;
+
+            $selectedOutboundFlight = $flightsTable->find()
+                ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                ->where(['Flights.id' => $flightSelection['selected_outbound_id']])
+                ->first();
+
+            if ($roundTrip && !empty($flightSelection['selected_return_id'])) {
+                $selectedReturnFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where(['Flights.id' => $flightSelection['selected_return_id']])
+                    ->first();
+            }
+
+            if (!$selectedOutboundFlight) {
+                $this->Flash->error('Flight selection is no longer available. Please start again.');
+                $session->delete('FlightSelection');
+                return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+            }
+        }
+
+        // Load hotel data if hotel is selected
+        $hotel = null;
+        $checkIn = null;
+        $checkOut = null;
+        $guests = 1;
+        $roomType = null;
+
+        if ($hotelSelection) {
+            $hotelsTable = $this->fetchTable('Hotels');
+            $hotel = $hotelsTable->find()
+                ->contain(['Countries'])
+                ->where(['Hotels.id' => $hotelSelection['hotel_id']])
+                ->first();
+
+            if (!$hotel) {
+                $this->Flash->error('Hotel selection is no longer available. Please start again.');
+                $session->delete('HotelSelection');
+                return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
+            }
+
+            $checkIn = $hotelSelection['check_in_date'];
+            $checkOut = $hotelSelection['check_out_date'];
+            $guests = $hotelSelection['guests'] ?? 1;
+        }
+
+        // Get logged-in user data for autofill
+        $loggedInUser = [];
+        if ($this->Authentication->getIdentity()) {
+            $usersTable = $this->fetchTable('Users');
+            $user = $usersTable->get($this->Authentication->getIdentity()->get('id'));
+            $loggedInUser = [
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'email' => $user->email,
+                'phone_number' => $user->phone_number ?? '',
+                'date_of_birth' => $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '',
+                'gender' => $user->gender ?? '',
+            ];
+        }
+
+        // Recover form data if validation failed
+        $session = $this->request->getSession();
+        $formData = $flightSelection ? $session->consume('FlightBookingFormData') : $session->consume('HotelBookingFormData');
+
+        if ($formData) {
+            $this->request = $this->request->withParsedBody($formData);
+            $roomType = $formData['room_type'] ?? null;
+        }
+
+        $this->set(compact(
+            'selectedOutboundFlight',
+            'selectedReturnFlight',
+            'roundTrip',
+            'passengers',
+            'hotel',
+            'checkIn',
+            'checkOut',
+            'guests',
+            'roomType',
+            'loggedInUser'
+        ));
     }
 
     /**

@@ -48,6 +48,20 @@
             <p class="text-muted mb-0">One final look at your flight selection before we secure your seats.</p>
         </div>
 
+        <?php $hotelSelection = $this->request->getSession()->read('HotelSelection'); ?>
+        <?php if (empty($hotelSelection)): ?>
+            <div class="alert alert-info mb-4">
+                <strong>Need a hotel too?</strong>
+                Keep your selected flights and add accommodation before you submit.
+                <a href="<?= $this->Url->build(['controller' => 'Hotels', 'action' => 'search']) ?>" class="btn btn-sm btn-primary ms-3">Search Hotels</a>
+            </div>
+        <?php else: ?>
+            <div class="alert alert-success mb-4">
+                <strong>Hotel selection already present.</strong>
+                Continue to information to complete your combined flight and hotel booking.
+            </div>
+        <?php endif; ?>
+
         <?php if (!empty($selectionIncomplete)): ?>
             <div class="alert alert-warning mb-4">
                 Your outbound flight is selected, but your round-trip itinerary is not complete. Please return to the results page to select a return flight.
@@ -111,7 +125,7 @@
             $backQuery['selected_return'] = $selectedReturnFlight->id;
             $backQuery['step'] = 'return';
         }
-        $infoUrl = $this->Url->build(['controller' => 'Flights', 'action' => 'information']);
+        $infoUrl = $this->Url->build(['controller' => 'Bookings', 'action' => 'information']);
         $backUrl  = $this->Url->build(['controller' => 'Flights', 'action' => 'results', '?' => $backQuery]);
         ?>
         <div class="confirm-total">

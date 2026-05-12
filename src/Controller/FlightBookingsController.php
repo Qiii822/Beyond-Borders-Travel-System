@@ -109,16 +109,27 @@ class FlightBookingsController extends AppController
     {
         $this->request->allowMethod(['post']);
 
-        $session   = $this->request->getSession();
-        $selection = $session->read('FlightSelection');
+        $session        = $this->request->getSession();
+        $flightSelection = $session->read('FlightSelection');
+        $hotelSelection  = $session->read('HotelSelection');
 
-        if (empty($selection)) {
+        // If session data is missing, try to restore from hidden form fields
+        if (empty($flightSelection) && $this->request->getData('_flightSelection')) {
+            $flightSelection = json_decode($this->request->getData('_flightSelection'), true);
+            $session->write('FlightSelection', $flightSelection);
+        }
+        if (empty($hotelSelection) && $this->request->getData('_hotelSelection')) {
+            $hotelSelection = json_decode($this->request->getData('_hotelSelection'), true);
+            $session->write('HotelSelection', $hotelSelection);
+        }
+
+        if (empty($flightSelection)) {
             $this->Flash->error('Flight selection not found. Please start again.');
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
         }
 
         $data       = $this->request->getData();
-        $passengers = $this->buildPassengerList($data, (int)($selection['passengers'] ?? 1));
+        $passengers = $this->buildPassengerList($data, (int)($flightSelection['passengers'] ?? 1));
 
         if ($error = $this->validatePhone($data['phone'] ?? '')) {
             $this->Flash->error($error);
@@ -126,7 +137,7 @@ class FlightBookingsController extends AppController
             return $this->redirect($this->referer());
         }
 
-        if ($error = $this->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
+        if ($error = $this->validatePassengers($passengers, (int)($flightSelection['passengers'] ?? 1))) {
             $this->Flash->error($error);
             $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
@@ -138,7 +149,7 @@ class FlightBookingsController extends AppController
             return $this->redirect($this->referer());
         }
 
-        $bookingId = $this->persistBooking($data, $selection, $passengers);
+        $bookingId = $this->persistBooking($data, $flightSelection, $hotelSelection, $passengers);
 
         if ($bookingId === null) {
             $session->write('FlightBookingFormData', $data);
@@ -146,6 +157,9 @@ class FlightBookingsController extends AppController
         }
 
         $session->delete('FlightSelection');
+        if (!empty($hotelSelection)) {
+            $session->delete('HotelSelection');
+        }
 
         return $this->redirect(['controller' => 'Bookings', 'action' => 'confirmation', $bookingId]);
     }
@@ -244,11 +258,11 @@ class FlightBookingsController extends AppController
      *
      * @return int|null The new parent booking id on success, null on failure.
      */
-    private function persistBooking(array $data, array $selection, array $passengers): ?int
+    private function persistBooking(array $data, array $flightSelection, ?array $hotelSelection, array $passengers): ?int
     {
-        $bookingsTable      = $this->fetchTable('Bookings');
+        $bookingsTable       = $this->fetchTable('Bookings');
         $flightBookingsTable = $this->fetchTable('FlightBookings');
-        $user               = $this->request->getAttribute('identity');
+        $user                = $this->request->getAttribute('identity');
 
         // 1. Create parent booking record
         $booking = $bookingsTable->newEntity([
@@ -270,30 +284,60 @@ class FlightBookingsController extends AppController
         // 2. Create child flight_bookings record
         $flightBooking = $flightBookingsTable->newEntity([
             'booking_id'           => $booking->id,
-            'cabin_type'           => $selection['seat_type'] ?? 'economy',
-            'trip_type'            => $selection['trip_type'],
-            'number_of_passengers' => (int)$selection['passengers'],
+            'cabin_type'           => $flightSelection['seat_type'] ?? 'economy',
+            'trip_type'            => $flightSelection['trip_type'],
+            'number_of_passengers' => (int)$flightSelection['passengers'],
         ]);
 
         if (!$flightBookingsTable->save($flightBooking)) {
             $this->Flash->error('Unable to save flight booking details. Please try again.');
-            // Roll back parent
             $bookingsTable->delete($booking);
             return null;
         }
 
         // 3. Snapshot selected flights onto the flight_booking
-        $this->saveFlightSnapshot($flightBooking->id, $selection);
+        $this->saveFlightSnapshot($flightBooking->id, $flightSelection);
 
-        // 4. Save passengers against the parent booking
+        // 4. Create child hotel booking if hotel details are also present
+        if (!empty($hotelSelection)) {
+            if (!$this->saveHotelBooking($booking->id, $hotelSelection, $data)) {
+                $bookingsTable->delete($booking);
+                return null;
+            }
+        }
+
+        // 5. Save passengers against the parent booking
         try {
             $this->saveBookingPassengers($booking->id, $passengers);
         } catch (\Exception $e) {
             $this->Flash->error($e->getMessage());
+            $bookingsTable->delete($booking);
             return null;
         }
 
         return $booking->id;
+    }
+
+    private function saveHotelBooking(int $bookingId, array $hotelSelection, array $data): bool
+    {
+        $hotelBookingsTable = $this->fetchTable('HotelBookings');
+
+        $hotelBooking = $hotelBookingsTable->newEntity([
+            'booking_id'    => $bookingId,
+            'hotel_id'      => $hotelSelection['hotel_id'],
+            'check_in_date' => $hotelSelection['check_in_date'],
+            'check_out_date'=> $hotelSelection['check_out_date'],
+            'room_type'     => $data['room_type'] ?? null,
+            'price'         => $hotelSelection['price'],
+        ]);
+
+        if (!$hotelBookingsTable->save($hotelBooking)) {
+            $errors = $hotelBooking->getErrors();
+            $this->Flash->error('Unable to save hotel booking details. Please review your information.');
+            return false;
+        }
+
+        return true;
     }
 
     /**
