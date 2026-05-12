@@ -130,9 +130,25 @@ class UsersController extends AppController
         $user = $this->Users->get($identity->id);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $user = $this->Users->patchEntity($user, $this->request->getData(), [
+            $data = $this->request->getData();
+            unset($data['profile_photo']); // remove file object before patching
+            $user = $this->Users->patchEntity($user, $data, [
                 'fields' => ['first_name', 'last_name', 'date_of_birth', 'gender', 'phone_number'],
             ]);
+
+            // Handle profile photo delete
+            if ($this->request->getData('delete_photo')) {
+                $user->profile_photo = null;
+            }
+
+            // Handle profile photo upload
+            $photoFile = $this->request->getUploadedFile('profile_photo');
+            if ($photoFile && $photoFile->getError() === UPLOAD_ERR_OK) {
+                $ext = pathinfo($photoFile->getClientFilename(), PATHINFO_EXTENSION);
+                $filename = 'user_' . $user->id . '_' . time() . '.' . $ext;
+                $photoFile->moveTo(WWW_ROOT . 'img' . DS . 'profiles' . DS . $filename);
+                $user->profile_photo = '/img/profiles/' . $filename;
+            }
 
             if ($this->Users->save($user)) {
                 $this->Flash->success('Your profile has been updated.');

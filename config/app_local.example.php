@@ -101,27 +101,32 @@ return [
     ],
 
     'Captcha' => [
-    'turnstile' => [
-        /*
-         * Testing site keys
-         * - Widget visible, always passes    1x00000000000000000000AA
-         * - Widget visible, always fails     2x00000000000000000000AB
-         * - Widget invisible, always passes  1x00000000000000000000BB
-         * - Widget invisible, always fails   2x00000000000000000000BB
-         * - Force interactive challenge      3x00000000000000000000FF
-         *
-         * Use production keys if no longer in testing mode
-         */
-        'siteKey' => '3x00000000000000000000FF',
-        /*
-         * Testing secret keys
-         * - Always pass validation               1x0000000000000000000000000000000AA
-         * - Always fail validation               2x0000000000000000000000000000000AA
-         * - Return 'token already spent' error   3x0000000000000000000000000000000AA
-         *
-         * Use production keys if no longer in testing mode
-         */
-        'secretKey' => '1x0000000000000000000000000000000AA',
+        'turnstile' => [
+            /*
+             * Testing site keys
+             * - Widget visible, always passes    1x00000000000000000000AA
+             * - Widget visible, always fails     2x00000000000000000000AB
+             * - Widget invisible, always passes  1x00000000000000000000BB
+             * - Widget invisible, always fails   2x00000000000000000000BB
+             * - Force interactive challenge      3x00000000000000000000FF
+             *
+             * Use production keys if no longer in testing mode
+             */
+            'siteKey' => '3x00000000000000000000FF',
+            /*
+             * Testing secret keys
+             * - Always pass validation               1x0000000000000000000000000000000AA
+             * - Always fail validation               2x0000000000000000000000000000000AA
+             * - Return 'token already spent' error   3x0000000000000000000000000000000AA
+             *
+             * Use production keys if no longer in testing mode
+             */
+            'secretKey' => '1x0000000000000000000000000000000AA',
+        ],
     ],
-]
+
+    'Stripe' => [
+        'secretKey' => 'sk_test_51TUF7nEn3Dirs0cIpcBMVEtL1Q3kA5ZEAaRTNnzhwnjNmRf0dVU9xPiKFYbqPqP7yqOZRPPtkVzwmJkFkkVTICwk00f8Gfpko2',
+        'publishableKey' => 'pk_test_51TUF7nEn3Dirs0cIhfdkH4aK0S0YKBlBO5YqmvCFnetKqSsoWIP18E8t8N3UgBy7HQz8kRD70GyQIkp1mgYL56Wr00EqR9Ll0P',
+    ],
 ];

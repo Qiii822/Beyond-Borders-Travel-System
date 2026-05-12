@@ -12,9 +12,9 @@
             <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-handled-bg); margin-bottom: 1rem;">
                 <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--color-green);"></i>
             </div>
-            <h1 style="margin: 0 0 0.5rem; color: #0B1F3B;">Booking Sent Successfully!</h1>
+            <h1 style="margin: 0 0 0.5rem; color: #0B1F3B;">Booking Received!</h1>
             <p style="color: #6b7280; margin: 0; font-size: 1.05rem;">
-                Thank you for your booking. We have received your request and will get back to you soon.
+                Thank you for your booking. We have received your request and our team will be in touch shortly.
             </p>
         </div>
 
@@ -206,12 +206,12 @@
                 <div>
                     <div style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-navy-light); color: var(--color-navy-mid); font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem;">2</div>
                     <div style="font-weight: 600; color: var(--color-navy); margin-bottom: 0.35rem;">Contact</div>
-                    <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0;">We'll contact you with availability and pricing details</p>
+                    <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0;">We'll contact you with availability and payment details</p>
                 </div>
                 <div>
                     <div style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-navy-light); color: var(--color-navy-mid); font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem;">3</div>
                     <div style="font-weight: 600; color: var(--color-navy); margin-bottom: 0.35rem;">Confirm</div>
-                    <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0;">Once everything is ready, we'll confirm your booking</p>
+                    <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0;">Once confirmed, we'll issue your tickets</p>
                 </div>
             </div>
         </div>

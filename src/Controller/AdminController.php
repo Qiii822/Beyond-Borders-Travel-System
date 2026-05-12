@@ -37,7 +37,17 @@ class AdminController extends AppController
 
         if ($this->request->is(['post', 'put'])) {
             $data = $this->request->getData();
+
+            // Handle logo upload
+            $logoFile = $this->request->getUploadedFile('logo_file');
+            if ($logoFile && $logoFile->getError() === UPLOAD_ERR_OK) {
+                $ext = pathinfo($logoFile->getClientFilename(), PATHINFO_EXTENSION);
+                $uploadPath = WWW_ROOT . 'img' . DS . 'logo.' . $ext;
+                $logoFile->moveTo($uploadPath);
+            }
+
             foreach ($data as $slug => $value) {
+                if ($slug === 'logo_file') continue;
                 $block = $contentBlocks->findOrCreate(
                     ['slug' => $slug],
                     function ($entity) use ($slug, $value) {
@@ -48,7 +58,6 @@ class AdminController extends AppController
                         $entity->value = $value;
                     }
                 );
-
                 $block->value = $value;
                 $contentBlocks->save($block);
             }

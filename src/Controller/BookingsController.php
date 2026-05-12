@@ -20,13 +20,15 @@ use Cake\Http\Exception\ForbiddenException;
  *   /bookings/view/:id      – same detail view, no ownership guard for admins
  *
  * @property \App\Model\Table\BookingsTable $Bookings
+ * @property \App\Controller\Component\PaymentComponent $Payment
  */
 class BookingsController extends AppController
 {
     public function initialize(): void
     {
         parent::initialize();
-        $this->Authentication->allowUnauthenticated(['confirm', 'information', 'submitInformation']);
+        $this->loadComponent('Payment');
+        $this->Authentication->allowUnauthenticated(['confirm', 'information', 'submitInformation', 'paymentSuccess']);
     }
 
     public function index()
@@ -510,5 +512,56 @@ class BookingsController extends AppController
             ->order(['Bookings.date' => 'DESC']);
 
         $this->set('bookings', $this->paginate($query));
+    }
+
+    /**
+     * Handles Stripe's redirect back after a successful payment.
+     *
+     * Verifies the session with Stripe, marks the booking as 'paid',
+     * then renders the payment success view.
+     *
+     * @param string|null $id Booking id (passed in the success URL).
+     * @return \Cake\Http\Response|null|void
+     */
+    public function paymentSuccess($id = null)
+    {
+        $user      = $this->request->getAttribute('identity');
+        $sessionId = $this->request->getQuery('session_id');
+
+        if (empty($sessionId)) {
+            $this->Flash->error('Invalid payment session.');
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
+        $booking = $this->Bookings->get($id, [
+            'contain' => [
+                'Users',
+                'BookingPassengers',
+                'FlightBookings' => ['FlightBookingFlights'],
+                'HotelBookings'  => ['Hotels'],
+            ],
+        ]);
+
+        // Only the booking owner (or an admin) may land here
+        if (!$user || ($user->roles !== 'admin' && $booking->user_id !== $user->id)) {
+            throw new ForbiddenException('You are not authorised to view this page.');
+        }
+
+        $stripeSession = $this->Payment->getStripeSession($sessionId);
+
+        if (!$stripeSession || $stripeSession->payment_status !== 'paid') {
+            $this->Flash->error('Payment could not be verified. Please contact us if you were charged.');
+            return $this->redirect(['action' => 'view', $id]);
+        }
+
+        // Mark booking as paid (idempotent — safe to hit twice if user refreshes)
+        if ($booking->status !== 'paid') {
+            $booking->status = 'paid';
+            $this->Bookings->save($booking);
+        }
+
+        $this->Flash->success('Payment successful! Your booking is confirmed.');
+        $this->set(compact('booking'));
+        // renders templates/Bookings/payment_success.php
     }
 }
