@@ -39,34 +39,12 @@ class HotelBookingsControllerTest extends TestCase
     }
 
     /**
-     * Test view method
-     *
-     * @return void
-     * @link \App\Controller\HotelBookingsController::view()
-     */
-    public function testView(): void
-    {
-        $this->markTestIncomplete('Not implemented yet.');
-    }
-
-    /**
      * Test add method
      *
      * @return void
      * @link \App\Controller\HotelBookingsController::add()
      */
     public function testAdd(): void
-    {
-        $this->markTestIncomplete('Not implemented yet.');
-    }
-
-    /**
-     * Test edit method
-     *
-     * @return void
-     * @link \App\Controller\HotelBookingsController::edit()
-     */
-    public function testEdit(): void
     {
         $this->markTestIncomplete('Not implemented yet.');
     }

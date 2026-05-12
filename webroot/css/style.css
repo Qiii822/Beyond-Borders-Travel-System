@@ -417,6 +417,55 @@ textarea {
     font-size: 0.8rem;
 }
 
+.booking-preview {
+    align-items: flex-start;
+    padding: 1rem 1rem 0.85rem;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    background: transparent;
+}
+
+.booking-preview:last-child {
+    border-bottom: none;
+}
+
+.preview-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+}
+
+.booking-summary {
+    color: var(--color-text);
+    font-size: 0.92rem;
+    margin-bottom: 0.45rem;
+}
+
+.preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    color: var(--color-muted);
+}
+
+.booking-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.type-flight   { background: #dbeafe; color: #1d4ed8; }
+.type-hotel    { background: #fef3c7; color: #92400e; }
+.type-combined { background: #ede9fe; color: #5b21b6; }
+.type-other    { background: #f3f4f6; color: #374151; }
+
 /* =========================
    ADMIN DASHBOARD
 ========================= */

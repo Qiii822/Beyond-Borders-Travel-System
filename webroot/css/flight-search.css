@@ -127,6 +127,11 @@
     color-scheme: light;
 }
 
+.success-icon {
+    font-size: 4rem;
+    color: var(--color-success-text);
+}
+
 .flight-search-results input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }

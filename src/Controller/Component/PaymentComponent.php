@@ -122,7 +122,7 @@ class PaymentComponent extends Component
         }
 
         $successUrl = Router::url([
-                'controller' => 'FlightBookings',
+                'controller' => 'Bookings',
                 'action'     => 'paymentSuccess',
                 $bookingId,
             ], true) . '?session_id={CHECKOUT_SESSION_ID}';
@@ -179,7 +179,7 @@ class PaymentComponent extends Component
         ]];
 
         $successUrl = Router::url([
-                'controller' => 'HotelBookings',
+                'controller' => 'Bookings',
                 'action'     => 'paymentSuccess',
                 $bookingId,
             ], true) . '?session_id={CHECKOUT_SESSION_ID}';

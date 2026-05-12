@@ -2,6 +2,7 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\User $user
+ * @var \App\Model\Entity\Booking[] $recentBookings
  */
 ?>
 
@@ -21,13 +22,9 @@
                 </div>
 
                 <div class="text-center mb-3">
-                    <?php if (!empty($user->profile_photo)): ?>
-                        <img src="<?= h($user->profile_photo) ?>" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto;">
-                    <?php else: ?>
-                        <div class="profile-avatar">
-                            <?= h(strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1))) ?>
-                        </div>
-                    <?php endif; ?>
+                    <div class="profile-avatar">
+                        <?= h(strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1))) ?>
+                    </div>
                 </div>
 
                 <p class="account-subtitle">Here is your profile information.</p>
@@ -47,36 +44,90 @@
         <div class="col-lg-6">
             <div class="account-card">
                 <div class="account-header">
-                    <h1>My Flight Bookings</h1>
+                    <h1>My Bookings</h1>
                 </div>
 
-                <?php if (!empty($flightBookings)): ?>
+                <?php if (!empty($recentBookings)): ?>
                 <div class="recent-enquiries">
                     <h3>Recent Bookings</h3>
-                    <?php foreach ($flightBookings as $enquiry): ?>
+                    <?php foreach ($recentBookings as $booking): ?>
                         <?php
-                        $arrivalAirportId = !empty($enquiry->flight_booking_flights) && !empty($enquiry->flight_booking_flights[0]->flight) ? $enquiry->flight_booking_flights[0]->flight->arrival_airport_id : null;
-                        $destination = $arrivalAirportId && isset($airportMap[$arrivalAirportId]) ? $airportMap[$arrivalAirportId] : 'Unknown';
-                        $tripLabel = $enquiry->trip_type === 'one-way' ? 'One way trip to' : 'Return trip to';
+                            $hasFlights = !empty($booking->flight_bookings);
+                            $hasHotels  = !empty($booking->hotel_bookings);
+
+                            if ($hasFlights && $hasHotels) {
+                                $typeLabel = 'Flight + Hotel';
+                                $typeBadge = 'type-combined';
+                            } elseif ($hasFlights) {
+                                $typeLabel = 'Flight';
+                                $typeBadge = 'type-flight';
+                            } elseif ($hasHotels) {
+                                $typeLabel = 'Hotel';
+                                $typeBadge = 'type-hotel';
+                            } else {
+                                $typeLabel = 'Booking';
+                                $typeBadge = 'type-other';
+                            }
+
+                            $summaryParts = [];
+                            foreach ($booking->flight_bookings as $fb) {
+                                $flights = $fb->flight_booking_flights ?? [];
+                                if (!empty($flights)) {
+                                    $f = $flights[0];
+                                    if (!empty($f->outbound_departure_airport) && !empty($f->outbound_arrival_airport)) {
+                                        $summaryParts[] = h($f->outbound_departure_airport) . ' → ' . h($f->outbound_arrival_airport)
+                                            . ' (' . h(ucfirst(str_replace('-', ' ', $fb->trip_type))) . ', ' . h(ucfirst($fb->cabin_type)) . ')';
+                                    }
+                                }
+                            }
+                            foreach ($booking->hotel_bookings as $hb) {
+                                if ($hb->hasValue('hotel')) {
+                                    $nights = null;
+                                    if (!empty($hb->check_in_date) && !empty($hb->check_out_date)) {
+                                        $nights = $hb->check_out_date->diff($hb->check_in_date)->days;
+                                    }
+                                    $summaryParts[] = h($hb->hotel->name)
+                                        . ($nights !== null ? ', ' . $nights . ' night' . ($nights !== 1 ? 's' : '') : '');
+                                }
+                            }
+                            $summary = implode(' • ', $summaryParts);
+
+                            $statusClasses = [
+                                'pending'   => 'status-pending',
+                                'reviewing' => 'status-reviewing',
+                                'booked'    => 'status-handled',
+                                'rejected'  => 'status-rejected',
+                            ];
+                            $statusClass = $statusClasses[$booking->status] ?? 'status-pending';
                         ?>
-                        <div class="enquiry-preview">
+                        <div class="enquiry-preview booking-preview">
                             <div class="enquiry-info">
-                                <strong>#<?= h($enquiry->id) ?> - <?= h($tripLabel . ' ' . $destination) ?></strong>
-                                <span class="status-badge status-<?= h($enquiry->status) ?>"><?= h(ucfirst($enquiry->status)) ?></span>
-                                <small><?= h($enquiry->created->format('d/m/Y')) ?></small>
+                                <div class="preview-heading">
+                                    <strong>#<?= h($booking->id) ?></strong>
+                                    <span class="booking-type-badge <?= $typeBadge ?>"><?= h($typeLabel) ?></span>
+                                </div>
+                                <?php if ($summary): ?>
+                                    <div class="booking-summary"><?= h($summary) ?></div>
+                                <?php else: ?>
+                                    <div class="booking-summary" style="color: #9ca3af;">No booking summary available</div>
+                                <?php endif; ?>
+                                <div class="preview-meta">
+                                    <small><?= h($booking->date ? $booking->date->format('d/m/Y') : '') ?></small>
+                                    <span class="status-badge <?= $statusClass ?>"><?= h(ucfirst($booking->status)) ?></span>
+                                </div>
                             </div>
-                            <?= $this->Html->link('View', ['controller' => 'FlightBookings', 'action' => 'view', $enquiry->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
+                            <?= $this->Html->link('View', ['controller' => 'Bookings', 'action' => 'view', $booking->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
                 <?php else: ?>
                 <div class="recent-enquiries">
-                    <p>No Bookings Found</p>
+                    <p>No bookings yet.</p>
                 </div>
                 <?php endif; ?>
 
-                <a href="<?= $this->Url->build(['controller' => 'FlightBookings', 'action' => 'myBookings']) ?>" class="primary-btn">
-                    <?= !empty($flightBookings) ? 'View All' : 'Make a Booking' ?>
+                <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'myBookings']) ?>" class="primary-btn">
+                    <?= !empty($recentBookings) ? 'View All Bookings' : 'Make a Booking' ?>
                 </a>
             </div>
         </div>
