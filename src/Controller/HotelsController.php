@@ -104,7 +104,9 @@ class HotelsController extends AppController
             'price'          => $price,
         ]);
 
-        $this->set(compact('hotel', 'checkIn', 'checkOut', 'guests'));
+        // Hand off to the unified review page — Bookings::confirm reads both
+        // FlightSelection and HotelSelection from the session.
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'confirm']);
     }
 
     /**

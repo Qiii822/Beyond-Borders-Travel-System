@@ -39,19 +39,26 @@ $hotelSelected = !empty($hotel);
 <section class="booking-information py-4">
     <div class="container">
 
+        <?= $this->element('booking_progress_stepper', [
+            'currentStep' => 'information',
+            'hasFlight'   => $flightSelected,
+            'hasHotel'    => $hotelSelected,
+            'roundTrip'   => $roundTrip ?? false,
+        ]) ?>
+
         <div class="page-step-header mb-4">
             <h1 class="flight-step-heading mb-1">Booking Information</h1>
             <p class="text-muted mb-0">Complete the details below to finalize your booking</p>
         </div>
 
         <?php 
-        // Determine which controller to POST to based on what's selected
+        // POST directly to the correct submission controller based on what's in session.
+        // (Bookings::submitInformation does a GET redirect, which breaks allowMethod(['post']).)
         $flightSelection = $this->request->getSession()->read('FlightSelection');
-        $hotelSelection = $this->request->getSession()->read('HotelSelection');
-        
-        $submitUrl = $flightSelection 
+        $hotelSelection  = $this->request->getSession()->read('HotelSelection');
+        $submitUrl = $flightSelection
             ? ['controller' => 'FlightBookings', 'action' => 'submitFromSession']
-            : ['controller' => 'HotelBookings', 'action' => 'submitFromSession'];
+            : ['controller' => 'HotelBookings',  'action' => 'submitFromSession'];
         ?>
 
         <?= $this->Form->create(null, [
@@ -366,25 +373,7 @@ $hotelSelected = !empty($hotel);
             </div>
             <div class="confirm-total__right">
                 <div class="confirm-total__actions">
-                    <a href="<?php 
-                        if ($flightSelected) {
-                            echo $this->Url->build([
-                                'controller' => 'Flights',
-                                'action' => 'confirm',
-                                '?' => [
-                                    'selected_outbound' => $selectedOutboundFlight->id,
-                                    'selected_return' => $selectedReturnFlight?->id,
-                                ],
-                            ]);
-                        } else {
-                            echo $this->Url->build([
-                                'controller' => 'Hotels',
-                                'action' => 'confirm',
-                                $hotel->id,
-                                '?' => ['check_in' => $checkIn, 'check_out' => $checkOut, 'guests' => $guests]
-                            ]);
-                        }
-                    ?>" class="confirm-total__btn">
+                    <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'confirm']) ?>" class="confirm-total__btn">
                         &larr; Back to Review
                     </a>
                     <?= $this->Form->button('Complete Booking', [

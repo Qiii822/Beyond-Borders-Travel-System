@@ -615,37 +615,9 @@ class FlightsController extends AppController
 
         $this->request->getSession()->write('FlightSelection', $flightSelection);
 
-        $airportOptions = $this->fetchTable('Airports')
-            ->find()
-            ->select(['id', 'name', 'city', 'code'])
-            ->order(['city' => 'ASC', 'name' => 'ASC'])
-            ->enableHydration(false)
-            ->all()
-            ->combine('code', function ($row) {
-                return trim($row['city'] . ' - ' . $row['name'] . ' (' . $row['code'] . ')');
-            })
-            ->toArray();
-
-        $from_label = $airportOptions[$fromCode] ?? $from;
-        $to_label = $airportOptions[$toCode] ?? $to;
-
-        $this->set(compact(
-            'from',
-            'to',
-            'from_label',
-            'to_label',
-            'departure_date',
-            'return_date',
-            'seat_type',
-            'passengers',
-            'airline_id',
-            'max_price',
-            'selectedOutboundFlight',
-            'selectedReturnFlight',
-            'roundTrip',
-            'selectionIncomplete',
-            'trip_type'
-        ));
+        // Hand off to the unified review page — Bookings::confirm reads both
+        // FlightSelection and HotelSelection from the session.
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'confirm']);
     }
 
     public function airportSuggestions()

@@ -26,7 +26,7 @@ class BookingsController extends AppController
     public function initialize(): void
     {
         parent::initialize();
-        $this->Authentication->allowUnauthenticated(['information', 'submitInformation']);
+        $this->Authentication->allowUnauthenticated(['confirm', 'information', 'submitInformation']);
     }
 
     public function index()
@@ -260,6 +260,97 @@ class BookingsController extends AppController
 
         $this->Flash->error('No booking selection found. Please start again.');
         return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+    }
+
+    /**
+     * Confirm — unified review page shown after any selection (flight, hotel, or both).
+     *
+     * Reads FlightSelection and/or HotelSelection from the session and displays a
+     * single summary before the user proceeds to fill in their details.
+     */
+    public function confirm()
+    {
+        $session         = $this->request->getSession();
+        $flightSelection = $session->read('FlightSelection');
+        $hotelSelection  = $session->read('HotelSelection');
+
+        if (!$flightSelection && !$hotelSelection) {
+            $this->Flash->error('No booking selection found. Please start again.');
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
+        // --- Flight data ---
+        $selectedOutboundFlight = null;
+        $selectedReturnFlight   = null;
+        $roundTrip              = false;
+        $passengers             = 1;
+        $seatType               = null;
+        $selectionIncomplete    = false;
+
+        if ($flightSelection) {
+            $flightsTable        = $this->fetchTable('Flights');
+            $passengers          = (int)($flightSelection['passengers'] ?? 1);
+            $roundTrip           = (bool)($flightSelection['round_trip'] ?? false);
+            $seatType            = $flightSelection['seat_type'] ?? null;
+            $selectionIncomplete = (bool)($flightSelection['selection_incomplete'] ?? false);
+
+            $selectedOutboundFlight = $flightsTable->find()
+                ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                ->where(['Flights.id' => $flightSelection['selected_outbound_id']])
+                ->first();
+
+            if (!$selectedOutboundFlight) {
+                $this->Flash->error('Flight selection is no longer available. Please start again.');
+                $session->delete('FlightSelection');
+                return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+            }
+
+            if ($roundTrip && !empty($flightSelection['selected_return_id'])) {
+                $selectedReturnFlight = $flightsTable->find()
+                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
+                    ->where(['Flights.id' => $flightSelection['selected_return_id']])
+                    ->first();
+            }
+        }
+
+        // --- Hotel data ---
+        $hotel    = null;
+        $checkIn  = null;
+        $checkOut = null;
+        $guests   = 1;
+
+        if ($hotelSelection) {
+            $hotel = $this->fetchTable('Hotels')
+                ->find()
+                ->contain(['Countries'])
+                ->where(['Hotels.id' => $hotelSelection['hotel_id']])
+                ->first();
+
+            if (!$hotel) {
+                $this->Flash->error('Hotel selection is no longer available. Please start again.');
+                $session->delete('HotelSelection');
+                return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
+            }
+
+            $checkIn  = $hotelSelection['check_in_date'];
+            $checkOut = $hotelSelection['check_out_date'];
+            $guests   = (int)($hotelSelection['guests'] ?? 1);
+        }
+
+        $this->set(compact(
+            'selectedOutboundFlight',
+            'selectedReturnFlight',
+            'roundTrip',
+            'passengers',
+            'seatType',
+            'selectionIncomplete',
+            'hotel',
+            'checkIn',
+            'checkOut',
+            'guests',
+            'flightSelection',
+            'hotelSelection'
+        ));
     }
 
     /**
