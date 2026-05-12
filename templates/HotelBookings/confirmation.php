@@ -12,8 +12,8 @@
             <div class="success-icon mb-3">
                 <i class="fas fa-check-circle"></i>
             </div>
-            <h1 class="mb-3 flight-step-heading">Booking Sent Successfully!</h1>
-            <p class="lead text-muted">Thank you for your booking. We have received your request and will get back to you soon.</p>
+            <h1 class="mb-3 flight-step-heading">Booking Received!</h1>
+            <p class="lead text-muted">Thank you for your booking. We have received your request and our team will be in touch shortly.</p>
         </div>
 
         <div class="card mb-4 shadow-sm">
@@ -29,7 +29,7 @@
                     </div>
                     <div class="col-md-6">
                         <p><strong>Submitted By:</strong> <?= h(($hotelBooking->user->first_name ?? 'Unknown') . ' ' . ($hotelBooking->user->last_name ?? '')) ?></p>
-                        <p><strong>Email:</strong> <?= h($hotelBooking->user->email) ?></p>
+                        <p><strong>Email:</strong> <?= h($hotelBooking->user->email ?? '') ?></p>
                     </div>
                 </div>
             </div>
@@ -76,14 +76,14 @@
                             <div class="step-circle mb-2">1</div>
                             <span class="step-label">Review</span>
                         </div>
-                        <p class="small text-muted mt-2">Our team will review your booking within 24-48 hours</p>
+                        <p class="small text-muted mt-2">Our team will review your booking within 24–48 hours</p>
                     </div>
                     <div class="col-md-4 text-center mb-3">
                         <div class="progress-step active">
                             <div class="step-circle mb-2">2</div>
                             <span class="step-label">Contact</span>
                         </div>
-                        <p class="small text-muted mt-2">We'll contact you with availability and pricing details</p>
+                        <p class="small text-muted mt-2">We'll contact you with availability and payment details</p>
                     </div>
                     <div class="col-md-4 text-center mb-3">
                         <div class="progress-step active">
@@ -108,12 +108,13 @@
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
 <style>
-.success-icon {
-    font-size: 4rem;
-    color: var(--color-success-text);
-}
+    .success-icon {
+        font-size: 4rem;
+        color: var(--color-success-text);
+    }
 </style>

@@ -122,11 +122,10 @@ class PaymentComponent extends Component
         }
 
         $successUrl = Router::url([
-            'controller' => 'FlightBookings',
-            'action'     => 'paymentSuccess',
-            $bookingId,
-            '?'          => ['session_id' => '{CHECKOUT_SESSION_ID}'],
-        ], true);
+                'controller' => 'FlightBookings',
+                'action'     => 'paymentSuccess',
+                $bookingId,
+            ], true) . '?session_id={CHECKOUT_SESSION_ID}';
 
         $cancelUrl = Router::url([
             'controller' => 'Flights',
@@ -180,11 +179,10 @@ class PaymentComponent extends Component
         ]];
 
         $successUrl = Router::url([
-            'controller' => 'HotelBookings',
-            'action'     => 'paymentSuccess',
-            $bookingId,
-            '?'          => ['session_id' => '{CHECKOUT_SESSION_ID}'],
-        ], true);
+                'controller' => 'HotelBookings',
+                'action'     => 'paymentSuccess',
+                $bookingId,
+            ], true) . '?session_id={CHECKOUT_SESSION_ID}';
 
         $cancelUrl = Router::url([
             'controller' => 'Hotels',
