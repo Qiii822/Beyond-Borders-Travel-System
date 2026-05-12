@@ -448,63 +448,103 @@ class FlightsController extends AppController
         $query = $this->request->getQuery();
         $from = $query['from'] ?? $query['from_label'] ?? '';
         $to = $query['to'] ?? $query['to_label'] ?? '';
-
-        // If from/to are empty but labels are provided, use the labels
-        if (empty($from) && !empty($query['from_label'])) {
-            $from = $query['from_label'];
-        }
-        if (empty($to) && !empty($query['to_label'])) {
-            $to = $query['to_label'];
-        }
-
-        if (empty($from) || empty($to)) {
-            $this->Flash->error('Please select both departure and arrival airports.', ['key' => 'hero']);
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
-        }
-
         $depart = $query['depart'] ?? '';
+        $departure_date = $depart;
         $trip_type = $query['trip_type'] ?? 'return';
+        $passengers = $query['passengers'] ?? '1';
+        $seat_type = $query['seat_type'] ?? 'ECONOMY';
+        $airline_id = $query['airline_id'] ?? '';
+        $max_price = $query['max_price'] ?? '';
+        $return_date = $query['return-date'] ?? '';
 
-        if (empty($depart)) {
-            $this->Flash->error('Please select a departure date.', ['key' => 'hero']);
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
+        $invalidMessage = '';
+        $from_label = $from;
+        $to_label = $to;
+        $fromCode = '';
+        $toCode = '';
+
+        // Only validate and redirect if we have actual search parameters
+        if (!empty($from) || !empty($to) || !empty($depart)) {
+            // If from/to are empty but labels are provided, use the labels
+            if (empty($from) && !empty($query['from_label'])) {
+                $from = $query['from_label'];
+            }
+            if (empty($to) && !empty($query['to_label'])) {
+                $to = $query['to_label'];
+            }
+
+            if (empty($from) || empty($to)) {
+                $invalidMessage = 'Please select both departure and arrival airports.';
+            } elseif (empty($depart)) {
+                $invalidMessage = 'Please select a departure date.';
+            } elseif ($trip_type === 'return' && empty($return_date)) {
+                $invalidMessage = 'Please select a return date for your round trip.';
+            } elseif ($trip_type === 'return' && !empty($depart) && !empty($return_date) && !$this->_isValidRoundTripDates($depart, $return_date)) {
+                $invalidMessage = 'Return date must be after the departure date.';
+            }
+
+            if (empty($invalidMessage)) {
+                [$fromAirport, $toAirport, $fromCode, $toCode] = $this->_parseAndValidateAirports($from, $to);
+
+                if (!$fromAirport || !$toAirport) {
+                    $invalidMessage = 'Invalid departure or arrival airport selection. Please choose an airport from the suggestions.';
+                } else {
+                    // Store validated search criteria in session for security
+                    $searchCriteria = [
+                        'from'        => $from,
+                        'to'          => $to,
+                        'from_code'   => $fromCode,
+                        'to_code'     => $toCode,
+                        'depart'      => $depart,
+                        'return-date' => $return_date,
+                        'airline_id'  => $airline_id,
+                        'seat_type'   => $seat_type,
+                        'passengers'  => $passengers,
+                        'max_price'   => $max_price,
+                        'trip_type'   => $trip_type,
+                    ];
+
+                    $this->request->getSession()->write('FlightSearch', $searchCriteria);
+                    return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
+                }
+            }
+
+            // Set labels for display
+            $airports = $this->fetchTable('Airports');
+            $airportOptions = $airports
+                ->find()
+                ->select(['id', 'name', 'city', 'code'])
+                ->order(['city' => 'ASC', 'name' => 'ASC'])
+                ->enableHydration(false)
+                ->all()
+                ->combine('code', function ($row) {
+                    return trim($row['city'] . ' - ' . $row['name'] . ' (' . $row['code'] . ')');
+                })
+                ->toArray();
+
+            if (!empty($fromCode)) {
+                $from_label = $airportOptions[$fromCode] ?? $from;
+            }
+            if (!empty($toCode)) {
+                $to_label = $airportOptions[$toCode] ?? $to;
+            }
         }
 
-        if ($trip_type === 'return' && empty($query['return-date'])) {
-            $this->Flash->error('Please select a return date for your round trip.', ['key' => 'hero']);
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
-        }
-
-        if ($trip_type === 'return' && !empty($depart) && !empty($query['return-date']) && !$this->_isValidRoundTripDates($depart, $query['return-date'])) {
-            $this->Flash->error('Return date must be after the departure date.', ['key' => 'hero']);
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home', '?' => $query]);
-        }
-
-        [$fromAirport, $toAirport, $fromCode, $toCode] = $this->_parseAndValidateAirports($from, $to);
-
-        if (!$fromAirport || !$toAirport) {
-            $this->Flash->error('Invalid departure or arrival airport selection. Please choose an airport from the suggestions.', ['key' => 'hero']);
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-        }
-
-        // Store validated search criteria in session for security
-        $searchCriteria = [
-            'from'        => $from,
-            'to'          => $to,
-            'from_code'   => $fromCode,
-            'to_code'     => $toCode,
-            'depart'      => $depart,
-            'return-date' => $query['return-date'] ?? '',
-            'airline_id'  => $query['airline_id'] ?? '',
-            'seat_type'   => $query['seat_type'] ?? '',
-            'passengers'  => $query['passengers'] ?? '1',
-            'max_price'   => $query['max_price'] ?? '',
-            'trip_type'   => $trip_type,
-        ];
-
-        $this->request->getSession()->write('FlightSearch', $searchCriteria);
-
-        return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
+        // Set variables for the search template
+        $this->set(compact(
+            'from',
+            'to',
+            'from_label',
+            'to_label',
+            'departure_date',
+            'return_date',
+            'trip_type',
+            'passengers',
+            'seat_type',
+            'airline_id',
+            'max_price',
+            'invalidMessage'
+        ));
     }
 
     public function confirm()

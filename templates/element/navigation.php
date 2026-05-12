@@ -35,6 +35,11 @@ $siteName = $siteNameBlock->value ?? 'Beyond Borders Travel';
                         </a>
                     </li>
                     <li class="cs-li">
+                        <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search']) ?>" class="cs-li-link">
+                            Flights
+                        </a>
+                    </li>
+                    <li class="cs-li">
                         <a href="<?= $this->Url->build(['controller' => 'Hotels', 'action' => 'search']) ?>" class="cs-li-link">
                             Hotels
                         </a>
