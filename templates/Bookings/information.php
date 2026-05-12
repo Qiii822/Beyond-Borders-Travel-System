@@ -71,31 +71,6 @@ $hotelSelected = !empty($hotel);
 
         <!-- FLIGHT SECTION -->
         <?php if ($flightSelected): ?>
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header">
-                <h5 class="mb-0 flight-section-heading">Flight Booking Details</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <div class="text-muted small">Outbound Flight</div>
-                        <div>
-                            <?= h($selectedOutboundFlight->airline->airline_name) ?> <?= h($selectedOutboundFlight->flight_number) ?>
-                            (<?= $this->Time->format($selectedOutboundFlight->departure_time, 'MMM dd') ?>)
-                        </div>
-                    </div>
-                    <?php if (!empty($selectedReturnFlight)): ?>
-                    <div class="col-md-6">
-                        <div class="text-muted small">Return Flight</div>
-                        <div>
-                            <?= h($selectedReturnFlight->airline->airline_name) ?> <?= h($selectedReturnFlight->flight_number) ?>
-                            (<?= $this->Time->format($selectedReturnFlight->departure_time, 'MMM dd') ?>)
-                        </div>
-                    </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
 
         <!-- Lead Traveller -->
         <div class="card mb-4 shadow-sm">
@@ -257,35 +232,6 @@ $hotelSelected = !empty($hotel);
 
         <!-- HOTEL SECTION -->
         <?php if ($hotelSelected): ?>
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header">
-                <h5 class="mb-0 flight-section-heading">Hotel Booking Details</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="text-muted small">Hotel</div>
-                        <div><?= h($hotel->name) ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="text-muted small">Location</div>
-                        <div><?= h($hotel->city) ?> <?= $hotel->country ? h($hotel->country->country_name) : '' ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="text-muted small">Check-in</div>
-                        <div><?= h($checkIn) ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="text-muted small">Check-out</div>
-                        <div><?= h($checkOut) ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="text-muted small">Guests</div>
-                        <div><?= h($guests) ?> guest<?= $guests != 1 ? 's' : '' ?></div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <!-- Guest / Primary Contact -->
         <?php if (!$flightSelected): ?>
