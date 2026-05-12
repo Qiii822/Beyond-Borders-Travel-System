@@ -8,11 +8,16 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
+/**
+ * BookingPassengers Model
+ *
+ * Passengers now reference the unified Bookings table, not FlightBookings.
+ * This allows a single set of passengers to cover a combined flight + hotel booking.
+ */
 class BookingPassengersTable extends Table
 {
     /**
      * Minimum passenger age in years.
-     *
      */
     private const MINIMUM_AGE = 2;
 
@@ -26,7 +31,7 @@ class BookingPassengersTable extends Table
 
         $this->addBehavior('Timestamp');
 
-        $this->belongsTo('FlightBookings', [
+        $this->belongsTo('Bookings', [
             'foreignKey' => 'booking_id',
         ]);
     }
@@ -56,13 +61,11 @@ class BookingPassengersTable extends Table
                         $dob   = new \DateTimeImmutable($value);
                         $today = new \DateTimeImmutable('today');
                     } catch (\Exception) {
-                        // Unparseable value — let the date() rule above handle it.
                         return true;
                     }
                     return $dob <= $today;
                 },
-                'message' => 'Date of birth cannot be in the future.',
-                // skipWhenEmpty replaces the manual `if (!$value) return true` guards
+                'message'       => 'Date of birth cannot be in the future.',
                 'skipWhenEmpty' => true,
             ])
             ->add('date_of_birth', 'minimumAge', [
@@ -88,7 +91,8 @@ class BookingPassengersTable extends Table
 
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['booking_id'], 'FlightBookings'), ['errorField' => 'booking_id']);
+        // Passengers now reference the unified bookings table
+        $rules->add($rules->existsIn(['booking_id'], 'Bookings'), ['errorField' => 'booking_id']);
 
         return $rules;
     }

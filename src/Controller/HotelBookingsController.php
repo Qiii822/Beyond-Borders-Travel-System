@@ -197,15 +197,37 @@ class HotelBookingsController extends AppController
         }
 
         // Build and persist the booking
-        $data['hotel_id']       = $selection['hotel_id'];
-        $data['check_in_date']  = $selection['check_in_date'];
-        $data['check_out_date'] = $selection['check_out_date'];
-        $data['price']          = $selection['price'];
-        $data['user_id']        = $this->Authentication->getIdentity()?->get('id');
-        $data['status']         = 'pending';
+        $bookingsTable = $this->fetchTable('Bookings');
+
+        $booking = $bookingsTable->newEntity([
+            'user_id'    => $this->Authentication->getIdentity()?->get('id'),
+            'first_name' => $data['first_name'],
+            'last_name'  => $data['last_name'],
+            'email'      => $data['email'],
+            'phone'      => $data['phone'] ?? null,
+            'status'     => 'pending',
+            'date'       => date('Y-m-d H:i:s'),
+        ]);
+
+        if (!$bookingsTable->save($booking)) {
+            $session->write('HotelBookingFormData', $data);
+            $this->Flash->error(__('The booking could not be submitted. Please, try again.'));
+            return $this->redirect($this->referer());
+        }
+
+        // Save passengers if any (for hotels, maybe not, but keep for consistency)
+        // For hotels, passengers might not be needed, but if there are, save them.
 
         $hotelBooking = $this->HotelBookings->newEmptyEntity();
-        $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, $data);
+        $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, [
+            'booking_id'      => $booking->id,
+            'hotel_id'        => $selection['hotel_id'],
+            'check_in_date'   => $selection['check_in_date'],
+            'check_out_date'  => $selection['check_out_date'],
+            'number_of_guests' => $data['number_of_guests'] ?? 1,
+            'room_type'       => $data['room_type'] ?? null,
+            'special_requests' => $data['special_requests'] ?? null,
+        ]);
 
         if (!$this->HotelBookings->save($hotelBooking)) {
             \Cake\Log\Log::debug(json_encode($hotelBooking->getErrors()));
@@ -220,7 +242,7 @@ class HotelBookingsController extends AppController
         $customerEmail = $this->Authentication->getIdentity()?->get('email') ?? ($data['email'] ?? null);
 
         $checkoutUrl = $this->Payment->createHotelCheckoutSession(
-            $hotelBooking->id,
+            $booking->id,
             $selection,
             $customerEmail
         );
@@ -231,7 +253,7 @@ class HotelBookingsController extends AppController
 
         // Stripe failed — fall back to confirmation so the booking isn't lost
         $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
-        return $this->redirect(['action' => 'confirmation', $hotelBooking->id]);
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $booking->id]);
     }
 
     /**

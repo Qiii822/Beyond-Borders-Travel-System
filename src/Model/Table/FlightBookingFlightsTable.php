@@ -7,6 +7,12 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
+/**
+ * FlightBookingFlights Model
+ *
+ * Snapshotted flight data attached to a flight_booking record.
+ * booking_id references flight_bookings.id (unchanged from old schema).
+ */
 class FlightBookingFlightsTable extends Table
 {
     public function initialize(array $config): void
@@ -26,7 +32,7 @@ class FlightBookingFlightsTable extends Table
             'foreignKey' => 'outbound_flight_id',
         ]);
         $this->belongsTo('ReturnFlights', [
-            'className' => 'Flights',
+            'className'  => 'Flights',
             'foreignKey' => 'return_flight_id',
         ]);
     }
@@ -39,7 +45,7 @@ class FlightBookingFlightsTable extends Table
 
         $validator
             ->integer('booking_id')
-            ->notEmptyString('booking_id', 'Enquiry is required');
+            ->notEmptyString('booking_id', 'Flight booking reference is required');
 
         $validator
             ->integer('outbound_flight_id')
@@ -49,59 +55,19 @@ class FlightBookingFlightsTable extends Table
             ->integer('return_flight_id')
             ->allowEmptyString('return_flight_id');
 
-        $validator
-            ->scalar('outbound_airline_name')
-            ->maxLength('outbound_airline_name', 255)
-            ->allowEmptyString('outbound_airline_name');
+        $validator->scalar('outbound_airline_name')->maxLength('outbound_airline_name', 255)->allowEmptyString('outbound_airline_name');
+        $validator->scalar('outbound_departure_airport')->maxLength('outbound_departure_airport', 3)->allowEmptyString('outbound_departure_airport');
+        $validator->scalar('outbound_arrival_airport')->maxLength('outbound_arrival_airport', 3)->allowEmptyString('outbound_arrival_airport');
+        $validator->dateTime('outbound_departure_time')->allowEmptyDateTime('outbound_departure_time');
+        $validator->dateTime('outbound_arrival_time')->allowEmptyDateTime('outbound_arrival_time');
+        $validator->decimal('outbound_price')->allowEmptyString('outbound_price');
 
-        $validator
-            ->scalar('outbound_departure_airport')
-            ->maxLength('outbound_departure_airport', 3)
-            ->allowEmptyString('outbound_departure_airport');
-
-        $validator
-            ->scalar('outbound_arrival_airport')
-            ->maxLength('outbound_arrival_airport', 3)
-            ->allowEmptyString('outbound_arrival_airport');
-
-        $validator
-            ->dateTime('outbound_departure_time')
-            ->allowEmptyDateTime('outbound_departure_time');
-
-        $validator
-            ->dateTime('outbound_arrival_time')
-            ->allowEmptyDateTime('outbound_arrival_time');
-
-        $validator
-            ->decimal('outbound_price')
-            ->allowEmptyString('outbound_price');
-
-        $validator
-            ->scalar('return_airline_name')
-            ->maxLength('return_airline_name', 255)
-            ->allowEmptyString('return_airline_name');
-
-        $validator
-            ->scalar('return_departure_airport')
-            ->maxLength('return_departure_airport', 3)
-            ->allowEmptyString('return_departure_airport');
-
-        $validator
-            ->scalar('return_arrival_airport')
-            ->maxLength('return_arrival_airport', 3)
-            ->allowEmptyString('return_arrival_airport');
-
-        $validator
-            ->dateTime('return_departure_time')
-            ->allowEmptyDateTime('return_departure_time');
-
-        $validator
-            ->dateTime('return_arrival_time')
-            ->allowEmptyDateTime('return_arrival_time');
-
-        $validator
-            ->decimal('return_price')
-            ->allowEmptyString('return_price');
+        $validator->scalar('return_airline_name')->maxLength('return_airline_name', 255)->allowEmptyString('return_airline_name');
+        $validator->scalar('return_departure_airport')->maxLength('return_departure_airport', 3)->allowEmptyString('return_departure_airport');
+        $validator->scalar('return_arrival_airport')->maxLength('return_arrival_airport', 3)->allowEmptyString('return_arrival_airport');
+        $validator->dateTime('return_departure_time')->allowEmptyDateTime('return_departure_time');
+        $validator->dateTime('return_arrival_time')->allowEmptyDateTime('return_arrival_time');
+        $validator->decimal('return_price')->allowEmptyString('return_price');
 
         return $validator;
     }

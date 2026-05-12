@@ -213,9 +213,9 @@ class FlightBookingsController extends AppController
             return $this->redirect($this->referer());
         }
 
-        $flightBookingId = $this->persistEnquiry($data, $selection, $passengers);
+        $bookingId = $this->persistEnquiry($data, $selection, $passengers);
 
-        if ($flightBookingId === null) {
+        if ($bookingId === null) {
             $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
@@ -224,7 +224,7 @@ class FlightBookingsController extends AppController
 
         // Redirect to Stripe Checkout
         $checkoutUrl = $this->Payment->createFlightCheckoutSession(
-            $flightBookingId,
+            $bookingId,
             $selection,
             $data['email'] ?? null
         );
@@ -235,7 +235,7 @@ class FlightBookingsController extends AppController
 
         // Stripe failed — fall back to plain confirmation so the booking isn't lost
         $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
-        return $this->redirect(['action' => 'confirmation', $flightBookingId]);
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $bookingId]);
     }
 
     /**
@@ -407,38 +407,51 @@ class FlightBookingsController extends AppController
 
     private function persistEnquiry(array $data, array $selection, array $passengers): ?int
     {
-        $flightBookingsTable = $this->fetchTable('FlightBookings');
-        $user                = $this->request->getAttribute('identity');
+        $bookingsTable = $this->fetchTable('Bookings');
+        $user          = $this->request->getAttribute('identity');
 
-        $flightBooking = $flightBookingsTable->newEntity([
-            'user_id'              => $user?->id,
-            'first_name'           => $data['first_name'],
-            'last_name'            => $data['last_name'],
-            'email'                => $data['email'],
-            'phone'                => $data['phone'] ?? null,
-            'cabin_type'           => $selection['seat_type'] ?? 'economy',
-            'trip_type'            => $selection['trip_type'],
-            'number_of_passengers' => (int)$selection['passengers'],
-            'status'               => 'pending',
-            'special_requests'     => $data['special_requests'] ?? null,
-            'date'                 => date('Y-m-d H:i:s'),
+        $booking = $bookingsTable->newEntity([
+            'user_id'      => $user?->id,
+            'first_name'   => $data['first_name'],
+            'last_name'    => $data['last_name'],
+            'email'        => $data['email'],
+            'phone'        => $data['phone'] ?? null,
+            'status'       => 'pending',
+            'date'         => date('Y-m-d H:i:s'),
         ]);
 
-        if (!$flightBookingsTable->save($flightBooking)) {
+        if (!$bookingsTable->save($booking)) {
             $this->Flash->error('Unable to save booking. Please try again.');
             return null;
         }
 
-        $this->saveEnquiryFlights($flightBooking->id, $selection);
-
+        // Save passengers
         try {
-            $this->saveBookingPassengers($flightBooking->id, $passengers);
+            $this->saveBookingPassengers($booking->id, $passengers);
         } catch (\Exception $e) {
             $this->Flash->error($e->getMessage());
             return null;
         }
 
-        return $flightBooking->id;
+        // Create flight booking
+        $flightBookingsTable = $this->fetchTable('FlightBookings');
+
+        $flightBooking = $flightBookingsTable->newEntity([
+            'booking_id'           => $booking->id,
+            'cabin_type'           => $selection['seat_type'] ?? 'economy',
+            'trip_type'            => $selection['trip_type'],
+            'number_of_passengers' => (int)$selection['passengers'],
+            'special_requests'     => $data['special_requests'] ?? null,
+        ]);
+
+        if (!$flightBookingsTable->save($flightBooking)) {
+            $this->Flash->error('Unable to save flight booking. Please try again.');
+            return null;
+        }
+
+        $this->saveEnquiryFlights($flightBooking->id, $selection);
+
+        return $booking->id;
     }
 
     private function saveEnquiryFlights(int $flightBookingId, array $selection): void

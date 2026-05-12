@@ -104,61 +104,17 @@ class HotelsController extends AppController
             'price'          => $price,
         ]);
 
-        $this->set(compact('hotel', 'checkIn', 'checkOut', 'guests'));
+        // Hand off to the unified review page — Bookings::confirm reads both
+        // FlightSelection and HotelSelection from the session.
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'confirm']);
     }
 
     /**
-     * Information method - Collect guest information for booking
-     *
-     * @param string|null $id Hotel id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     * Information method — redirects to unified booking information
      */
     public function information()
     {
-        $hotelSelection = $this->request->getSession()->read('HotelSelection');
-
-        if (!$hotelSelection) {
-            $this->Flash->error('Hotel selection not found. Please start your search again.');
-            return $this->redirect(['action' => 'search']);
-        }
-
-        $hotel = $this->Hotels->find()
-            ->contain(['Countries'])
-            ->where(['Hotels.id' => $hotelSelection['hotel_id']])
-            ->first();
-
-        if (!$hotel) {
-            $this->Flash->error('Selected hotel is no longer available. Please start your search again.');
-            $this->request->getSession()->delete('HotelSelection');
-            return $this->redirect(['action' => 'search']);
-        }
-
-        $checkIn  = $hotelSelection['check_in_date'];
-        $checkOut = $hotelSelection['check_out_date'];
-        $guests   = $hotelSelection['guests'];
-
-        $loggedInUser = [];
-        if ($this->Authentication->getIdentity()) {
-            $usersTable = $this->fetchTable('Users');
-            $user = $usersTable->get($this->Authentication->getIdentity()->get('id'));
-            $loggedInUser = [
-                'first_name'    => $user->first_name,
-                'last_name'     => $user->last_name,
-                'email'         => $user->email,
-                'phone_number'  => $user->phone_number ?? '',
-                'date_of_birth' => $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '',
-            ];
-        }
-
-        $session  = $this->request->getSession();
-        $formData = $session->consume('HotelBookingFormData');
-
-        if ($formData) {
-            $this->request = $this->request->withParsedBody($formData);
-        }
-
-        $this->set(compact('hotel', 'checkIn', 'checkOut', 'guests', 'loggedInUser'));
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'information']);
     }
 
     /**

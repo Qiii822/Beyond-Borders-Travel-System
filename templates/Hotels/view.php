@@ -90,8 +90,7 @@
                                 <td><span class="status-badge status-<?= h($booking->status) ?>"><?= ucfirst(h($booking->status)) ?></span></td>
                                 <td><?= number_format($booking->price ?? 0, 2) ?> AUD</td>
                                 <td>
-                                    <?= $this->Html->link('View', ['controller' => 'HotelBookings', 'action' => 'view', $booking->id]) ?>
-                                    <?= $this->Html->link('Edit', ['controller' => 'HotelBookings', 'action' => 'edit', $booking->id]) ?>
+                                    <?= $this->Html->link('View', ['controller' => 'Bookings', 'action' => 'view', $booking->booking->id]) ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

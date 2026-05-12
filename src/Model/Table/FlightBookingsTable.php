@@ -8,6 +8,15 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
+/**
+ * FlightBookings Model
+ *
+ * Child of Bookings. Holds flight-specific details only.
+ * Lead traveller contact info, status, and passengers live on the parent Booking.
+ *
+ * @property \App\Model\Table\BookingsTable&\Cake\ORM\Association\BelongsTo $Bookings
+ * @property \App\Model\Table\FlightBookingFlightsTable&\Cake\ORM\Association\HasMany $FlightBookingFlights
+ */
 class FlightBookingsTable extends Table
 {
     public function initialize(array $config): void
@@ -15,18 +24,14 @@ class FlightBookingsTable extends Table
         parent::initialize($config);
 
         $this->setTable('flight_bookings');
-        $this->setDisplayField('email');
+        $this->setDisplayField('id');
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
 
-        $this->belongsTo('Users', [
-            'foreignKey' => 'user_id',
-            'joinType'   => 'LEFT',
-        ]);
-        $this->hasMany('BookingPassengers', [
+        $this->belongsTo('Bookings', [
             'foreignKey' => 'booking_id',
-            'dependent'  => true,
+            'joinType'   => 'INNER',
         ]);
         $this->hasMany('FlightBookingFlights', [
             'foreignKey' => 'booking_id',
@@ -40,37 +45,9 @@ class FlightBookingsTable extends Table
             ->integer('id')
             ->allowEmptyString('id', null, 'create');
 
-        // -------------------------
-        // Lead traveller
-        // -------------------------
-
         $validator
-            ->scalar('first_name')
-            ->maxLength('first_name', 50)
-            ->notEmptyString('first_name', 'First name is required');
-
-        $validator
-            ->scalar('last_name')
-            ->maxLength('last_name', 50)
-            ->notEmptyString('last_name', 'Last name is required');
-
-        $validator
-            ->email('email', false, 'A valid email address is required')
-            ->maxLength('email', 254)
-            ->notEmptyString('email', 'Email is required');
-
-        $validator
-            ->scalar('phone')
-            ->maxLength('phone', 20)
-            ->notEmptyString('phone', 'Phone number is required')
-            ->add('phone', 'australianPhone', [
-                'rule'    => fn($value) => (bool)preg_match('/^0[2-478][0-9]{8}$/', preg_replace('/\s+/', '', $value)),
-                'message' => 'Phone must be a valid Australian number (10 digits, starting 02–04 or 07–08).',
-            ]);
-
-        // -------------------------
-        // Booking details
-        // -------------------------
+            ->integer('booking_id')
+            ->notEmptyString('booking_id', 'Booking reference is required');
 
         $validator
             ->scalar('cabin_type')
@@ -85,25 +62,12 @@ class FlightBookingsTable extends Table
             ->integer('number_of_passengers')
             ->greaterThan('number_of_passengers', 0, 'Number of passengers must be greater than 0');
 
-        $validator
-            ->inList('status', ['pending', 'reviewing', 'booked', 'rejected'], 'Invalid status')
-            ->notEmptyString('status', 'Status is required');
-
-        $validator
-            ->scalar('special_requests')
-            ->allowEmptyString('special_requests');
-
         return $validator;
     }
 
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        // allowNullableNullValue permits guest submissions where user_id is null.
-        // Without this, the existsIn rule rejects any booking from an unauthenticated user.
-        $rules->add($rules->existsIn(['user_id'], 'Users'), [
-            'errorField'             => 'user_id',
-            'allowNullableNullValue' => true,
-        ]);
+        $rules->add($rules->existsIn(['booking_id'], 'Bookings'), ['errorField' => 'booking_id']);
 
         return $rules;
     }
