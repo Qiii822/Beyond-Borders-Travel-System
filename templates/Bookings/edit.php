@@ -35,6 +35,45 @@
             </fieldset>
             <?= $this->Form->button(__('Submit')) ?>
             <?= $this->Form->end() ?>
+
+            <div class="related-bookings content" style="margin-top: 2rem;">
+                <h4><?= __('Child Booking Management') ?></h4>
+                <?php if (!empty($booking->flight_bookings)): ?>
+                    <div class="section" style="margin-top: 1rem;">
+                        <h5><?= __('Flight Bookings') ?></h5>
+                        <ul>
+                            <?php foreach ($booking->flight_bookings as $flightBooking): ?>
+                                <li>
+                                    <?= $this->Html->link(
+                                        __('Manage Flight Booking #{0}', $flightBooking->id),
+                                        ['controller' => 'FlightBookings', 'action' => 'manage', $flightBooking->id]
+                                    ) ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($booking->hotel_bookings)): ?>
+                    <div class="section" style="margin-top: 1rem;">
+                        <h5><?= __('Hotel Bookings') ?></h5>
+                        <ul>
+                            <?php foreach ($booking->hotel_bookings as $hotelBooking): ?>
+                                <li>
+                                    <?= $this->Html->link(
+                                        __('Manage Hotel Booking #{0}', $hotelBooking->id),
+                                        ['controller' => 'HotelBookings', 'action' => 'manage', $hotelBooking->id]
+                                    ) ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (empty($booking->flight_bookings) && empty($booking->hotel_bookings)): ?>
+                    <p><?= __('No flight or hotel bookings are attached to this unified booking.') ?></p>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </div>

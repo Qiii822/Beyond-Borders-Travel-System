@@ -15,17 +15,9 @@
             </div>
 
             <div class="admin-card">
-                <h2>Manage Flight Bookings</h2>
-                <p>View flight bookings, passenger details, and manage booking enquiries.</p>
-                <a href="<?= $this->Url->build(['controller' => 'FlightBookings', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Flight Bookings
-                </a>
-            </div>
-
-            <div class="admin-card">
-                <h2>Manage Hotel Bookings</h2>
-                <p>View hotel bookings, guest details, and manage booking requests.</p>
-                <a href="<?= $this->Url->build(['controller' => 'HotelBookings', 'action' => 'index']) ?>" class="primary-btn">
+                <h2>Manage Bookings</h2>
+                <p>View and edit bookigs.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'index']) ?>" class="primary-btn">
                     Open Hotel Bookings
                 </a>
             </div>

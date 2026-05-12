@@ -3,252 +3,228 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Booking $booking
  */
+
+$isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('Edit Booking'), ['action' => 'edit', $booking->id], ['class' => 'side-nav-item']) ?>
-            <?= $this->Form->postLink(__('Delete Booking'), ['action' => 'delete', $booking->id], ['confirm' => __('Are you sure you want to delete # {0}?', $booking->id), 'class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('List Bookings'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('New Booking'), ['action' => 'add'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="bookings view content">
-            <h3><?= h($booking->first_name) ?></h3>
-            <table>
-                <tr>
-                    <th><?= __('User') ?></th>
-                    <td><?= $booking->hasValue('user') ? $this->Html->link($booking->user->email, ['controller' => 'Users', 'action' => 'view', $booking->user->id]) : '' ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('First Name') ?></th>
-                    <td><?= h($booking->first_name) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Last Name') ?></th>
-                    <td><?= h($booking->last_name) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Email') ?></th>
-                    <td><?= h($booking->email) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Phone') ?></th>
-                    <td><?= h($booking->phone) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Status') ?></th>
-                    <td><?= h($booking->status) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Id') ?></th>
-                    <td><?= $this->Number->format($booking->id) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Date') ?></th>
-                    <td><?= h($booking->date) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Created') ?></th>
-                    <td><?= h($booking->created) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Modified') ?></th>
-                    <td><?= h($booking->modified) ?></td>
-                </tr>
-            </table>
-            <div class="text">
-                <strong><?= __('Special Requests') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($booking->special_requests)); ?>
-                </blockquote>
+<div class="admin-table-page">
+
+    <div style="margin-bottom: 1.5rem;">
+        <?php if ($isAdmin): ?>
+            <?= $this->Html->link('← Back to All Bookings', ['action' => 'index'], ['class' => 'back-link']) ?>
+        <?php else: ?>
+            <?= $this->Html->link('← Back to My Bookings', ['action' => 'myBookings'], ['class' => 'back-link']) ?>
+        <?php endif; ?>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 0.75rem;">
+            <div>
+                <h1 style="margin: 0; color: #0B1F3B;">Booking #<?= h($booking->id) ?></h1>
+                <p style="color: #6b7280; margin: 0.25rem 0 0;">
+                    Submitted <?= h($booking->date ? $booking->date->format('l jS F Y \a\t H:i') : '') ?>
+                </p>
             </div>
-            <div class="related">
-                <h4><?= __('Related Booking Passengers') ?></h4>
-                <?php if (!empty($booking->booking_passengers)) : ?>
-                <div class="table-responsive">
-                    <table>
-                        <tr>
-                            <th><?= __('Id') ?></th>
-                            <th><?= __('First Name') ?></th>
-                            <th><?= __('Last Name') ?></th>
-                            <th><?= __('Date Of Birth') ?></th>
-                            <th><?= __('Gender') ?></th>
-                            <th><?= __('Created') ?></th>
-                            <th class="actions"><?= __('Actions') ?></th>
-                        </tr>
-                        <?php foreach ($booking->booking_passengers as $bookingPassenger) : ?>
-                        <tr>
-                            <td><?= h($bookingPassenger->id) ?></td>
-                            <td><?= h($bookingPassenger->first_name) ?></td>
-                            <td><?= h($bookingPassenger->last_name) ?></td>
-                            <td><?= h($bookingPassenger->date_of_birth) ?></td>
-                            <td><?= h($bookingPassenger->gender) ?></td>
-                            <td><?= h($bookingPassenger->created) ?></td>
-                            <td class="actions">
-                                <?= $this->Html->link(__('View'), ['controller' => 'BookingPassengers', 'action' => 'view', $bookingPassenger->id]) ?>
-                                <?= $this->Html->link(__('Edit'), ['controller' => 'BookingPassengers', 'action' => 'edit', $bookingPassenger->id]) ?>
-                                <?= $this->Form->postLink(
-                                    __('Delete'),
-                                    ['controller' => 'BookingPassengers', 'action' => 'delete', $bookingPassenger->id],
-                                    [
-                                        'method' => 'delete',
-                                        'confirm' => __('Are you sure you want to delete # {0}?', $bookingPassenger->id),
-                                    ]
-                                ) ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </table>
-                </div>
-                <?php endif; ?>
-            </div>
-            <div class="related">
-                <h4><?= __('Related Flight Booking Flights') ?></h4>
-                <?php if (!empty($booking->flight_booking_flights)) : ?>
-                <div class="table-responsive">
-                    <table>
-                        <tr>
-                            <th><?= __('Id') ?></th>
-                            <th><?= __('Outbound Flight Id') ?></th>
-                            <th><?= __('Return Flight Id') ?></th>
-                            <th><?= __('Outbound Airline Name') ?></th>
-                            <th><?= __('Outbound Departure Airport') ?></th>
-                            <th><?= __('Outbound Arrival Airport') ?></th>
-                            <th><?= __('Outbound Departure Time') ?></th>
-                            <th><?= __('Outbound Arrival Time') ?></th>
-                            <th><?= __('Outbound Price') ?></th>
-                            <th><?= __('Return Airline Name') ?></th>
-                            <th><?= __('Return Departure Airport') ?></th>
-                            <th><?= __('Return Arrival Airport') ?></th>
-                            <th><?= __('Return Departure Time') ?></th>
-                            <th><?= __('Return Arrival Time') ?></th>
-                            <th><?= __('Return Price') ?></th>
-                            <th><?= __('Created') ?></th>
-                            <th class="actions"><?= __('Actions') ?></th>
-                        </tr>
-                        <?php foreach ($booking->flight_booking_flights as $flightBookingFlight) : ?>
-                        <tr>
-                            <td><?= h($flightBookingFlight->id) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_flight_id) ?></td>
-                            <td><?= h($flightBookingFlight->return_flight_id) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_airline_name) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_departure_airport) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_arrival_airport) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_departure_time) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_arrival_time) ?></td>
-                            <td><?= h($flightBookingFlight->outbound_price) ?></td>
-                            <td><?= h($flightBookingFlight->return_airline_name) ?></td>
-                            <td><?= h($flightBookingFlight->return_departure_airport) ?></td>
-                            <td><?= h($flightBookingFlight->return_arrival_airport) ?></td>
-                            <td><?= h($flightBookingFlight->return_departure_time) ?></td>
-                            <td><?= h($flightBookingFlight->return_arrival_time) ?></td>
-                            <td><?= h($flightBookingFlight->return_price) ?></td>
-                            <td><?= h($flightBookingFlight->created) ?></td>
-                            <td class="actions">
-                                <?= $this->Html->link(__('View'), ['controller' => 'FlightBookingFlights', 'action' => 'view', $flightBookingFlight->id]) ?>
-                                <?= $this->Html->link(__('Edit'), ['controller' => 'FlightBookingFlights', 'action' => 'edit', $flightBookingFlight->id]) ?>
-                                <?= $this->Form->postLink(
-                                    __('Delete'),
-                                    ['controller' => 'FlightBookingFlights', 'action' => 'delete', $flightBookingFlight->id],
-                                    [
-                                        'method' => 'delete',
-                                        'confirm' => __('Are you sure you want to delete # {0}?', $flightBookingFlight->id),
-                                    ]
-                                ) ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </table>
-                </div>
-                <?php endif; ?>
-            </div>
-            <div class="related">
-                <h4><?= __('Related Flight Bookings') ?></h4>
-                <?php if (!empty($booking->flight_bookings)) : ?>
-                <div class="table-responsive">
-                    <table>
-                        <tr>
-                            <th><?= __('Id') ?></th>
-                            <th><?= __('Cabin Type') ?></th>
-                            <th><?= __('Trip Type') ?></th>
-                            <th><?= __('Number Of Passengers') ?></th>
-                            <th><?= __('Created') ?></th>
-                            <th><?= __('Modified') ?></th>
-                            <th class="actions"><?= __('Actions') ?></th>
-                        </tr>
-                        <?php foreach ($booking->flight_bookings as $flightBooking) : ?>
-                        <tr>
-                            <td><?= h($flightBooking->id) ?></td>
-                            <td><?= h($flightBooking->cabin_type) ?></td>
-                            <td><?= h($flightBooking->trip_type) ?></td>
-                            <td><?= h($flightBooking->number_of_passengers) ?></td>
-                            <td><?= h($flightBooking->created) ?></td>
-                            <td><?= h($flightBooking->modified) ?></td>
-                            <td class="actions">
-                                <?= $this->Html->link(__('View'), ['controller' => 'FlightBookings', 'action' => 'view', $flightBooking->id]) ?>
-                                <?= $this->Html->link(__('Edit'), ['controller' => 'FlightBookings', 'action' => 'edit', $flightBooking->id]) ?>
-                                <?= $this->Form->postLink(
-                                    __('Delete'),
-                                    ['controller' => 'FlightBookings', 'action' => 'delete', $flightBooking->id],
-                                    [
-                                        'method' => 'delete',
-                                        'confirm' => __('Are you sure you want to delete # {0}?', $flightBooking->id),
-                                    ]
-                                ) ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </table>
-                </div>
-                <?php endif; ?>
-            </div>
-            <div class="related">
-                <h4><?= __('Related Hotel Bookings') ?></h4>
-                <?php if (!empty($booking->hotel_bookings)) : ?>
-                <div class="table-responsive">
-                    <table>
-                        <tr>
-                            <th><?= __('Id') ?></th>
-                            <th><?= __('Hotel Id') ?></th>
-                            <th><?= __('Check In Date') ?></th>
-                            <th><?= __('Check Out Date') ?></th>
-                            <th><?= __('Room Type') ?></th>
-                            <th><?= __('Price') ?></th>
-                            <th><?= __('Created') ?></th>
-                            <th><?= __('Modified') ?></th>
-                            <th class="actions"><?= __('Actions') ?></th>
-                        </tr>
-                        <?php foreach ($booking->hotel_bookings as $hotelBooking) : ?>
-                        <tr>
-                            <td><?= h($hotelBooking->id) ?></td>
-                            <td><?= h($hotelBooking->hotel_id) ?></td>
-                            <td><?= h($hotelBooking->check_in_date) ?></td>
-                            <td><?= h($hotelBooking->check_out_date) ?></td>
-                            <td><?= h($hotelBooking->room_type) ?></td>
-                            <td><?= h($hotelBooking->price) ?></td>
-                            <td><?= h($hotelBooking->created) ?></td>
-                            <td><?= h($hotelBooking->modified) ?></td>
-                            <td class="actions">
-                                <?= $this->Html->link(__('View'), ['controller' => 'HotelBookings', 'action' => 'view', $hotelBooking->id]) ?>
-                                <?= $this->Html->link(__('Edit'), ['controller' => 'HotelBookings', 'action' => 'edit', $hotelBooking->id]) ?>
-                                <?= $this->Form->postLink(
-                                    __('Delete'),
-                                    ['controller' => 'HotelBookings', 'action' => 'delete', $hotelBooking->id],
-                                    [
-                                        'method' => 'delete',
-                                        'confirm' => __('Are you sure you want to delete # {0}?', $hotelBooking->id),
-                                    ]
-                                ) ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </table>
-                </div>
-                <?php endif; ?>
+            <div>
+                <?php
+                    $statusClasses = [
+                        'pending'   => 'status-pending',
+                        'reviewing' => 'status-reviewing',
+                        'booked'    => 'status-handled',
+                        'rejected'  => 'status-rejected',
+                    ];
+                    $statusClass = $statusClasses[$booking->status] ?? 'status-pending';
+                ?>
+                <span class="status-badge <?= $statusClass ?>" style="font-size: 1rem;"><?= h(ucfirst($booking->status)) ?></span>
             </div>
         </div>
     </div>
+
+    <?= $this->Flash->render() ?>
+
+    <!-- ── Lead Traveller ─────────────────────────────────────────────────── -->
+    <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Lead Traveller</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <div class="text-muted small">Name</div>
+                <div><?= h(trim($booking->first_name . ' ' . $booking->last_name)) ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Email</div>
+                <div><?= $this->Html->link(h($booking->email), 'mailto:' . $booking->email) ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Phone</div>
+                <div><?= h($booking->phone ?: '—') ?></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Flight Bookings ────────────────────────────────────────────────── -->
+    <?php foreach ($booking->flight_bookings as $flightBooking): ?>
+    <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+            <span style="font-size: 1.4rem;">✈️</span>
+            <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
+                Flight Booking
+                <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
+                    <?= h(ucfirst(str_replace('-', ' ', $flightBooking->trip_type))) ?>
+                    &nbsp;·&nbsp; <?= h($flightBooking->number_of_passengers) ?> passenger<?= $flightBooking->number_of_passengers !== 1 ? 's' : '' ?>
+                    &nbsp;·&nbsp; <?= h(ucfirst($flightBooking->cabin_type)) ?>
+                </span>
+            </h2>
+        </div>
+
+        <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+            <h3 style="margin: 0 0 1rem; font-size: 1rem; color: #374151;">Selected Flights</h3>
+            <div>
+                <?php if (!empty($flightBooking->flight_booking_flights)): ?>
+                    <?php foreach ($flightBooking->flight_booking_flights as $flightData): ?>
+                        <?php if (!empty($flightData->outbound_departure_airport)): ?>
+                            <div class="flight-booking-type">Outbound Flight</div>
+                            <div class="flight-booking-card">
+                                <div class="flight-booking-card__airline">
+                                    <div class="flight-booking-card__airline-name"><?= h($flightData->outbound_airline_name) ?></div>
+                                </div>
+                                <div class="flight-booking-card__route">
+                                    <div class="flight-booking-card__endpoint">
+                                        <div class="flight-booking-card__time"><?= h(date('H:i', strtotime($flightData->outbound_departure_time))) ?></div>
+                                        <div class="flight-booking-card__code"><?= h($flightData->outbound_departure_airport) ?></div>
+                                    </div>
+                                    <div class="flight-booking-card__timeline">
+                                        <div class="flight-booking-card__line">
+                                            <div class="flight-booking-card__dot"></div>
+                                            <div class="flight-booking-card__dot"></div>
+                                        </div>
+                                        <div class="flight-booking-card__stops">Direct</div>
+                                    </div>
+                                    <div class="flight-booking-card__endpoint flight-booking-card__endpoint--right">
+                                        <div class="flight-booking-card__time"><?= h(date('H:i', strtotime($flightData->outbound_arrival_time ?? $flightData->outbound_departure_time))) ?></div>
+                                        <div class="flight-booking-card__code"><?= h($flightData->outbound_arrival_airport) ?></div>
+                                    </div>
+                                </div>
+                                <div class="flight-booking-card__price">
+                                    <div class="flight-booking-card__price-amount">$<?= h(number_format($flightData->outbound_price ?? 0, 2)) ?></div>
+                                    <div class="flight-booking-card__price-label">per person</div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (!empty($flightData->return_departure_airport)): ?>
+                            <div class="flight-booking-type">Return Flight</div>
+                            <div class="flight-booking-card">
+                                <div class="flight-booking-card__airline">
+                                    <div class="flight-booking-card__airline-name"><?= h($flightData->return_airline_name) ?></div>
+                                </div>
+                                <div class="flight-booking-card__route">
+                                    <div class="flight-booking-card__endpoint">
+                                        <div class="flight-booking-card__time"><?= h(date('H:i', strtotime($flightData->return_departure_time))) ?></div>
+                                        <div class="flight-booking-card__code"><?= h($flightData->return_departure_airport) ?></div>
+                                    </div>
+                                    <div class="flight-booking-card__timeline">
+                                        <div class="flight-booking-card__line">
+                                            <div class="flight-booking-card__dot"></div>
+                                            <div class="flight-booking-card__dot"></div>
+                                        </div>
+                                        <div class="flight-booking-card__stops">Direct</div>
+                                    </div>
+                                    <div class="flight-booking-card__endpoint flight-booking-card__endpoint--right">
+                                        <div class="flight-booking-card__time"><?= h(date('H:i', strtotime($flightData->return_arrival_time ?? $flightData->return_departure_time))) ?></div>
+                                        <div class="flight-booking-card__code"><?= h($flightData->return_arrival_airport) ?></div>
+                                    </div>
+                                </div>
+                                <div class="flight-booking-card__price">
+                                    <div class="flight-booking-card__price-amount">$<?= h(number_format($flightData->return_price ?? 0, 2)) ?></div>
+                                    <div class="flight-booking-card__price-label">per person</div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p style="color: #6b7280; margin: 0;">No flight legs are available to display.</p>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!empty($booking->booking_passengers)): ?>
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="margin: 0 0 0.75rem; font-size: 1rem; color: #374151;">Passengers</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+                        <?php foreach ($booking->booking_passengers as $i => $passenger): ?>
+                            <div style="border: 1px solid var(--color-border-light); border-radius: 8px; padding: 1rem;">
+                                <div style="font-weight: 700; margin-bottom: 0.4rem;">
+                                    <?= h(trim($passenger->first_name . ' ' . $passenger->last_name)) ?>
+                                    <span style="font-weight: 400; color: #9ca3af; font-size: 0.8rem; margin-left: 0.4rem;">Passenger <?= $i + 1 ?></span>
+                                </div>
+                                <div style="color: var(--color-muted); font-size: 0.875rem;">
+                                    <div><strong>Date of Birth:</strong> <?= h($passenger->date_of_birth) ?></div>
+                                    <div><strong>Gender:</strong> <?= h(ucfirst(str_replace('prefer not to say', 'Prefer not to say', $passenger->gender))) ?></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($booking->special_requests)): ?>
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="margin: 0 0 0.75rem; font-size: 1rem; color: #374151;">Special Requests</h3>
+                    <div style="background: var(--color-surface-alt); border-radius: 8px; padding: 1.25rem;">
+                        <?= $this->Text->autoParagraph(h($booking->special_requests)) ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endforeach; ?>
+
+    <!-- ── Hotel Bookings ─────────────────────────────────────────────────── -->
+    <?php foreach ($booking->hotel_bookings as $hotelBooking): ?>
+    <?php
+        $checkIn  = $hotelBooking->check_in_date  ?? null;
+        $checkOut = $hotelBooking->check_out_date ?? null;
+        $nights   = ($checkIn && $checkOut) ? $checkOut->diff($checkIn)->days : null;
+    ?>
+    <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+            <span style="font-size: 1.4rem;">🏨</span>
+            <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
+                Hotel Booking
+                <?php if ($hotelBooking->hasValue('hotel')): ?>
+                <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
+                    <?= h($hotelBooking->hotel->name) ?>
+                    <?php if ($nights !== null): ?>
+                        &nbsp;·&nbsp; <?= $nights ?> night<?= $nights !== 1 ? 's' : '' ?>
+                    <?php endif; ?>
+                </span>
+                <?php endif; ?>
+            </h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            <?php if ($hotelBooking->hasValue('hotel')): ?>
+            <div>
+                <div class="text-muted small">Hotel</div>
+                <div><?= h($hotelBooking->hotel->name) ?></div>
+                <div style="color: #6b7280; font-size: 0.875rem;"><?= h($hotelBooking->hotel->city) ?></div>
+            </div>
+            <?php endif; ?>
+            <div>
+                <div class="text-muted small">Check-in</div>
+                <div><?= $checkIn ? h($checkIn->format('d M Y')) : '—' ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Check-out</div>
+                <div><?= $checkOut ? h($checkOut->format('d M Y')) : '—' ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Room Type</div>
+                <div><?= h(ucfirst($hotelBooking->room_type ?? 'Not specified')) ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Total Price</div>
+                <div style="font-weight: 700; color: #059669;">$<?= number_format($hotelBooking->price ?? 0, 2) ?> AUD</div>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+
 </div>
+

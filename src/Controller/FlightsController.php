@@ -90,6 +90,7 @@ class FlightsController extends AppController
         return $return > $departure;
     }
 
+    // Admin actions
     public function index()
     {
         $this->requireAdmin();

@@ -8,6 +8,12 @@ use Cake\Http\Exception\ForbiddenException;
 /**
  * FlightBookings Controller
  *
+ * After the unified-bookings refactor, flight-booking submissions create:
+ *   1. A parent `bookings` record (contact info, status, passengers)
+ *   2. A child `flight_bookings` record (cabin type, trip type, pax count)
+ *   3. A `flight_booking_flights` snapshot record
+ *   4. `booking_passengers` records (now linked to bookings.id)
+ *
  * @property \App\Model\Table\FlightBookingsTable $FlightBookings
  */
 class FlightBookingsController extends AppController
@@ -16,108 +22,88 @@ class FlightBookingsController extends AppController
     {
         parent::initialize();
 
-        // Load Turnstile component for CAPTCHA
         $this->loadComponent('Turnstile');
 
         $this->Authentication->addUnauthenticatedActions(['add']);
     }
 
     /**
-     * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
+     * Index — deprecated. Redirect to Bookings index.
      */
     public function index()
     {
-        $this->requireAdmin();
-
-        $query = $this->FlightBookings
-            ->find()
-            ->contain(['Users', 'BookingPassengers', 'FlightBookingFlights']);
-
-        $search = $this->request->getQuery('search');
-        if (!empty($search)) {
-            $query = $query->where([
-                'OR' => [
-                    'Users.first_name LIKE' => '%' . $search . '%',
-                    'Users.last_name LIKE' => '%' . $search . '%',
-                    'Users.email LIKE' => '%' . $search . '%',
-                ]
-            ]);
-        }
-
-        $this->set('flightEnquiries', $this->paginate($query));
-        $this->set('flightBookings', $this->paginate($query));
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
     }
 
     /**
-     * View method — customer-facing view of their own enquiry.
-     *
-     * @param string|null $id FlightBooking id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function view($id = null)
-    {
-        $user = $this->request->getAttribute('identity');
-
-        $flightBooking = $this->FlightBookings->get($id, [
-            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
-        ]);
-
-        if (!$user || $flightBooking->user_id !== $user->id) {
-            throw new ForbiddenException('You are not authorised to view this enquiry.');
-        }
-
-        $this->set(compact('flightBooking'));
-    }
-
-    /**
-     * My Enquiries method — customer-facing list of their own enquiries.
-     *
-     * @return \Cake\Http\Response|null|void Renders view
-     */
-    public function myBookings()
-    {
-        $user = $this->request->getAttribute('identity');
-
-        $query = $this->FlightBookings
-            ->find()
-            ->where(['FlightBookings.user_id' => $user->id])
-            ->contain(['BookingPassengers', 'FlightBookingFlights']);
-
-        $this->set('flightBookings', $this->paginate($query));
-    }
-
-    /**
-     * Manage method
-     *
-     * @param string|null $id FlightBooking id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     * Manage — deprecated. Redirect to Bookings manage.
      */
     public function manage($id = null)
     {
         $this->requireAdmin();
+        if ($id) {
+            $flightBooking = $this->FlightBookings->get($id, ['contain' => ['Bookings']]);
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'manage', $flightBooking->booking->id]);
+        }
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+    }
 
-        $flightBooking = $this->FlightBookings->get($id, [
-            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
-        ]);
+    /**
+     * Update status — admin only.
+     */
+    public function updateStatus($id = null, $status = null)
+    {
+        $this->requireAdmin();
 
-        $this->set(compact('flightBooking'));
+        if (!in_array($status, ['pending', 'reviewing', 'booked', 'rejected'], true)) {
+            $this->Flash->error(__('Invalid status.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $flightBooking = $this->FlightBookings->get($id, ['contain' => ['Bookings']]);
+        $bookingsTable = $this->fetchTable('Bookings');
+
+        $flightBooking->booking->status = $status;
+
+        if ($bookingsTable->save($flightBooking->booking)) {
+            $this->Flash->success(__('Flight booking status has been updated.'));
+        } else {
+            $this->Flash->error(__('The status could not be updated. Please try again.'));
+        }
+
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+    }
+
+    /**
+     * Delete — admin only.
+     */
+    public function delete($id = null)
+    {
+        $this->request->allowMethod(['post', 'delete']);
+        $this->requireAdmin();
+
+        // Deleting the parent booking cascades to flight_bookings, passengers, etc.
+        $flightBooking = $this->FlightBookings->get($id, ['contain' => ['Bookings']]);
+        $bookingsTable = $this->fetchTable('Bookings');
+
+        if ($bookingsTable->delete($flightBooking->booking)) {
+            $this->Flash->success(__('The flight booking has been deleted.'));
+        } else {
+            $this->Flash->error(__('The flight booking could not be deleted. Please try again.'));
+        }
+
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
     }
 
     /**
      * Handles flight booking submission from session-stored flight selection.
      *
      * Flow:
-     *   1. Read flight selection from session (set during flight search)
-     *   2. Build a unified passenger list from POST data
-     *   3. Validate phone, passengers, and CAPTCHA — redirect back on any failure
-     *   4. Persist enquiry, flights, and passengers
-     *   5. Clear the session and redirect to confirmation
-     *
-     * @return \Cake\Http\Response|null|void Redirects on success or failure
+     *   1. Read flight selection from session
+     *   2. Build passenger list from POST
+     *   3. Validate phone, passengers, CAPTCHA
+     *   4. Persist parent booking → flight_booking → flights snapshot → passengers
+     *   5. Clear session and redirect to the unified Booking view
      */
     public function submitFromSession()
     {
@@ -134,129 +120,36 @@ class FlightBookingsController extends AppController
         $data       = $this->request->getData();
         $passengers = $this->buildPassengerList($data, (int)($selection['passengers'] ?? 1));
 
-        // Validate in order: phone → passengers → CAPTCHA.
-        // Phone is validated first as it is the most basic lead-traveller requirement.
         if ($error = $this->validatePhone($data['phone'] ?? '')) {
             $this->Flash->error($error);
-            $session->write('FlightBookingFormData', $data); // <-- add
+            $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
         if ($error = $this->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
             $this->Flash->error($error);
-            $session->write('FlightBookingFormData', $data); // <-- add
+            $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
         if (!$this->validateTurnstile($data['cf-turnstile-response'] ?? null)) {
             $this->Flash->error('CAPTCHA failed. Please try again.');
-            $session->write('FlightBookingFormData', $data); // <-- add
+            $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
-        $flightBookingId = $this->persistEnquiry($data, $selection, $passengers);
+        $bookingId = $this->persistBooking($data, $selection, $passengers);
 
-        if ($flightBookingId === null) {
+        if ($bookingId === null) {
             $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
         $session->delete('FlightSelection');
 
-        return $this->redirect(['action' => 'confirmation', $flightBookingId]);
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'confirmation', $bookingId]);
     }
 
-    /**
-     * Confirmation page — shown after a successful submission.
-     *
-     * Accessible by the submitting user or an admin. Guests are matched by
-     * user_id being null on both sides — confirmed enquiries without accounts
-     * should be accessed via a signed URL or token rather than this action.
-     *
-     * @param string|null $id FlightBooking id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function confirmation($id = null)
-    {
-        $user = $this->request->getAttribute('identity');
-
-        $flightBooking = $this->FlightBookings->get($id, [
-            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
-        ]);
-
-        if (!$user || ($user->roles !== 'admin' && $flightBooking->user_id !== $user->id)) {
-            throw new ForbiddenException('You are not authorised to view this enquiry.');
-        }
-
-        $this->set(compact('flightBooking'));
-    }
-
-    /**
-     * Update status method
-     *
-     * @param string|null $id FlightBooking id.
-     * @param string|null $status New status.
-     * @return \Cake\Http\Response|null|void Redirects to index.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function updateStatus($id = null, $status = null)
-    {
-        $this->requireAdmin();
-
-        if (!in_array($status, ['pending', 'reviewing', 'booked', 'rejected'], true)) {
-            $this->Flash->error(__('Invalid status.'));
-            return $this->redirect(['action' => 'index']);
-        }
-
-        $flightBooking         = $this->FlightBookings->get($id);
-        $flightBooking->status = $status;
-
-        if ($this->FlightBookings->save($flightBooking)) {
-            $this->Flash->success(__('Flight enquiry status has been updated.'));
-        } else {
-            $this->Flash->error(__('The flight booking status could not be updated. Please try again.'));
-        }
-
-        return $this->redirect(['action' => 'index']);
-    }
-
-    /**
-     * Delete method
-     *
-     * @param string|null $id FlightBooking id.
-     * @return \Cake\Http\Response|null Redirects to index.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function delete($id = null)
-    {
-        $this->request->allowMethod(['post', 'delete']);
-        $this->requireAdmin();
-
-        $flightBooking = $this->FlightBookings->get($id);
-
-        if ($this->FlightBookings->delete($flightBooking)) {
-            $this->Flash->success(__('The flight booking has been deleted.'));
-        } else {
-            $this->Flash->error(__('The flight booking could not be deleted. Please try again.'));
-        }
-
-        return $this->redirect(['action' => 'index']);
-    }
-
-    // =========================================================================
-    // Validation
-    // =========================================================================
-
-    /**
-     * Validates the lead traveller's phone number.
-     *
-     * The format rule is also defined on FlightBookingsTable, but we validate
-     * here first so we can give the user an immediate, human-readable flash
-     * message rather than relying on entity errors being bubbled up.
-     *
-     * @return string|null Error message on failure, null on success.
-     */
     private function validatePhone(string $phone): ?string
     {
         $phone = trim($phone);
@@ -265,12 +158,8 @@ class FlightBookingsController extends AppController
             return 'Lead traveller: phone number is required.';
         }
 
-        // Strip internal whitespace before matching — users commonly type
-        // numbers with spaces (e.g. "04xx xxx xxx").
         $clean = preg_replace('/\s+/', '', $phone);
 
-        // Original regex used [2-4,7-8] which included a literal comma.
-        // Corrected to [2-478] to match only the intended digit ranges.
         if (!preg_match('/^0[2-478][0-9]{8}$/', $clean)) {
             return 'Phone number must be a valid Australian number (10 digits starting with 02–04, 07–08).';
         }
@@ -278,17 +167,6 @@ class FlightBookingsController extends AppController
         return null;
     }
 
-    /**
-     * Validates the full passenger list against the required passenger count.
-     *
-     * Each passenger must have all four fields (first name, last name, date of
-     * birth, gender) if any field is filled. Entirely blank rows are ignored —
-     * they indicate the form rendered extra passenger slots that were not used.
-     *
-     * @param array $passengers Pre-built list from buildPassengerList().
-     * @param int   $required   Number of passengers from the flight selection.
-     * @return string|null Error message on failure, null on success.
-     */
     private function validatePassengers(array $passengers, int $required): ?string
     {
         $complete = 0;
@@ -297,13 +175,11 @@ class FlightBookingsController extends AppController
             $filled = array_filter(array_map('trim', $p));
             $num    = $index + 1;
 
-            // Skip entirely blank rows — these are unused extra passenger slots
             if (empty($filled)) {
                 continue;
             }
 
-            $fields = ['first_name', 'last_name', 'date_of_birth', 'gender'];
-            foreach ($fields as $field) {
+            foreach (['first_name', 'last_name', 'date_of_birth', 'gender'] as $field) {
                 if (empty(trim($p[$field] ?? ''))) {
                     $label = ucfirst(str_replace('_', ' ', $field));
                     return "Passenger {$num}: {$label} is required when any field is filled.";
@@ -321,16 +197,6 @@ class FlightBookingsController extends AppController
         return null;
     }
 
-    /**
-     * Validates the Cloudflare Turnstile CAPTCHA token.
-     *
-     * Returns true without hitting the API when no token is present — the
-     * Turnstile widget may not load for users with aggressive ad blockers, so
-     * we treat an absent token as a soft pass rather than a hard block.
-     * Tighten this if abuse becomes a problem.
-     *
-     * @return bool True on success or absent token, false on explicit failure.
-     */
     private function validateTurnstile(?string $token): bool
     {
         if (empty($token)) {
@@ -347,24 +213,7 @@ class FlightBookingsController extends AppController
         return true;
     }
 
-    // =========================================================================
     // Data building
-    // =========================================================================
-
-    /**
-     * Builds a flat, uniform list of passenger arrays from raw POST data.
-     *
-     * Index 0 is always the lead traveller (taken from top-level POST fields).
-     * Additional passengers come from the nested `passengers` array in POST.
-     *
-     * Building this once and passing it through validation → persistence avoids
-     * the duplication that existed in the original code, where the same array
-     * was constructed separately in the validation block and in saveBookingPassengers().
-     *
-     * @param array $data        Raw POST data.
-     * @param int   $numPassengers Total passenger count from the flight selection.
-     * @return array Uniform list of passenger arrays.
-     */
     private function buildPassengerList(array $data, int $numPassengers): array
     {
         $passengers = [[
@@ -389,71 +238,68 @@ class FlightBookingsController extends AppController
         return $passengers;
     }
 
-    // =========================================================================
-    // Persistence
-    // =========================================================================
-
     /**
-     * Saves the enquiry, its flights, and its passengers in sequence.
+     * Creates the unified booking hierarchy:
+     *   bookings → flight_bookings → flight_booking_flights + booking_passengers
      *
-     * Kept as a single method so submitFromSession() doesn't need to know the
-     * order of operations or handle mid-save failures itself. Each sub-step
-     * sets its own flash message on failure so the user gets a specific error.
-     *
-     * @param array $data       Raw POST data.
-     * @param array $selection  Flight selection from session.
-     * @param array $passengers Pre-built, pre-validated passenger list.
-     * @return int|null New enquiry ID on success, null on any failure.
+     * @return int|null The new parent booking id on success, null on failure.
      */
-    private function persistEnquiry(array $data, array $selection, array $passengers): ?int
+    private function persistBooking(array $data, array $selection, array $passengers): ?int
     {
+        $bookingsTable      = $this->fetchTable('Bookings');
         $flightBookingsTable = $this->fetchTable('FlightBookings');
-        $user                 = $this->request->getAttribute('identity');
+        $user               = $this->request->getAttribute('identity');
 
-        $flightBooking = $flightBookingsTable->newEntity([
-            'user_id'              => $user?->id,
-            'first_name'           => $data['first_name'],
-            'last_name'            => $data['last_name'],
-            'email'                => $data['email'],
-            // phone was previously validated and then discarded — it is now
-            // persisted so staff can contact the lead traveller directly.
-            'phone'                => $data['phone'] ?? null,
-            'cabin_type'           => $selection['seat_type'] ?? 'economy',
-            'trip_type'            => $selection['trip_type'],
-            'number_of_passengers' => (int)$selection['passengers'],
-            'status'               => 'pending',
-            'special_requests'     => $data['special_requests'] ?? null,
-            'date'                 => date('Y-m-d H:i:s'),
+        // 1. Create parent booking record
+        $booking = $bookingsTable->newEntity([
+            'user_id'          => $user?->id,
+            'first_name'       => $data['first_name'],
+            'last_name'        => $data['last_name'],
+            'email'            => $data['email'],
+            'phone'            => $data['phone'] ?? null,
+            'status'           => 'pending',
+            'special_requests' => $data['special_requests'] ?? null,
+            'date'             => date('Y-m-d H:i:s'),
         ]);
 
-        if (!$flightBookingsTable->save($flightBooking)) {
-            $this->Flash->error('Unable to save enquiry. Please try again.');
+        if (!$bookingsTable->save($booking)) {
+            $this->Flash->error('Unable to save booking. Please try again.');
             return null;
         }
 
-        $this->saveEnquiryFlights($flightBooking->id, $selection);
+        // 2. Create child flight_bookings record
+        $flightBooking = $flightBookingsTable->newEntity([
+            'booking_id'           => $booking->id,
+            'cabin_type'           => $selection['seat_type'] ?? 'economy',
+            'trip_type'            => $selection['trip_type'],
+            'number_of_passengers' => (int)$selection['passengers'],
+        ]);
 
+        if (!$flightBookingsTable->save($flightBooking)) {
+            $this->Flash->error('Unable to save flight booking details. Please try again.');
+            // Roll back parent
+            $bookingsTable->delete($booking);
+            return null;
+        }
+
+        // 3. Snapshot selected flights onto the flight_booking
+        $this->saveFlightSnapshot($flightBooking->id, $selection);
+
+        // 4. Save passengers against the parent booking
         try {
-            $this->saveBookingPassengers($flightBooking->id, $passengers);
+            $this->saveBookingPassengers($booking->id, $passengers);
         } catch (\Exception $e) {
             $this->Flash->error($e->getMessage());
             return null;
         }
 
-        return $flightBooking->id;
+        return $booking->id;
     }
 
     /**
-     * Saves outbound (and optionally return) flight details against the enquiry.
-     *
-     * Flight data is snapshotted onto the FlightBookingFlights record rather than
-     * just storing the flight ID, so the enquiry remains accurate even if the
-     * Flights table is updated or the flight is removed later.
-     *
-     * @param int   $flightBookingId The saved enquiry ID.
-     * @param array $selection       Flight selection from session.
+     * Snapshots outbound (and optionally return) flight data onto flight_booking_flights.
      */
-    private function saveEnquiryFlights(int $flightBookingId, array $selection): void
+    private function saveFlightSnapshot(int $flightBookingId, array $selection): void
     {
         $flightBookingFlights = $this->fetchTable('FlightBookingFlights');
         $flights              = $this->fetchTable('Flights');
@@ -499,28 +345,21 @@ class FlightBookingsController extends AppController
     }
 
     /**
-     * Saves all passengers against the enquiry.
+     * Saves passengers against the parent booking_id.
      *
-     * Receives the pre-built, pre-validated passenger list from buildPassengerList()
-     * rather than re-building it from raw POST data, avoiding the duplication
-     * present in the original code.
-     *
-     * @param int   $flightBookingId The saved enquiry ID.
-     * @param array $passengers      Pre-built passenger list.
-     * @throws \Exception On entity-level validation failure with a formatted message.
+     * @throws \Exception On validation failure.
      */
-    private function saveBookingPassengers(int $flightBookingId, array $passengers): void
+    private function saveBookingPassengers(int $bookingId, array $passengers): void
     {
         $passengersTable = $this->fetchTable('BookingPassengers');
 
         foreach ($passengers as $index => $p) {
-            // Skip completely blank rows — unused extra passenger form slots
             if (empty($p['first_name']) && empty($p['last_name'])) {
                 continue;
             }
 
             $passenger = $passengersTable->newEntity([
-                'booking_id'    => $flightBookingId,
+                'booking_id'    => $bookingId,
                 'first_name'    => $p['first_name'],
                 'last_name'     => $p['last_name'],
                 'date_of_birth' => $p['date_of_birth'] ?? null,
@@ -535,14 +374,6 @@ class FlightBookingsController extends AppController
         }
     }
 
-    /**
-     * Formats a nested CakePHP entity error array into a single readable string.
-     *
-     * Only the first error per field is included to keep messages concise.
-     *
-     * @param array $errors Nested error array from entity->getErrors().
-     * @return string Comma-separated "Field: message" pairs.
-     */
     private function formatValidationErrors(array $errors): string
     {
         $messages = [];
