@@ -313,7 +313,16 @@ class PackagesController extends AppController
 
         $this->response = $this->response->withType('application/json');
         $this->response->getBody()->write(json_encode($results));
-        return $this->response;
+    return $this->response;
+    }
+
+    public function gallery()
+    {
+        $packages = $this->Packages->find()
+            ->contain(['PackageFlights', 'PackageHotels', 'PackageItems'])
+            ->all();
+
+        $this->set(compact('packages'));
     }
 
     // ── AJAX: search hotels ────────────────────────────────────────────────
@@ -402,4 +411,16 @@ class PackagesController extends AppController
         $this->response->getBody()->write(json_encode($results));
         return $this->response;
     }
+<<<<<<< src/Controller/PackagesController.php
+=======
+
+    public function gallery()
+    {
+        $packages = $this->Packages->find()
+            ->contain(['PackageFlights', 'PackageHotels', 'PackageItems'])
+            ->all();
+
+        $this->set(compact('packages'));
+    }
+>>>>>>> src/Controller/PackagesController.php
 }

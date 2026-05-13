@@ -49,6 +49,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                         <!-- Hidden inputs for form submission -->
                         <input type="hidden" name="trip_type" id="trip_type_hidden" value="<?= h($query['trip_type'] ?? 'return') ?>">
                         <input type="hidden" name="passengers" id="passengers_hidden" value="<?= h($query['passengers'] ?? '1') ?>">
+                        <input type="hidden" name="senior" id="senior_hidden" value="0">
                         <input type="hidden" name="children" id="children_hidden" value="0">
                         <input type="hidden" name="infants" id="infants_hidden" value="0">
                         <input type="hidden" name="seat_type" id="seat_type_hidden" value="<?= h($query['seat_type'] ?? 'ECONOMY') ?>">
@@ -86,6 +87,17 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                                                 <button type="button" class="fs-step-btn" data-target="adults" data-action="dec">−</button>
                                                 <span class="fs-step-val" id="val-adults">1</span>
                                                 <button type="button" class="fs-step-btn fs-step-btn--add" data-target="adults" data-action="inc">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="fs-pax-row">
+                                            <div>
+                                                <div class="fs-pax-label">Senior</div>
+                                                <div class="fs-pax-sublabel">Aged 65+</div>
+                                            </div>
+                                            <div class="fs-stepper">
+                                                <button type="button" class="fs-step-btn" data-target="senior" data-action="dec">−</button>
+                                                <span class="fs-step-val" id="val-senior">0</span>
+                                                <button type="button" class="fs-step-btn fs-step-btn--add" data-target="senior" data-action="inc">+</button>
                                             </div>
                                         </div>
                                         <div class="fs-pax-row">
@@ -299,7 +311,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
         <div style="text-align: center; margin-top: 2.5rem;">
             <?= $this->Html->link(
                 'View All Packages →',
-                ['controller' => 'Packages', 'action' => 'index'],
+                ['controller' => 'Packages', 'action' => 'gallery'],
                 ['style' => 'display: inline-block; background: white; color: #0B1F3B; border: 2px solid #667eea; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s;']
             ) ?>
         </div>
