@@ -733,7 +733,7 @@ function flightHtml(f, mode) {
                 <div class="pke-result-meta">${meta}</div>
             </div>
             <span class="pke-result-price">${price}</span>
-            <button type="button" class="pke-btn-add ${added?'added':''}" data-action="add-flight" data-id="${f.id}"
+            <button class="pke-btn-add ${added?'added':''}" data-action="add-flight" data-id="${f.id}"
                 ${added?'disabled':''}>
                 ${added ? '✓ Added' : '+ Add'}
             </button>
@@ -746,7 +746,7 @@ function flightHtml(f, mode) {
                 <div class="pke-sel-meta">${meta}</div>
             </div>
             <span class="pke-sel-price">${price}</span>
-            <button type="button" class="pke-btn-remove" data-action="remove-flight" data-id="${f.id}">✕</button>
+            <button class="pke-btn-remove" data-action="remove-flight" data-id="${f.id}">✕</button>
         </div>`;
     }
 }
@@ -933,7 +933,7 @@ document.querySelector('.pkg-editor').addEventListener('click', function(e) {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
-    document.querySelector(`#fl-results [data-action="add-flight"][data-id="${id}"]`);
+    const id = parseInt(btn.dataset.id, 10);
 
     if (action === 'add-flight') {
         // Find the flight data from the last search results
@@ -956,18 +956,9 @@ document.querySelector('.pkg-editor').addEventListener('click', function(e) {
     if (action === 'remove-flight') {
         state.flights.delete(id);
         renderFlightSelected();
+        // Un-mark in results if visible
         const btn2 = document.querySelector(`#fl-results [data-action="add-flight"][data-id="${id}"]`);
-        if (btn2) { 
-            btn2.textContent = '+ Add'; 
-            btn2.classList.remove('added'); 
-            btn2.disabled = false;
-        } else {
-            const cachedResults = Object.values(_flightCache);
-            if (cachedResults.length) {
-                document.getElementById('fl-results').innerHTML = 
-                    cachedResults.map(f => flightHtml(f, 'result')).join('');
-            }
-        }
+        if (btn2) { btn2.textContent = '+ Add'; btn2.classList.remove('added'); btn2.disabled = false; }
         syncInputs();
     }
 
