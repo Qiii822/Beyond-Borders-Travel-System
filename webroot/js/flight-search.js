@@ -186,28 +186,32 @@
     // ── Passengers
     const ddPax          = $('dd-pax');
     const paxHidden      = $('passengers_hidden');
+    const seniorHidden   = $('senior_hidden');
     const childrenHidden = $('children_hidden');
     const infantsHidden  = $('infants_hidden');
     const paxLabel       = $('dd-pax-label');
 
     const paxState = {
         adults:   parseInt(paxHidden ? paxHidden.value : '1', 10) || 1,
+        senior:   parseInt(seniorHidden ? seniorHidden.value : '0', 10) || 0,
         children: 0,
         infants:  0,
     };
 
-    const paxMin = { adults: 1, children: 0, infants: 0 };
-    const paxMax = { adults: 9, children: 8, infants: 1 };
+    const paxMin = { adults: 1, senior: 0, children: 0, infants: 0 };
+    const paxMax = { adults: 9, senior: 8, children: 8, infants: 1 };
 
     const updatePaxDisplay = () => {
         if ($('val-adults'))   $('val-adults').textContent   = paxState.adults;
+        if ($('val-senior'))   $('val-senior').textContent   = paxState.senior;
         if ($('val-children')) $('val-children').textContent = paxState.children;
         if ($('val-infants'))  $('val-infants').textContent  = paxState.infants;
 
-        const total = paxState.adults + paxState.children + paxState.infants;
+        const total = paxState.adults + paxState.senior + paxState.children + paxState.infants;
         if (paxLabel) paxLabel.textContent = `${total} passenger${total !== 1 ? 's' : ''}`;
 
-        if (paxHidden)      paxHidden.value     = paxState.adults;
+        if (paxHidden)      paxHidden.value      = paxState.adults;
+        if (seniorHidden)   seniorHidden.value   = paxState.senior;
         if (childrenHidden) childrenHidden.value = paxState.children;
         if (infantsHidden)  infantsHidden.value  = paxState.infants;
 
