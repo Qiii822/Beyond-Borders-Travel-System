@@ -109,8 +109,7 @@
                             <td><?= h($booking->date) ?></td>
                             <td><?= h($booking->created) ?></td>
                             <td style="text-align: right;">
-                                <?= $this->Html->link('View', ['action' => 'view', $booking->id], ['class' => 'btn-action btn-action-view']) ?>
-                                <?= $this->Html->link('Manage', ['action' => 'manage', $booking->id], ['class' => 'btn-action btn-action-edit']) ?>
+                                <?= $this->Html->link('Manage', ['action' => 'manage', $booking->id], ['class' => 'btn-action btn-action-view']) ?>
                                 <?= $this->Form->postLink('Delete', ['action' => 'delete', $booking->id], [
                                     'confirm' => 'Are you sure you want to delete this booking?',
                                     'class' => 'btn-action btn-action-danger',

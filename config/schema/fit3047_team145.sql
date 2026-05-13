@@ -229,7 +229,7 @@ CREATE TABLE IF NOT EXISTS `bookings` (
   `last_name` varchar(50) NOT NULL,
   `email` varchar(254) NOT NULL,
   `phone` varchar(20) NOT NULL,
-  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
+  `status` enum('unpaid','paid') NOT NULL DEFAULT 'unpaid',
   `special_requests` text DEFAULT NULL,
   `date` datetime NOT NULL,
   `created` datetime DEFAULT current_timestamp(),

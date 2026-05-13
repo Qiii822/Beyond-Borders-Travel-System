@@ -5601,12 +5601,12 @@ INSERT INTO `flights` (`id`, `airline_id`, `departure_airport_id`, `arrival_airp
 
 -- BOOKINGS
 INSERT INTO `bookings` (`id`, `user_id`, `first_name`, `last_name`, `email`, `phone`, `status`, `special_requests`, `date`, `created`, `modified`) VALUES
-(1, 1, 'John',    'Doe',      'testuser123@gmail.com',    '0444444444', 'pending',   'Trip away!',                    '2026-04-23 00:22:49', '2026-04-23 00:22:49', '2026-04-23 00:22:49'),
-(2, 1, 'John',    'Doe',      'testuser123@gmail.com',    '0444444444', 'booked',    NULL,                            '2026-04-23 00:22:49', '2026-04-23 00:22:49', '2026-04-23 00:22:49'),
-(3, 3, 'James',   'Nguyen',   'james.nguyen@email.com',   '0412345678', 'pending',   'High floor room preferred.',    '2026-05-01 09:00:00', '2026-05-01 09:00:00', '2026-05-01 09:00:00'),
-(4, 4, 'Sarah',   'Mitchell', 'sarah.mitchell@email.com', '0423456789', 'reviewing', 'Early check-in requested.',     '2026-05-02 11:00:00', '2026-05-02 11:00:00', '2026-05-02 11:00:00'),
-(5, 5, 'David',   'Chen',     'david.chen@email.com',     '0434567890', 'pending',   NULL,                            '2026-05-03 08:00:00', '2026-05-03 08:00:00', '2026-05-03 08:00:00'),
-(6, 6, 'Michael', 'Patel',    'michael.patel@email.com',  '0456789012', 'pending',   'Anniversary, flowers please.',  '2026-05-04 10:00:00', '2026-05-04 10:00:00', '2026-05-04 10:00:00');
+(1, 1, 'John',    'Doe',      'testuser123@gmail.com',    '0444444444', 'paid',   'Trip away!',                    '2026-04-23 00:22:49', '2026-04-23 00:22:49', '2026-04-23 00:22:49'),
+(2, 1, 'John',    'Doe',      'testuser123@gmail.com',    '0444444444', 'paid',    NULL,                            '2026-04-23 00:22:49', '2026-04-23 00:22:49', '2026-04-23 00:22:49'),
+(3, 3, 'James',   'Nguyen',   'james.nguyen@email.com',   '0412345678', 'paid',   'High floor room preferred.',    '2026-05-01 09:00:00', '2026-05-01 09:00:00', '2026-05-01 09:00:00'),
+(4, 4, 'Sarah',   'Mitchell', 'sarah.mitchell@email.com', '0423456789', 'paid', 'Early check-in requested.',     '2026-05-02 11:00:00', '2026-05-02 11:00:00', '2026-05-02 11:00:00'),
+(5, 5, 'David',   'Chen',     'david.chen@email.com',     '0434567890', 'paid',   NULL,                            '2026-05-03 08:00:00', '2026-05-03 08:00:00', '2026-05-03 08:00:00'),
+(6, 6, 'Michael', 'Patel',    'michael.patel@email.com',  '0456789012', 'paid',   'Anniversary, flowers please.',  '2026-05-04 10:00:00', '2026-05-04 10:00:00', '2026-05-04 10:00:00');
 
 -- BOOKING PASSENGERS
 INSERT INTO `booking_passengers` (`id`, `booking_id`, `first_name`, `last_name`, `date_of_birth`, `gender`, `created`) VALUES

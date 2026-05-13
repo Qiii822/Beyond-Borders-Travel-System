@@ -185,7 +185,7 @@ class BookingsController extends AppController
     {
         $this->requireAdmin();
 
-        if (!in_array($status, ['pending', 'reviewing', 'booked', 'rejected'], true)) {
+        if (!in_array($status, ['paid', 'unpaid'], true)) {
             $this->Flash->error(__('Invalid status.'));
             return $this->redirect(['action' => 'index']);
         }
