@@ -22,10 +22,8 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
             <div>
                 <?php
                     $statusClasses = [
-                        'pending'   => 'status-pending',
-                        'reviewing' => 'status-reviewing',
-                        'booked'    => 'status-handled',
-                        'rejected'  => 'status-rejected',
+                        'paid'   => 'status-handled',
+                        'unpaid' => 'status-pending',
                     ];
                     $statusClass = $statusClasses[$booking->status] ?? 'status-pending';
                 ?>
@@ -72,7 +70,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
                 <?= $this->Form->control('last_name', ['label' => 'Last Name', 'class' => 'form-control']) ?>
                 <?= $this->Form->control('email', ['label' => 'Email', 'type' => 'email', 'class' => 'form-control']) ?>
                 <?= $this->Form->control('phone', ['label' => 'Phone', 'class' => 'form-control']) ?>
-                <?= $this->Form->control('status', ['label' => 'Status', 'options' => ['pending' => 'Pending', 'reviewing' => 'Reviewing', 'booked' => 'Booked', 'rejected' => 'Rejected'], 'class' => 'form-control']) ?>
+                <?= $this->Form->control('status', ['label' => 'Status', 'options' => ['unpaid' => 'Unpaid', 'paid' => 'Paid'], 'class' => 'form-control']) ?>
             </div>
             <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
                 <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
@@ -361,17 +359,11 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Actions</h2>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <?php if ($booking->status !== 'reviewing'): ?>
-                <?= $this->Html->link('Mark as Reviewing', ['action' => 'updateStatus', $booking->id, 'reviewing'], ['class' => 'btn-action btn-action-mark-reviewing']) ?>
+            <?php if ($booking->status !== 'paid'): ?>
+                <?= $this->Html->link('Mark as Paid', ['action' => 'updateStatus', $booking->id, 'paid'], ['class' => 'btn-action btn-action-mark-booked']) ?>
             <?php endif; ?>
-            <?php if ($booking->status !== 'booked'): ?>
-                <?= $this->Html->link('Mark as Booked', ['action' => 'updateStatus', $booking->id, 'booked'], ['class' => 'btn-action btn-action-mark-booked']) ?>
-            <?php endif; ?>
-            <?php if ($booking->status !== 'rejected'): ?>
-                <?= $this->Html->link('Mark as Rejected', ['action' => 'updateStatus', $booking->id, 'rejected'], ['class' => 'btn-action btn-action-mark-rejected']) ?>
-            <?php endif; ?>
-            <?php if ($booking->status !== 'pending'): ?>
-                <?= $this->Html->link('Mark as Pending', ['action' => 'updateStatus', $booking->id, 'pending'], ['class' => 'btn-action btn-action-mark-pending']) ?>
+            <?php if ($booking->status !== 'unpaid'): ?>
+                <?= $this->Html->link('Mark as Unpaid', ['action' => 'updateStatus', $booking->id, 'unpaid'], ['class' => 'btn-action btn-action-mark-pending']) ?>
             <?php endif; ?>
             <?= $this->Form->postLink('Delete Booking', ['action' => 'delete', $booking->id], [
                 'confirm' => 'Are you sure you want to delete this booking? This will also delete all associated child bookings.',
