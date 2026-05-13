@@ -172,7 +172,8 @@ CREATE TABLE IF NOT EXISTS `packages` (
   `description` text,
   `base_price` decimal(10,2) NOT NULL,
   `created` datetime DEFAULT current_timestamp(),
-  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `image_path` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -349,7 +350,7 @@ ALTER TABLE `flight_booking_flights`
 ALTER TABLE `hotels`
   ADD PRIMARY KEY (`id`),
   ADD KEY `country_id` (`country_id`);
- 
+
 ALTER TABLE `hotel_bookings`
   ADD PRIMARY KEY (`id`),
   ADD KEY `booking_id` (`booking_id`),

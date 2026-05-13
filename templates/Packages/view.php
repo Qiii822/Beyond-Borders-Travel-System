@@ -42,9 +42,15 @@
             </div>
 
             <div class="pkg-hero__image-card">
-                <div class="pkg-image-placeholder">
-                    <span>Photo coming soon</span>
-                </div>
+                <?php if (!empty($package->image_path)): ?>
+                    <img src="<?= $this->Url->build('/' . h($package->image_path)) ?>"
+                         alt="<?= h($package->name) ?>"
+                         style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+                <?php else: ?>
+                    <div class="pkg-image-placeholder">
+                        <span>Photo coming soon</span>
+                    </div>
+                <?php endif; ?>
             </div>
 
         </div>
