@@ -10,6 +10,13 @@ namespace App\Controller;
  */
 class PackagesController extends AppController
 {
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->Authentication->allowUnauthenticated(['view']);
+    }
+
     /**
      * Index method
      *
