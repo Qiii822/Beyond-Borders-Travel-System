@@ -379,4 +379,13 @@ class PackagesController extends AppController
         $this->response->getBody()->write(json_encode($results));
         return $this->response;
     }
+
+    public function gallery()
+    {
+        $packages = $this->Packages->find()
+            ->contain(['PackageFlights', 'PackageHotels', 'PackageItems'])
+            ->all();
+
+        $this->set(compact('packages'));
+    }
 }
