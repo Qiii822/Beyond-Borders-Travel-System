@@ -276,7 +276,7 @@ class BookingsController extends AppController
     }
 
     /**
-     * Create a package booking and redirect to confirmation.
+     * Create a package booking and redirect to Stripe payment.
      */
     private function _submitPackageBooking($formData)
     {
@@ -288,6 +288,7 @@ class BookingsController extends AppController
             ->contain([
                 'PackageFlights' => ['Flights'],
                 'PackageHotels' => ['Hotels'],
+                'PackageItems' => ['Items'],
             ])
             ->where(['Packages.id' => $packageSelection['package_id']])
             ->first();
@@ -357,8 +358,29 @@ class BookingsController extends AppController
         });
 
         $session->delete('PackageSelection');
-        $this->Flash->success('Package booking created successfully!');
-        return $this->redirect(['action' => 'confirmation', $booking->id]);
+
+        // Redirect to Stripe Checkout
+        $passengers = (int)($formData['passengers'] ?? 1);
+        $packageData = [
+            'id' => $package->id,
+            'name' => $package->name,
+            'base_price' => $package->base_price,
+        ];
+
+        $checkoutUrl = $this->Payment->createPackageCheckoutSession(
+            $booking->id,
+            $packageData,
+            $passengers,
+            $formData['email'] ?? null
+        );
+
+        if ($checkoutUrl) {
+            return $this->redirect($checkoutUrl);
+        }
+
+        // Stripe failed — fall back to confirmation so the booking isn't lost
+        $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
+        return $this->redirect(['action' => 'view', $booking->id]);
     }
 
     /**
