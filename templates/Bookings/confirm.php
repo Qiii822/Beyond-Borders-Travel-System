@@ -259,15 +259,54 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
         <?php endif; ?>
 
         <!-- ═══════════════ ADD MISSING COMPONENT ═══════════════ -->
-        <?php if (!$hasFlight && $hasHotel): ?>
+        <?php $hasConflict = $hasPackage && ($hasFlight || $hasHotel); ?>
+        <?php if (!$hasConflict && !$hasFlight && $hasHotel): ?>
             <div style="background: var(--color-info-bg); border: 1px solid var(--color-info-border); color: var(--color-info-text); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                 <span><strong>Need a flight too?</strong> Keep your hotel and add flights before submitting.</span>
                 <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search']) ?>" class="primary-btn" style="padding: 7px 16px; font-size: 0.875rem;">Search Flights</a>
             </div>
-        <?php elseif ($hasFlight && !$hasHotel): ?>
+        <?php elseif (!$hasConflict && $hasFlight && !$hasHotel): ?>
             <div style="background: var(--color-info-bg); border: 1px solid var(--color-info-border); color: var(--color-info-text); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                 <span><strong>Need a hotel too?</strong> Keep your flights and add accommodation before submitting.</span>
                 <a href="<?= $this->Url->build(['controller' => 'Hotels', 'action' => 'search']) ?>" class="primary-btn" style="padding: 7px 16px; font-size: 0.875rem;">Search Hotels</a>
+            </div>
+        <?php endif; ?>
+
+        <!-- ═══════════════ CONFLICT WARNING ═══════════════ -->
+        <?php if ($hasConflict): ?>
+            <div style="background: var(--color-danger-bg, #fef2f2); border: 1px solid var(--color-danger-border, #fca5a5); color: var(--color-danger-text, #991b1b); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+                <div style="font-weight: 600; margin-bottom: 0.4rem;">⚠ Packages cannot be booked alongside individual flights or hotels.</div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.75rem;">Please remove your package, or remove your individual flight/hotel, before continuing.</div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <?= $this->Form->postLink(
+                        'Remove package',
+                        ['controller' => 'Bookings', 'action' => 'removeSelection', 'package'],
+                        [
+                            'class'   => 'btn-action btn-action-delete',
+                            'confirm' => 'Remove the package and keep your individual selections?',
+                        ]
+                    ) ?>
+                    <?php if ($hasFlight): ?>
+                        <?= $this->Form->postLink(
+                            'Remove flight',
+                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'flight'],
+                            [
+                                'class'   => 'btn-action btn-action-delete',
+                                'confirm' => 'Remove the flight and keep your package?',
+                            ]
+                        ) ?>
+                    <?php endif; ?>
+                    <?php if ($hasHotel): ?>
+                        <?= $this->Form->postLink(
+                            'Remove hotel',
+                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'hotel'],
+                            [
+                                'class'   => 'btn-action btn-action-delete',
+                                'confirm' => 'Remove the hotel and keep your package?',
+                            ]
+                        ) ?>
+                    <?php endif; ?>
+                </div>
             </div>
         <?php endif; ?>
 
@@ -309,10 +348,18 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
             <div class="confirm-total__right">
                 <div class="confirm-total__actions">
                     <a href="<?= $backUrl ?>" class="confirm-total__btn">← Back</a>
-                    <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'information']) ?>"
-                       class="confirm-total__btn confirm-total__btn--primary">
-                        Continue to Information
-                    </a>
+                    <?php if (!$hasConflict): ?>
+                        <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'information']) ?>"
+                           class="confirm-total__btn confirm-total__btn--primary">
+                            Continue to Information
+                        </a>
+                    <?php else: ?>
+                        <button class="confirm-total__btn confirm-total__btn--primary" disabled
+                                title="Resolve the conflict above before continuing."
+                                style="opacity: 0.45; cursor: not-allowed;">
+                            Continue to Information
+                        </button>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

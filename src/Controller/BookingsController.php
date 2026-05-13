@@ -447,7 +447,7 @@ class BookingsController extends AppController
         $packageId       = $this->request->getQuery('package_id');
 
         // Handle package booking from Packages/view
-        if ($packageId && !$flightSelection && !$hotelSelection) {
+        if ($packageId) {
             $session->write('PackageSelection', ['package_id' => $packageId]);
         }
 
@@ -577,6 +577,12 @@ class BookingsController extends AppController
         if (!$flightSelection && !$hotelSelection && !$packageSelection) {
             $this->Flash->error('No booking selection found. Please start again.');
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
+        // Catches users who navigate directly to /bookings/information to bypass the confirm screen.
+        if ($packageSelection && ($flightSelection || $hotelSelection)) {
+            $this->Flash->error('Packages cannot be booked alongside individual flights or hotels. Please remove the conflicting item before continuing.');
+            return $this->redirect(['action' => 'confirm']);
         }
 
         // Load flight data if flight is selected
