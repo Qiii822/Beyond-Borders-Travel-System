@@ -35,6 +35,7 @@ class Package extends Entity
         'name' => true,
         'description' => true,
         'base_price' => true,
+        'image_path' => true,
         'created' => true,
         'modified' => true,
         'booking_packages' => true,
