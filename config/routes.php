@@ -49,6 +49,11 @@ return function (RouteBuilder $routes): void {
      */
     $routes->setRouteClass(DashedRoute::class);
 
+    $routes->get('/packages/search-flights', ['controller' => 'Packages', 'action' => 'searchFlights'], 'packages:searchFlights');
+    $routes->get('/packages/search-hotels',  ['controller' => 'Packages', 'action' => 'searchHotels'],  'packages:searchHotels');
+    $routes->get('/packages/search-items',   ['controller' => 'Packages', 'action' => 'searchItems'],   'packages:searchItems');
+
+
     $routes->scope('/', function (RouteBuilder $builder): void {
         /*
          * Here, we are connecting '/' (base path) to a controller called 'Pages',
