@@ -16,7 +16,7 @@ class PackagesController extends AppController
         $this->Authentication->allowUnauthenticated(['view']);
     }
 
-    // ── Index ──────────────────────────────────────────────────────────────
+    // Index──
 
     public function index()
     {
@@ -25,7 +25,7 @@ class PackagesController extends AppController
         $this->set(compact('packages'));
     }
 
-    // ── View ───────────────────────────────────────────────────────────────
+    // View───
 
     public function view($id = null)
     {
@@ -37,7 +37,7 @@ class PackagesController extends AppController
         $this->set(compact('package'));
     }
 
-    // ── Add ────────────────────────────────────────────────────────────────
+    // Add────
 
     public function add()
     {
@@ -53,17 +53,7 @@ class PackagesController extends AppController
             ]);
 
             // Handle image upload
-            $imageFile = $this->request->getUploadedFile('image_path');
-            if ($imageFile && $imageFile->getError() === UPLOAD_ERR_OK) {
-                $uploadDir = WWW_ROOT . 'uploads' . DS . 'packages' . DS;
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
-                }
-                $ext = strtolower(pathinfo($imageFile->getClientFilename(), PATHINFO_EXTENSION));
-                $filename = uniqid('pkg_') . '.' . $ext;
-                $imageFile->moveTo($uploadDir . $filename);
-                $package->image_path = 'uploads/packages/' . $filename;
-            }
+            $this->handleImageUpload($package);
 
             $conn = $this->Packages->getConnection();
             $conn->begin();
@@ -114,7 +104,7 @@ class PackagesController extends AppController
         $this->render('edit');
     }
 
-    // ── Edit ───────────────────────────────────────────────────────────────
+    // Edit───
 
     public function edit($id = null)
     {
@@ -162,26 +152,7 @@ class PackagesController extends AppController
             ]);
 
             // Handle image upload
-            $imageFile = $this->request->getUploadedFile('image_path');
-            if ($imageFile && $imageFile->getError() === UPLOAD_ERR_OK) {
-                $uploadDir = WWW_ROOT . 'uploads' . DS . 'packages' . DS;
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
-                }
-                $ext = strtolower(pathinfo($imageFile->getClientFilename(), PATHINFO_EXTENSION));
-                $filename = uniqid('pkg_') . '.' . $ext;
-                $imageFile->moveTo($uploadDir . $filename);
-
-                // Delete old image if one exists
-                if ($package->image_path) {
-                    $oldPath = WWW_ROOT . $package->image_path;
-                    if (file_exists($oldPath)) {
-                        unlink($oldPath);
-                    }
-                }
-
-                $package->image_path = 'uploads/packages/' . $filename;
-            }
+            $this->handleImageUpload($package);
 
             $conn = $this->Packages->getConnection();
             $conn->begin();
@@ -191,7 +162,7 @@ class PackagesController extends AppController
                     throw new \RuntimeException('Failed to save package core fields.');
                 }
 
-                // ── Flights ────────────────────────────────────────────────
+                // Flights ────────────────────────────────────────────────
                 $pfTable = $this->Packages->PackageFlights;
                 $pfTable->deleteAll(['package_id' => $package->id]);
                 foreach ($flightIds as $fid) {
@@ -201,7 +172,7 @@ class PackagesController extends AppController
                     }
                 }
 
-                // ── Hotels ─────────────────────────────────────────────────
+                // Hotels ─────────────────────────────────────────────────
                 $phTable = $this->Packages->PackageHotels;
                 $phTable->deleteAll(['package_id' => $package->id]);
                 foreach ($hotelEntries as $entry) {
@@ -214,7 +185,7 @@ class PackagesController extends AppController
                     }
                 }
 
-                // ── Items ──────────────────────────────────────────────────
+                // Items ──────────────────────────────────────────────────
                 $piTable = $this->Packages->PackageItems;
                 $piTable->deleteAll(['package_id' => $package->id]);
                 foreach ($itemEntries as $entry) {
@@ -240,7 +211,7 @@ class PackagesController extends AppController
         $this->set(compact('package'));
     }
 
-    // ── Delete ─────────────────────────────────────────────────────────────
+    // Delete
 
     public function delete($id = null)
     {
@@ -254,7 +225,7 @@ class PackagesController extends AppController
         return $this->redirect(['action' => 'index']);
     }
 
-    // ── AJAX: search flights ───────────────────────────────────────────────
+    // AJAX: search flights
 
     public function searchFlights()
     {
@@ -325,7 +296,7 @@ class PackagesController extends AppController
         $this->set(compact('packages'));
     }
 
-    // ── AJAX: search hotels ────────────────────────────────────────────────
+    // AJAX: search hotels
 
     public function searchHotels()
     {
@@ -374,7 +345,7 @@ class PackagesController extends AppController
         return $this->response;
     }
 
-    // ── AJAX: list items ───────────────────────────────────────────────────
+    // AJAX: list items
 
     public function searchItems()
     {
@@ -411,16 +382,33 @@ class PackagesController extends AppController
         $this->response->getBody()->write(json_encode($results));
         return $this->response;
     }
-<<<<<<< src/Controller/PackagesController.php
-=======
 
-    public function gallery()
+    // Helpers
+
+    private function handleImageUpload($package): void
     {
-        $packages = $this->Packages->find()
-            ->contain(['PackageFlights', 'PackageHotels', 'PackageItems'])
-            ->all();
+        $imageFile = $this->request->getUploadedFile('image_path');
+        if (!$imageFile || $imageFile->getError() !== UPLOAD_ERR_OK) {
+            return;
+        }
 
-        $this->set(compact('packages'));
+        $uploadDir = WWW_ROOT . 'uploads' . DS . 'packages' . DS;
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $ext      = strtolower(pathinfo($imageFile->getClientFilename(), PATHINFO_EXTENSION));
+        $filename = uniqid('pkg_') . '.' . $ext;
+
+        // Delete old image if one exists (edit scenario)
+        if ($package->image_path) {
+            $oldPath = WWW_ROOT . $package->image_path;
+            if (file_exists($oldPath)) {
+                unlink($oldPath);
+            }
+        }
+
+        $imageFile->moveTo($uploadDir . $filename);
+        $package->image_path = 'uploads/packages/' . $filename;
     }
->>>>>>> src/Controller/PackagesController.php
 }
