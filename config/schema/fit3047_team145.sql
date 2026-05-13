@@ -289,12 +289,12 @@ CREATE TABLE IF NOT EXISTS `hotel_bookings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for table `booking_packages`
+-- Table structure for table `package_bookings`
 -- Package-specific details, child of bookings
 -- --------------------------------------------------------
 
-DROP TABLE IF EXISTS `booking_packages`;
-CREATE TABLE IF NOT EXISTS `booking_packages` (
+DROP TABLE IF EXISTS `package_bookings`;
+CREATE TABLE IF NOT EXISTS `package_bookings` (
   `id` int(11) NOT NULL,
   `booking_id` int(11) NOT NULL,
   `package_id` int(11) NOT NULL,
@@ -382,7 +382,7 @@ ALTER TABLE `package_items`
   ADD KEY `package_id` (`package_id`),
   ADD KEY `item_id` (`item_id`);
 
-ALTER TABLE `booking_packages`
+ALTER TABLE `package_bookings`
   ADD PRIMARY KEY (`id`),
   ADD KEY `booking_id` (`booking_id`),
   ADD KEY `package_id` (`package_id`);
@@ -407,7 +407,7 @@ ALTER TABLE `packages`               MODIFY `id` int(11) NOT NULL AUTO_INCREMENT
 ALTER TABLE `package_flights`        MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 ALTER TABLE `package_hotels`         MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 ALTER TABLE `package_items`          MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `booking_packages`       MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `package_bookings`       MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 -- --------------------------------------------------------
 -- Foreign key constraints
@@ -457,8 +457,8 @@ ALTER TABLE `package_items`
   ADD CONSTRAINT `fk_packages_package_items.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_items_package_items.item_id` FOREIGN KEY (`item_id`) REFERENCES `items` (`id`);
 
-ALTER TABLE `booking_packages`
-  ADD CONSTRAINT `fk_bookings_booking_packages.booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `fk_packages_booking_packages.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`);
+ALTER TABLE `package_bookings`
+  ADD CONSTRAINT `fk_bookings_package_bookings.booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_packages_package_bookings.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`);
 
 COMMIT;
