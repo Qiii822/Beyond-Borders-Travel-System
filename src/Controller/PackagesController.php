@@ -32,8 +32,8 @@ class PackagesController extends AppController
      */
     public function view($id = null)
     {
-        $package = $this->Packages->get($id, contain: ['BookingPackages', 'PackageFlights', 'PackageHotels', 'PackageItems']);
-        $this->set(compact('package'));
+    $package = $this->Packages->get($id, contain: ['PackageFlights', 'PackageHotels', 'PackageItems']);
+    $this->set(compact('package'));
     }
 
     /**
