@@ -198,6 +198,129 @@ class PaymentComponent extends Component
         return $this->createCheckoutSession($lineItems, $successUrl, $cancelUrl, $bookingId, $customerEmail);
     }
 
+    /**
+     * Creates a Stripe Checkout session for a package booking.
+     *
+     * Fetches package details, builds line items for flights, hotels, and extras,
+     * then delegates to createCheckoutSession().
+     *
+     * @param int         $bookingId     The saved Booking ID (unified booking).
+     * @param array       $packageData   Package data including base_price.
+     * @param int         $passengers    Number of passengers for the package.
+     * @param string|null $customerEmail Customer email for Stripe pre-fill.
+     * @return string|null Checkout URL on success, null on failure.
+     */
+    public function createPackageCheckoutSession(
+        int $bookingId,
+        array $packageData,
+        int $passengers,
+        ?string $customerEmail
+    ): ?string {
+        $packagesTable = $this->getController()->fetchTable('Packages');
+        $packageId     = $packageData['id'];
+
+        $package = $packagesTable->get($packageId, [
+            'contain' => [
+                'PackageFlights' => ['Flights' => ['Airlines', 'DepartureAirports', 'ArrivalAirports']],
+                'PackageHotels'  => ['Hotels'],
+                'PackageItems'   => ['Items'],
+            ],
+        ]);
+
+        $lineItems = [];
+
+        // Add flights to line items
+        if (!empty($package->package_flights)) {
+            foreach ($package->package_flights as $pf) {
+                if ($pf->flight) {
+                    $lineItems[] = $this->_flightLineItem(
+                        'Package Flight',
+                        $pf->flight,
+                        $passengers,
+                        'Economy'
+                    );
+                }
+            }
+        }
+
+        // Add hotel to line items
+        if (!empty($package->package_hotels)) {
+            foreach ($package->package_hotels as $ph) {
+                if ($ph->hotel) {
+                    $nightsCents = (int)round((float)($ph->hotel->price_per_night ?? 0) * 100);
+                    $hotelCents  = $nightsCents * ($ph->nights ?? 1);
+
+                    $lineItems[] = [
+                        'price_data' => [
+                            'currency'     => 'aud',
+                            'product_data' => [
+                                'name' => sprintf(
+                                    'Package Hotel: %s — %d night%s',
+                                    $ph->hotel->name,
+                                    $ph->nights ?? 1,
+                                    ($ph->nights ?? 1) === 1 ? '' : 's'
+                                ),
+                            ],
+                            'unit_amount' => $hotelCents,
+                        ],
+                        'quantity' => 1,
+                    ];
+                }
+            }
+        }
+
+        // Add extras/items to line items
+        if (!empty($package->package_items)) {
+            foreach ($package->package_items as $pi) {
+                if ($pi->item) {
+                    $itemCents = (int)round((float)($pi->item->price ?? 0) * 100);
+
+                    $lineItems[] = [
+                        'price_data' => [
+                            'currency'     => 'aud',
+                            'product_data' => [
+                                'name' => sprintf(
+                                    'Package Extra: %s (Qty: %d)',
+                                    $pi->item->name,
+                                    $pi->quantity ?? 1
+                                ),
+                            ],
+                            'unit_amount' => $itemCents,
+                        ],
+                        'quantity' => $pi->quantity ?? 1,
+                    ];
+                }
+            }
+        }
+
+        // If no items were added, use the base price
+        if (empty($lineItems)) {
+            $baseCents = (int)round((float)$package->base_price * 100);
+            $lineItems[] = [
+                'price_data' => [
+                    'currency'     => 'aud',
+                    'product_data' => ['name' => 'Package: ' . $package->name],
+                    'unit_amount'  => $baseCents,
+                ],
+                'quantity' => 1,
+            ];
+        }
+
+        $successUrl = Router::url([
+                'controller' => 'Bookings',
+                'action'     => 'paymentSuccess',
+                $bookingId,
+            ], true) . '?session_id={CHECKOUT_SESSION_ID}';
+
+        $cancelUrl = Router::url([
+            'controller' => 'Packages',
+            'action'     => 'view',
+            $packageId,
+        ], true);
+
+        return $this->createCheckoutSession($lineItems, $successUrl, $cancelUrl, $bookingId, $customerEmail);
+    }
+
     // =========================================================================
     // Session retrieval (shared)
     // =========================================================================
