@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `first_name` varchar(255) NOT NULL,
   `last_name` varchar(255) NOT NULL,
   `date_of_birth` date DEFAULT NULL,
-  `gender` varchar(255) DEFAULT NULL,
+  `gender` enum('male','female','prefer not to say') NOT NULL,
   `email` varchar(255) NOT NULL,
   `phone_number` varchar(255) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
@@ -88,57 +88,18 @@ CREATE TABLE IF NOT EXISTS `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for table `bookings`
--- Parent record for all bookings (flight-only, hotel-only, or combined)
+-- Table structure for table `flights`
 -- --------------------------------------------------------
 
-DROP TABLE IF EXISTS `bookings`;
-CREATE TABLE IF NOT EXISTS `bookings` (
+DROP TABLE IF EXISTS `flights`;
+CREATE TABLE IF NOT EXISTS `flights` (
   `id` int(11) NOT NULL,
-  `user_id` int(11) DEFAULT NULL,
-  `first_name` varchar(50) NOT NULL,
-  `last_name` varchar(50) NOT NULL,
-  `email` varchar(254) NOT NULL,
-  `phone` varchar(20) NOT NULL,
-  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
-  `special_requests` text DEFAULT NULL,
-  `date` datetime NOT NULL,
-  `created` datetime DEFAULT current_timestamp(),
-  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
--- Table structure for table `booking_passengers`
--- --------------------------------------------------------
-
-DROP TABLE IF EXISTS `enquiry_guests`;
-DROP TABLE IF EXISTS `enquiry_passengers`;
-DROP TABLE IF EXISTS `booking_passengers`;
-CREATE TABLE IF NOT EXISTS `booking_passengers` (
-  `id` int(11) NOT NULL,
-  `booking_id` int(11) NOT NULL,
-  `first_name` varchar(255) NOT NULL,
-  `last_name` varchar(255) NOT NULL,
-  `date_of_birth` date NOT NULL,
-  `gender` enum('male','female','prefer not to say') NOT NULL,
-  `created` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
--- Table structure for table `flight_bookings`
--- Flight-specific details, child of bookings
--- --------------------------------------------------------
-
-DROP TABLE IF EXISTS `flight_enquiries`;
-DROP TABLE IF EXISTS `flight_bookings`;
-CREATE TABLE IF NOT EXISTS `flight_bookings` (
-  `id` int(11) NOT NULL,
-  `booking_id` int(11) NOT NULL,
-  `cabin_type` varchar(50) NOT NULL,
-  `trip_type` enum('one-way','return') NOT NULL DEFAULT 'return',
-  `number_of_passengers` int(11) NOT NULL DEFAULT 1,
-  `created` datetime DEFAULT current_timestamp(),
-  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `airline_id` int(11) NOT NULL,
+  `departure_airport_id` int(11) NOT NULL,
+  `arrival_airport_id` int(11) NOT NULL,
+  `departure_time` datetime NOT NULL,
+  `arrival_time` datetime NOT NULL,
+  `price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -185,6 +146,131 @@ CREATE TABLE IF NOT EXISTS `hotels` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
+-- Table structure for table `items`
+-- Additional items that can be added to packages
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `items`;
+CREATE TABLE IF NOT EXISTS `items` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `description` text,
+  `price` decimal(10,2) NOT NULL,
+  `category` enum('transfer','insurance','tour','accommodation','other') NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `items`
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `packages`;
+CREATE TABLE IF NOT EXISTS `packages` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `description` text,
+  `base_price` decimal(10,2) NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `package_flights`
+-- Bridging table to add flights to packages
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `package_flights`;
+CREATE TABLE IF NOT EXISTS `package_flights` (
+  `id` int(11) NOT NULL,
+  `package_id` int(11) NOT NULL,
+  `flight_id` int(11) NOT NULL,
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `package_hotels`
+-- Bridging table to add hotels to packages
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `package_hotels`;
+CREATE TABLE IF NOT EXISTS `package_hotels` (
+  `id` int(11) NOT NULL,
+  `package_id` int(11) NOT NULL,
+  `hotel_id` int(11) NOT NULL,
+  `nights` int(11) NOT NULL,
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `package_items`
+-- Bridging table to add items to packages
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `package_items`;
+CREATE TABLE IF NOT EXISTS `package_items` (
+  `id` int(11) NOT NULL,
+  `package_id` int(11) NOT NULL,
+  `item_id` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL DEFAULT 1,
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `bookings`
+-- Parent record for all bookings (flight-only, hotel-only, or combined)
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `bookings`;
+CREATE TABLE IF NOT EXISTS `bookings` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `first_name` varchar(50) NOT NULL,
+  `last_name` varchar(50) NOT NULL,
+  `email` varchar(254) NOT NULL,
+  `phone` varchar(20) NOT NULL,
+  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
+  `special_requests` text DEFAULT NULL,
+  `date` datetime NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `flight_bookings`
+-- Flight-specific details, child of bookings
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `flight_enquiries`;
+DROP TABLE IF EXISTS `flight_bookings`;
+CREATE TABLE IF NOT EXISTS `flight_bookings` (
+  `id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
+  `cabin_type` varchar(50) NOT NULL,
+  `trip_type` enum('one-way','return') NOT NULL DEFAULT 'return',
+  `number_of_passengers` int(11) NOT NULL DEFAULT 1,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `booking_passengers`
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `enquiry_guests`;
+DROP TABLE IF EXISTS `enquiry_passengers`;
+DROP TABLE IF EXISTS `booking_passengers`;
+CREATE TABLE IF NOT EXISTS `booking_passengers` (
+  `id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
+  `first_name` varchar(255) NOT NULL,
+  `last_name` varchar(255) NOT NULL,
+  `date_of_birth` date NOT NULL,
+  `gender` enum('male','female','prefer not to say') NOT NULL,
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 -- Table structure for table `hotel_bookings`
 -- Hotel-specific details, child of bookings
 -- --------------------------------------------------------
@@ -203,18 +289,21 @@ CREATE TABLE IF NOT EXISTS `hotel_bookings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for table `flights`
+-- Table structure for table `package_bookings`
+-- Package-specific details, child of bookings
 -- --------------------------------------------------------
 
-DROP TABLE IF EXISTS `flights`;
-CREATE TABLE IF NOT EXISTS `flights` (
+DROP TABLE IF EXISTS `package_bookings`;
+CREATE TABLE IF NOT EXISTS `package_bookings` (
   `id` int(11) NOT NULL,
-  `airline_id` int(11) NOT NULL,
-  `departure_airport_id` int(11) NOT NULL,
-  `arrival_airport_id` int(11) NOT NULL,
-  `departure_time` datetime NOT NULL,
-  `arrival_time` datetime NOT NULL,
-  `price` decimal(10,0) NOT NULL
+  `booking_id` int(11) NOT NULL,
+  `package_id` int(11) NOT NULL,
+  `check_in_date` date NOT NULL,
+  `check_out_date` date NOT NULL,
+  `number_of_passengers` int(11) NOT NULL DEFAULT 1,
+  `price` decimal(10,2) NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -272,21 +361,53 @@ ALTER TABLE `flights`
   ADD KEY `departure_airport_id` (`departure_airport_id`),
   ADD KEY `arrival_airport_id` (`arrival_airport_id`);
 
+ALTER TABLE `items`
+  ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `packages`
+  ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `package_flights`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `package_id` (`package_id`),
+  ADD KEY `flight_id` (`flight_id`);
+
+ALTER TABLE `package_hotels`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `package_id` (`package_id`),
+  ADD KEY `hotel_id` (`hotel_id`);
+
+ALTER TABLE `package_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `package_id` (`package_id`),
+  ADD KEY `item_id` (`item_id`);
+
+ALTER TABLE `package_bookings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `booking_id` (`booking_id`),
+  ADD KEY `package_id` (`package_id`);
+
 -- --------------------------------------------------------
 -- AUTO_INCREMENT
 -- --------------------------------------------------------
-ALTER TABLE `airlines`   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `airports`   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `countries`  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `enquiries`  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `users`      MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `bookings`   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `booking_passengers` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `flight_bookings`    MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `airlines`               MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `airports`               MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `countries`              MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `enquiries`              MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `users`                  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `bookings`               MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `booking_passengers`     MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `flight_bookings`        MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 ALTER TABLE `flight_booking_flights` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `flights`    MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `hotels`     MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `hotel_bookings` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `flights`                MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `hotels`                 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `hotel_bookings`         MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `items`                  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `packages`               MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `package_flights`        MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `package_hotels`         MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `package_items`          MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `package_bookings`       MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 -- --------------------------------------------------------
 -- Foreign key constraints
@@ -323,3 +444,21 @@ ALTER TABLE `hotels`
 ALTER TABLE `hotel_bookings`
   ADD CONSTRAINT `fk_hotel_bookings_bookings` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_hotel_bookings_hotels` FOREIGN KEY (`hotel_id`) REFERENCES `hotels` (`id`);
+
+ALTER TABLE `package_flights`
+  ADD CONSTRAINT `fk_packages_package_flights.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_flights_package_flights.flight_id` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
+
+ALTER TABLE `package_hotels`
+  ADD CONSTRAINT `fk_packages_package_hotels.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_hotels_package_hotels.hotel_id` FOREIGN KEY (`hotel_id`) REFERENCES `hotels` (`id`);
+
+ALTER TABLE `package_items`
+  ADD CONSTRAINT `fk_packages_package_items.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_items_package_items.item_id` FOREIGN KEY (`item_id`) REFERENCES `items` (`id`);
+
+ALTER TABLE `package_bookings`
+  ADD CONSTRAINT `fk_bookings_package_bookings.booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_packages_package_bookings.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`);
+
+COMMIT;

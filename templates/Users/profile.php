@@ -54,20 +54,33 @@
                         <?php
                             $hasFlights = !empty($booking->flight_bookings);
                             $hasHotels  = !empty($booking->hotel_bookings);
+                            $hasPackages = !empty($booking->package_bookings);
 
-                            if ($hasFlights && $hasHotels) {
-                                $typeLabel = 'Flight + Hotel';
-                                $typeBadge = 'type-combined';
-                            } elseif ($hasFlights) {
-                                $typeLabel = 'Flight';
-                                $typeBadge = 'type-flight';
-                            } elseif ($hasHotels) {
-                                $typeLabel = 'Hotel';
-                                $typeBadge = 'type-hotel';
-                            } else {
-                                $typeLabel = 'Booking';
-                                $typeBadge = 'type-other';
+                            $types = [];
+                            $badgeClasses = [];
+
+                            if ($hasFlights) {
+                                $types[] = 'Flight';
+                                $badgeClasses[] = 'type-flight';
                             }
+
+                            if ($hasHotels) {
+                                $types[] = 'Hotel';
+                                $badgeClasses[] = 'type-hotel';
+                            }
+
+                            if ($hasPackages) {
+                                $types[] = 'Package';
+                                $badgeClasses[] = 'type-package';
+                            }
+
+                            $typeLabel = !empty($types) ? implode(' + ', $types) : 'Booking';
+
+                            if (count($badgeClasses) > 1) {
+                                $typeBadge = 'type-combined';
+                            } else {
+                                $typeBadge = $badgeClasses[0] ?? 'type-other';
+}
 
                             $summaryParts = [];
                             foreach ($booking->flight_bookings as $fb) {
@@ -88,6 +101,23 @@
                                     }
                                     $summaryParts[] = h($hb->hotel->name)
                                         . ($nights !== null ? ', ' . $nights . ' night' . ($nights !== 1 ? 's' : '') : '');
+                                }
+                            }
+                            foreach ($booking->package_bookings as $pb) {
+                                if ($pb->hasValue('package')) {
+                                    $pkgNights = null;
+
+                                    if (!empty($pb->check_in_date) && !empty($pb->check_out_date)) {
+                                        $pkgNights = $pb->check_out_date->diff($pb->check_in_date)->days;
+                                    }
+
+                                    $summaryParts[] = h($pb->package->name)
+                                        . ($pkgNights !== null
+                                            ? ', ' . $pkgNights . ' night' . ($pkgNights !== 1 ? 's' : '')
+                                            : '')
+                                        . (!empty($pb->number_of_passengers)
+                                            ? ', ' . $pb->number_of_passengers . ' passenger' . ($pb->number_of_passengers !== 1 ? 's' : '')
+                                            : '');
                                 }
                             }
                             $summary = implode(' • ', $summaryParts);

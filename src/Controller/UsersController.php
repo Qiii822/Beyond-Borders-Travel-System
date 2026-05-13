@@ -108,10 +108,11 @@ class UsersController extends AppController
         $recentBookings = $bookingsTable
             ->find()
             ->where(['Bookings.user_id' => $user->id])
-            ->contain([
-                'FlightBookings' => ['FlightBookingFlights'],
-                'HotelBookings'  => ['Hotels'],
-            ])
+        ->contain([
+            'FlightBookings' => ['FlightBookingFlights'],
+            'HotelBookings'  => ['Hotels'],
+            'PackageBookings' => ['Packages'],
+        ])
             ->order(['Bookings.date' => 'DESC'])
             ->limit(3)
             ->toArray();

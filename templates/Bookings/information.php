@@ -11,6 +11,8 @@
  * @var int|null $guests
  * @var string|null $roomType
  * @var array|null $loggedInUser
+ * @var \App\Model\Entity\Package|null $package
+ * @var array|null $packageSelection
  */
 
 use Cake\Core\Configure;
@@ -31,9 +33,11 @@ $this->Html->scriptBlock(
     'var userAccountData = ' . json_encode($loggedInUser ?? null) . ';',
     ['block' => true]
 );
+$this->Html->script('information', ['block' => true]);
 
-$flightSelected = !empty($selectedOutboundFlight);
-$hotelSelected  = !empty($hotel);
+$flightSelected  = !empty($selectedOutboundFlight);
+$hotelSelected   = !empty($hotel);
+$packageSelected = !empty($package);
 ?>
 
 <section class="booking-information py-4">
@@ -43,6 +47,7 @@ $hotelSelected  = !empty($hotel);
             'currentStep' => 'information',
             'hasFlight'   => $flightSelected,
             'hasHotel'    => $hotelSelected,
+            'hasPackage'  => $packageSelected,
             'roundTrip'   => $roundTrip ?? false,
         ]) ?>
 
@@ -55,11 +60,17 @@ $hotelSelected  = !empty($hotel);
         </div>
 
         <?php
-        $flightSelection = $this->request->getSession()->read('FlightSelection');
-        $hotelSelection  = $this->request->getSession()->read('HotelSelection');
-        $submitUrl = $flightSelection
-            ? ['controller' => 'FlightBookings', 'action' => 'submitFromSession']
-            : ['controller' => 'HotelBookings',  'action' => 'submitFromSession'];
+        $flightSelection   = $this->request->getSession()->read('FlightSelection');
+        $hotelSelection    = $this->request->getSession()->read('HotelSelection');
+        $packageSelSession = $this->request->getSession()->read('PackageSelection');
+
+        if ($packageSelSession && !$flightSelection && !$hotelSelection) {
+            $submitUrl = ['controller' => 'Bookings', 'action' => 'submitInformation'];
+        } elseif ($flightSelection) {
+            $submitUrl = ['controller' => 'FlightBookings', 'action' => 'submitFromSession'];
+        } else {
+            $submitUrl = ['controller' => 'HotelBookings', 'action' => 'submitFromSession'];
+        }
         ?>
 
         <?= $this->Form->create(null, [
@@ -75,6 +86,9 @@ $hotelSelected  = !empty($hotel);
         <?php endif; ?>
         <?php if ($hotelSelection): ?>
             <?= $this->Form->hidden('_hotelSelection', ['value' => json_encode($hotelSelection)]) ?>
+        <?php endif; ?>
+        <?php if ($packageSelSession): ?>
+            <?= $this->Form->hidden('_packageSelection', ['value' => json_encode($packageSelSession)]) ?>
         <?php endif; ?>
 
         <!-- ═══════════════ FLIGHT SECTION ═══════════════ -->
@@ -324,6 +338,134 @@ $hotelSelected  = !empty($hotel);
         </div>
         <?php endif; ?>
 
+        <!-- ═══════════════ PACKAGE SECTION ═══════════════ -->
+        <?php if ($packageSelected): ?>
+
+        <!-- Guest Information (package) -->
+        <div class="admin-table-card" style="margin-bottom: 1.5rem;">
+            <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
+                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">Guest Information</h5>
+            </div>
+
+            <?php if (!empty($loggedInUser)): ?>
+            <div style="background: var(--color-surface); border: 1px solid var(--color-border-light); border-radius: 10px; padding: 0.875rem 1rem; margin-bottom: 1.25rem;">
+                <div class="form-check">
+                    <?= $this->Form->checkbox('autofill_account', [
+                        'id'    => 'autofill-account',
+                        'class' => 'form-check-input',
+                        'value' => '1',
+                    ]) ?>
+                    <label class="form-check-label" for="autofill-account" style="font-size: 0.9rem; color: var(--color-text);">
+                        Autofill from my account
+                    </label>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <?= $this->Form->control('first_name', [
+                        'label'     => 'First Name',
+                        'class'     => 'form-control',
+                        'required'  => true,
+                        'maxlength' => 50,
+                        'pattern'   => '[A-Za-zÀ-ÿ\s]+',
+                        'title'     => 'Numbers and special characters are not allowed',
+                    ]) ?>
+                </div>
+                <div class="col-md-6">
+                    <?= $this->Form->control('last_name', [
+                        'label'     => 'Last Name',
+                        'class'     => 'form-control',
+                        'required'  => true,
+                        'maxlength' => 50,
+                        'pattern'   => '[A-Za-zÀ-ÿ\s]+',
+                        'title'     => 'Numbers and special characters are not allowed',
+                    ]) ?>
+                </div>
+                <div class="col-md-6">
+                    <?= $this->Form->control('email', [
+                        'label'    => 'Email Address',
+                        'class'    => 'form-control',
+                        'type'     => 'email',
+                        'required' => true,
+                    ]) ?>
+                </div>
+                <div class="col-md-6">
+                    <?= $this->Form->control('phone', [
+                        'label'       => 'Phone Number',
+                        'type'        => 'tel',
+                        'class'       => 'form-control',
+                        'required'    => true,
+                        'maxlength'   => 10,
+                        'pattern'     => '^0[2-478][0-9]{8}$',
+                        'title'       => 'Please enter a 10-digit Australian phone number without spaces.',
+                        'placeholder' => '0212345678',
+                    ]) ?>
+                </div>
+                <div class="col-md-6">
+                    <?= $this->Form->control('date_of_birth', [
+                        'type'     => 'date',
+                        'label'    => 'Date of Birth',
+                        'class'    => 'form-control',
+                        'required' => true,
+                        'max'      => date('Y-m-d'),
+                    ]) ?>
+                </div>
+            </div>
+        </div>
+
+        <!-- Package Summary -->
+        <div class="admin-table-card" style="margin-bottom: 1.5rem;">
+            <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
+                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">📦 Package Details</h5>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <div style="font-weight: 600; color: var(--color-navy); font-size: 1rem;"><?= h($package->name) ?></div>
+                    <?php if ($package->description): ?>
+                        <div style="font-size: 0.875rem; color: var(--color-muted); margin-top: 0.25rem;"><?= h($package->description) ?></div>
+                    <?php endif; ?>
+                    <div style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-muted);">
+                        <?php if (!empty($package->package_flights)): ?>
+                            ✈ <?= count($package->package_flights) ?> flight<?= count($package->package_flights) > 1 ? 's' : '' ?>
+                        <?php endif; ?>
+                        <?php if (!empty($package->package_hotels)): ?>
+                            &nbsp;· 🏨 <?= count($package->package_hotels) ?> hotel<?= count($package->package_hotels) > 1 ? 's' : '' ?>
+                        <?php endif; ?>
+                        <?php if (!empty($package->package_items)): ?>
+                            &nbsp;· 🎁 <?= count($package->package_items) ?> extra<?= count($package->package_items) > 1 ? 's' : '' ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy);">
+                    $<?= $this->Number->format($package->base_price, ['places' => 2]) ?>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passengers -->
+        <div class="admin-table-card" style="margin-bottom: 1.5rem;">
+            <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
+                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">Passengers</h5>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <?= $this->Form->control('passengers', [
+                        'type'     => 'number',
+                        'label'    => 'Number of Passengers',
+                        'class'    => 'form-control',
+                        'min'      => 1,
+                        'max'      => 20,
+                        'value'    => 1,
+                        'required' => true,
+                    ]) ?>
+                </div>
+            </div>
+        </div>
+
+        <?php endif; ?>
+
         <!-- Special Requests -->
         <div class="admin-table-card" style="margin-bottom: 1.5rem;">
             <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
@@ -376,37 +518,3 @@ $hotelSelected  = !empty($hotel);
         <?= $this->Form->end() ?>
     </div>
 </section>
-
-<script>
-function turnstileOnSuccess(token) {
-    document.getElementById('submit-button').disabled = false;
-    document.getElementById('turnstile-message').textContent = '';
-}
-function turnstileOnError() {
-    document.getElementById('submit-button').disabled = true;
-    document.getElementById('turnstile-message').textContent = 'Verification failed. Please try again.';
-}
-function turnstileOnExpired() {
-    document.getElementById('submit-button').disabled = true;
-    document.getElementById('turnstile-message').textContent = 'Verification expired. Please verify again.';
-}
-function turnstileOnTimeout() {
-    document.getElementById('submit-button').disabled = true;
-    document.getElementById('turnstile-message').textContent = 'Verification timed out. Please try again.';
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    const autofillCheckbox = document.getElementById('autofill-account');
-    if (autofillCheckbox && userAccountData) {
-        autofillCheckbox.addEventListener('change', function () {
-            if (this.checked && userAccountData) {
-                document.querySelector('input[name="first_name"]').value    = userAccountData.first_name    || '';
-                document.querySelector('input[name="last_name"]').value     = userAccountData.last_name     || '';
-                document.querySelector('input[name="email"]').value         = userAccountData.email         || '';
-                document.querySelector('input[name="phone"]').value         = userAccountData.phone         || '';
-                document.querySelector('input[name="date_of_birth"]').value = userAccountData.date_of_birth || '';
-            }
-        });
-    }
-});
-</script>

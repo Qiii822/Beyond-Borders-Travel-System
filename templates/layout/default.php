@@ -32,7 +32,7 @@
     <?= $this->Html->css('fonts') ?>
 
     <!-- Custom CSS -->
-    <?= $this->Html->css(['cake', 'style', 'home', 'nav', 'flight-search', 'flight-cards']) ?>
+    <?= $this->Html->css(['cake', 'style', 'home', 'nav', 'flight-search', 'flight-cards', 'package']) ?>
 
 
     <?= $this->fetch('meta') ?>

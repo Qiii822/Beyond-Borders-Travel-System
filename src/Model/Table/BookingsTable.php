@@ -74,6 +74,11 @@ class BookingsTable extends Table
             'dependent' => true,
             'cascadeCallbacks' => true,
         ]);
+        $this->hasMany('PackageBookings', [
+            'foreignKey' => 'booking_id',
+            'dependent' => true,
+            'cascadeCallbacks' => true,
+        ]);
     }
 
     /**
