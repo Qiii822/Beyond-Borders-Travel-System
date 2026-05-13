@@ -28,7 +28,7 @@ class BookingsController extends AppController
     {
         parent::initialize();
         $this->loadComponent('Payment');
-        $this->Authentication->allowUnauthenticated(['confirm', 'information', 'submitInformation', 'paymentSuccess']);
+        $this->Authentication->allowUnauthenticated(['confirm', 'paymentSuccess']);
     }
 
     public function index()
