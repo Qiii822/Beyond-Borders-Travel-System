@@ -244,40 +244,40 @@ class BookingsController extends AppController
     public function removeSelection(string $type = ''): \Cake\Http\Response
     {
         $this->request->allowMethod(['post']);
- 
+
         $session = $this->request->getSession();
- 
+
         switch ($type) {
             case 'flight':
                 $session->delete('FlightSelection');
                 break;
- 
+
             case 'hotel':
                 $session->delete('HotelSelection');
                 break;
- 
+
             case 'package':
                 $session->delete('PackageSelection');
                 break;
- 
+
             default:
                 $this->Flash->error('Unknown selection type.');
                 return $this->redirect(['action' => 'confirm']);
         }
- 
+
         // If nothing is left in the session, send the user home
         $hasAnything = $session->read('FlightSelection')
                     || $session->read('HotelSelection')
                     || $session->read('PackageSelection');
- 
+
         if (!$hasAnything) {
             $this->Flash->warning('Your booking is now empty. Please start a new search.');
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
         }
- 
+
         return $this->redirect(['action' => 'confirm']);
     }
- 
+
 
 
     /**
@@ -300,7 +300,7 @@ class BookingsController extends AppController
 
         // Store form data in session before routing
         $formData = $this->request->getData();
-        
+
         // Package booking
         if ($packageSelection && !$flightSelection && !$hotelSelection) {
             $this->_submitPackageBooking($formData);
@@ -754,10 +754,10 @@ class BookingsController extends AppController
      * @param string|null $id Booking id (passed in the success URL).
      * @return \Cake\Http\Response|null|void
      */
-    public function paymentSuccess($id = null)
+    public function paymentSuccess($id = null, $stripeSessionId = null)
     {
         $user      = $this->request->getAttribute('identity');
-        $sessionId = $this->request->getQuery('session_id');
+        $sessionId = $stripeSessionId ?? $this->request->getQuery('session_id'); // fallback for local
 
         if (empty($sessionId)) {
             $this->Flash->error('Invalid payment session.');
