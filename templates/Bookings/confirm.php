@@ -15,10 +15,13 @@
  * @var int     $guests
  * @var array|null $flightSelection
  * @var array|null $hotelSelection
+ * @var \App\Model\Entity\Package|null $package
+ * @var array|null $packageSelection
  */
 
 $hasFlight = !empty($selectedOutboundFlight);
 $hasHotel  = !empty($hotel);
+$hasPackage = !empty($package);
 
 $formatTime = function ($datetime): string {
     if (!$datetime) return '';
@@ -36,6 +39,7 @@ $durationLabel = function ($flight): string {
 $pax         = (int)($passengers ?: 1);
 $flightTotal = 0;
 $hotelTotal  = 0;
+$packageTotal = 0;
 $nightCount  = 0;
 
 if ($hasFlight) {
@@ -49,7 +53,11 @@ if ($hasHotel && !empty($checkIn) && !empty($checkOut)) {
     $hotelTotal = (float)$hotel->price_per_night * $nightCount * $guests;
 }
 
-$grandTotal = $flightTotal + $hotelTotal;
+if ($hasPackage) {
+    $packageTotal = (float)$package->base_price;
+}
+
+$grandTotal = $flightTotal + $hotelTotal + $packageTotal;
 ?>
 
 <section class="booking-confirm py-4">
@@ -194,6 +202,32 @@ $grandTotal = $flightTotal + $hotelTotal;
             </div>
         <?php endif; ?>
 
+        <!-- ═══════════════ PACKAGE SECTION ═══════════════ -->
+        <?php if ($hasPackage): ?>
+            <div class="admin-table-card" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <h2 class="flight-section-heading" style="margin: 0; font-size: 1.1rem;">📦 Package</h2>
+                    <a href="<?= $this->Url->build(['controller' => 'Packages', 'action' => 'view', $package->id]) ?>"
+                       class="btn-action btn-action-view">
+                        View Package Details
+                    </a>
+                </div>
+
+                <div style="padding: 1rem; background: var(--color-surface); border-radius: 10px; border: 1px solid var(--color-border-light); margin-bottom: 1rem;">
+                    <div style="font-weight: 600; color: var(--color-navy); margin-bottom: 0.5rem;"><?= h($package->name) ?></div>
+                    <div style="font-size: 0.875rem; color: var(--color-muted); margin-bottom: 0.75rem;">ID: <?= h($package->id) ?></div>
+                    <?php if ($package->description): ?>
+                        <div style="font-size: 0.875rem; color: var(--color-text); margin-bottom: 0.75rem;"><?= h($package->description) ?></div>
+                    <?php endif; ?>
+                    <div style="font-weight: 600; color: var(--color-navy);"><?= $this->Number->currency($package->base_price, 'AUD') ?></div>
+                </div>
+
+                <div style="font-size: 0.875rem; color: var(--color-muted); padding-top: 0.5rem; border-top: 1px solid var(--color-border-light);">
+                    <strong style="color: var(--color-navy);"><?= $this->Number->currency($packageTotal, 'AUD') ?> total</strong>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <!-- ═══════════════ ADD MISSING COMPONENT ═══════════════ -->
         <?php if (!$hasFlight && $hasHotel): ?>
             <div style="background: var(--color-info-bg); border: 1px solid var(--color-info-border); color: var(--color-info-text); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
@@ -228,16 +262,14 @@ $grandTotal = $flightTotal + $hotelTotal;
         <div class="confirm-total mt-4">
             <div class="confirm-total__left">
                 <span class="confirm-total__label">
-                    <?= ($hasFlight && $hasHotel)
-                        ? '$' . h(number_format($grandTotal, 0)) . ' total'
-                        : ($hasFlight ? '$' . h(number_format($flightTotal, 0)) : $this->Number->currency($hotelTotal, 'AUD'))
-                    ?>
+                    <?= $this->Number->currency($grandTotal, 'AUD') ?>
                 </span>
                 <span class="confirm-total__sub">
                     <?php
                     $parts = [];
                     if ($hasFlight) $parts[] = $pax . ' passenger' . ($pax !== 1 ? 's' : '');
                     if ($hasHotel)  $parts[] = $nightCount . ' night' . ($nightCount !== 1 ? 's' : '');
+                    if ($hasPackage) $parts[] = 'package';
                     echo implode(' · ', $parts);
                     ?>
                 </span>
