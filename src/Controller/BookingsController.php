@@ -332,7 +332,7 @@ class BookingsController extends AppController
         $booking->last_name        = $formData['last_name'] ?? '';
         $booking->email            = $formData['email'] ?? '';
         $booking->phone            = $formData['phone'] ?? '';
-        $booking->status           = 'pending';
+        $booking->status           = 'unpaid';
         $booking->date             = date('Y-m-d H:i:s');
         $booking->special_requests = $formData['special_requests'] ?? null;
 

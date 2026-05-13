@@ -175,7 +175,7 @@ class FlightBookingsController extends AppController
      *   1. Read flight selection from session
      *   2. Build and validate the passenger list
      *   3. Validate phone and CAPTCHA
-     *   4. Persist the booking (status = 'pending')
+     *   4. Persist the booking (status = 'unpaid')
      *   5. Redirect to Stripe Checkout
      *
      * @return \Cake\Http\Response|null|void
@@ -416,7 +416,7 @@ class FlightBookingsController extends AppController
             'last_name'    => $data['last_name'],
             'email'        => $data['email'],
             'phone'        => $data['phone'] ?? null,
-            'status'       => 'pending',
+            'status'       => 'unpaid',
             'date'         => date('Y-m-d H:i:s'),
         ]);
 

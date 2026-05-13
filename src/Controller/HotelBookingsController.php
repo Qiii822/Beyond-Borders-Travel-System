@@ -123,7 +123,7 @@ class HotelBookingsController extends AppController
         if ($this->request->is('post')) {
             $data            = $this->request->getData();
             $data['user_id'] = $this->Authentication->getIdentity()->id;
-            $data['status']  = 'pending';
+            $data['status']  = 'unpaid';
             $hotelBooking    = $this->HotelBookings->patchEntity($hotelBooking, $data);
             if ($this->HotelBookings->save($hotelBooking)) {
                 return $this->redirect(['action' => 'confirmation', $hotelBooking->id]);
@@ -165,7 +165,7 @@ class HotelBookingsController extends AppController
      * Flow:
      *   1. Read hotel selection from session (set during Hotels::confirm)
      *   2. Validate CAPTCHA
-     *   3. Persist the booking (status = 'pending')
+     *   3. Persist the booking (status = 'unpaid')
      *   4. Redirect to Stripe Checkout
      *
      * @return \Cake\Http\Response|null|void
@@ -205,7 +205,7 @@ class HotelBookingsController extends AppController
             'last_name'  => $data['last_name'],
             'email'      => $data['email'],
             'phone'      => $data['phone'] ?? null,
-            'status'     => 'pending',
+            'status'     => 'unpaid',
             'date'       => date('Y-m-d H:i:s'),
         ]);
 

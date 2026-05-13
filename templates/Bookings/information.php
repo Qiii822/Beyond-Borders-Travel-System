@@ -501,11 +501,11 @@ $packageSelected = !empty($package);
         <div class="confirm-total mt-4">
             <div class="confirm-total__left">
                 <span class="confirm-total__label">Ready to complete your booking?</span>
-                <span class="confirm-total__sub">Review your details above before submitting</span>
+                <span class="confirm-total__sub">Review your details above before paying.</span>
             </div>
             <div class="confirm-total__right">
                 <div class="confirm-total__actions">
-                    <?= $this->Form->button('Complete Booking', [
+                    <?= $this->Form->button('Proceed to Payment', [
                         'type'     => 'submit',
                         'class'    => 'confirm-total__btn confirm-total__btn--primary',
                         'disabled' => true,

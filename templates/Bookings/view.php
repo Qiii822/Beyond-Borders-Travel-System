@@ -25,10 +25,8 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
             <div>
                 <?php
                     $statusClasses = [
-                        'pending'   => 'status-pending',
-                        'reviewing' => 'status-reviewing',
-                        'booked'    => 'status-handled',
-                        'rejected'  => 'status-rejected',
+                        'paid'   => 'status-handled',
+                        'unpaid' => 'status-pending',
                     ];
                     $statusClass = $statusClasses[$booking->status] ?? 'status-pending';
                 ?>
