@@ -183,17 +183,15 @@ $packageSelected = !empty($package);
         </div>
 
         <!-- Additional Passengers -->
-        <?php if (!empty($passengers) && (int)$passengers > 1): ?>
-        <div class="admin-table-card" style="margin-bottom: 1rem; padding-bottom: 0.5rem;">
-            <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">
-                Additional Travellers (<?= (int)$passengers - 1 ?>)
-            </h5>
-        </div>
-        <?php for ($i = 1; $i < (int)$passengers; $i++): ?>
+        <?php
+        $passengerCount = (int)($passengers ?? 1);
+        ?>
+        <?php if ($passengerCount > 1): ?>
+        <?php for ($i = 0; $i < $passengerCount - 1; $i++): ?>
         <div class="admin-table-card" style="margin-bottom: 1.5rem;">
             <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
                 <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">
-                    Traveller <?= $i + 1 ?> Information
+                    Traveller <?= $i + 2 ?> Information
                 </h5>
             </div>
             <div class="row g-3">
@@ -411,35 +409,6 @@ $packageSelected = !empty($package);
                         'required' => true,
                         'max'      => date('Y-m-d'),
                     ]) ?>
-                </div>
-            </div>
-        </div>
-
-        <!-- Package Summary -->
-        <div class="admin-table-card" style="margin-bottom: 1.5rem;">
-            <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
-                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">📦 Package Details</h5>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <div style="font-weight: 600; color: var(--color-navy); font-size: 1rem;"><?= h($package->name) ?></div>
-                    <?php if ($package->description): ?>
-                        <div style="font-size: 0.875rem; color: var(--color-muted); margin-top: 0.25rem;"><?= h($package->description) ?></div>
-                    <?php endif; ?>
-                    <div style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-muted);">
-                        <?php if (!empty($package->package_flights)): ?>
-                            ✈ <?= count($package->package_flights) ?> flight<?= count($package->package_flights) > 1 ? 's' : '' ?>
-                        <?php endif; ?>
-                        <?php if (!empty($package->package_hotels)): ?>
-                            &nbsp;· 🏨 <?= count($package->package_hotels) ?> hotel<?= count($package->package_hotels) > 1 ? 's' : '' ?>
-                        <?php endif; ?>
-                        <?php if (!empty($package->package_items)): ?>
-                            &nbsp;· 🎁 <?= count($package->package_items) ?> extra<?= count($package->package_items) > 1 ? 's' : '' ?>
-                        <?php endif; ?>
-                    </div>
-                </div>
-                <div style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy);">
-                    $<?= $this->Number->format($package->base_price, ['places' => 2]) ?>
                 </div>
             </div>
         </div>
