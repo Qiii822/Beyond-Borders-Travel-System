@@ -84,7 +84,17 @@ class PagesController extends AppController
                 })
                 ->toArray();
 
-            $this->set(compact('airportOptions'));
+            $packages = $this->fetchTable('Packages')
+                ->find()
+                ->contain([
+                    'PackageFlights' => ['Flights' => ['Airlines', 'DepartureAirports', 'ArrivalAirports']],
+                    'PackageHotels' => ['Hotels'],
+                    'PackageItems' => ['Items'],
+                ])
+                ->limit(6)
+                ->all();
+
+            $this->set(compact('airportOptions', 'packages'));
         }
 
         try {

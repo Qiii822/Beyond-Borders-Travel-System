@@ -16,8 +16,16 @@
 
             <div class="admin-card">
                 <h2>Manage Bookings</h2>
-                <p>View and edit bookigs.</p>
+                <p>View and edit bookings.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'index']) ?>" class="primary-btn">
+                    Open Hotel Bookings
+                </a>
+            </div>
+
+            <div class="admin-card">
+                <h2>Manage Packages</h2>
+                <p>View, edit and create packages.</p>
+                <a href="<?= $this->Url->build(['controller' => 'Packages', 'action' => 'index']) ?>" class="primary-btn">
                     Open Hotel Bookings
                 </a>
             </div>

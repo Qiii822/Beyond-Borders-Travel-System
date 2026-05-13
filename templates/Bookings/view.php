@@ -142,35 +142,6 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
                     <p style="color: #6b7280; margin: 0;">No flight legs are available to display.</p>
                 <?php endif; ?>
             </div>
-
-            <?php if (!empty($booking->booking_passengers)): ?>
-                <div style="margin-top: 1.5rem;">
-                    <h3 style="margin: 0 0 0.75rem; font-size: 1rem; color: #374151;">Passengers</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
-                        <?php foreach ($booking->booking_passengers as $i => $passenger): ?>
-                            <div style="border: 1px solid var(--color-border-light); border-radius: 8px; padding: 1rem;">
-                                <div style="font-weight: 700; margin-bottom: 0.4rem;">
-                                    <?= h(trim($passenger->first_name . ' ' . $passenger->last_name)) ?>
-                                    <span style="font-weight: 400; color: #9ca3af; font-size: 0.8rem; margin-left: 0.4rem;">Passenger <?= $i + 1 ?></span>
-                                </div>
-                                <div style="color: var(--color-muted); font-size: 0.875rem;">
-                                    <div><strong>Date of Birth:</strong> <?= h($passenger->date_of_birth) ?></div>
-                                    <div><strong>Gender:</strong> <?= h(ucfirst(str_replace('prefer not to say', 'Prefer not to say', $passenger->gender))) ?></div>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <?php if (!empty($booking->special_requests)): ?>
-                <div style="margin-top: 1.5rem;">
-                    <h3 style="margin: 0 0 0.75rem; font-size: 1rem; color: #374151;">Special Requests</h3>
-                    <div style="background: var(--color-surface-alt); border-radius: 8px; padding: 1.25rem;">
-                        <?= $this->Text->autoParagraph(h($booking->special_requests)) ?>
-                    </div>
-                </div>
-            <?php endif; ?>
         </div>
     </div>
     <?php endforeach; ?>
@@ -226,5 +197,93 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endforeach; ?>
 
-</div>
+    <!-- ── Package Bookings ───────────────────────────────────────────────── -->
+    <?php foreach ($booking->package_bookings as $packageBooking): ?>
+    <?php
+        $pkgCheckIn  = $packageBooking->check_in_date  ?? null;
+        $pkgCheckOut = $packageBooking->check_out_date ?? null;
+        $pkgNights   = ($pkgCheckIn && $pkgCheckOut) ? $pkgCheckOut->diff($pkgCheckIn)->days : null;
+        $pkg         = $packageBooking->hasValue('package') ? $packageBooking->package : null;
+    ?>
+    <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+            <span style="font-size: 1.4rem;">📦</span>
+            <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
+                Package Booking
+                <?php if ($pkg): ?>
+                <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
+                    <?= h($pkg->name) ?>
+                    &nbsp;·&nbsp; <?= h($packageBooking->number_of_passengers) ?> passenger<?= $packageBooking->number_of_passengers !== 1 ? 's' : '' ?>
+                </span>
+                <?php endif; ?>
+            </h2>
+        </div>
 
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            <?php if ($pkg): ?>
+            <div>
+                <div class="text-muted small">Package</div>
+                <div style="font-weight: 600;"><?= h($pkg->name) ?></div>
+                <?php if ($pkg->description): ?>
+                    <div style="color: #6b7280; font-size: 0.875rem;"><?= h($pkg->description) ?></div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+            <div>
+                <div class="text-muted small">Check-in</div>
+                <div><?= $pkgCheckIn ? h($pkgCheckIn->format('d M Y')) : '—' ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Check-out</div>
+                <div><?= $pkgCheckOut ? h($pkgCheckOut->format('d M Y')) : '—' ?></div>
+            </div>
+            <?php if ($pkgNights !== null): ?>
+            <div>
+                <div class="text-muted small">Duration</div>
+                <div><?= $pkgNights ?> night<?= $pkgNights !== 1 ? 's' : '' ?></div>
+            </div>
+            <?php endif; ?>
+            <div>
+                <div class="text-muted small">Passengers</div>
+                <div><?= h($packageBooking->number_of_passengers) ?></div>
+            </div>
+            <div>
+                <div class="text-muted small">Package Price</div>
+                <div style="font-weight: 700; color: #059669;">$<?= number_format((float)$packageBooking->price, 2) ?> AUD</div>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+
+    <!-- ── Passengers ─────────────────────────────────────────────────────── -->
+    <?php if (!empty($booking->booking_passengers)): ?>
+    <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Passengers</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+            <?php foreach ($booking->booking_passengers as $i => $passenger): ?>
+                <div style="border: 1px solid var(--color-border-light); border-radius: 8px; padding: 1rem;">
+                    <div style="font-weight: 700; margin-bottom: 0.4rem;">
+                        <?= h(trim($passenger->first_name . ' ' . $passenger->last_name)) ?>
+                        <span style="font-weight: 400; color: #9ca3af; font-size: 0.8rem; margin-left: 0.4rem;">Passenger <?= $i + 1 ?></span>
+                    </div>
+                    <div style="color: var(--color-muted); font-size: 0.875rem;">
+                        <div><strong>Date of Birth:</strong> <?= h($passenger->date_of_birth) ?></div>
+                        <div><strong>Gender:</strong> <?= h(ucfirst(str_replace('prefer not to say', 'Prefer not to say', $passenger->gender))) ?></div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- ── Special Requests ───────────────────────────────────────────────── -->
+    <?php if (!empty($booking->special_requests)): ?>
+    <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Special Requests</h2>
+        <div style="background: var(--color-surface-alt); border-radius: 8px; padding: 1.25rem;">
+            <?= $this->Text->autoParagraph(h($booking->special_requests)) ?>
+        </div>
+    </div>
+    <?php endif; ?>
+
+</div>
