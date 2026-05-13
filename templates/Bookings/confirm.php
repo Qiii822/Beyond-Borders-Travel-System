@@ -97,10 +97,20 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
                     <h2 class="flight-section-heading" style="margin: 0; font-size: 1.1rem;">
                         ✈ Flight<?= count($flightItems) > 1 ? 's' : '' ?>
                     </h2>
-                    <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results']) ?>"
-                       class="btn-action btn-action-view">
-                        Change Flights
-                    </a>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'results']) ?>"
+                           class="btn-action btn-action-view">
+                            Change
+                        </a>
+                        <?= $this->Form->postLink(
+                            'Remove',
+                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'flight'],
+                            [
+                                'class'  => 'btn-action btn-action-delete',
+                                'confirm' => 'Remove flight from your booking?',
+                            ]
+                        ) ?>
+                    </div>
                 </div>
 
                 <?php foreach ($flightItems as $item):
@@ -157,13 +167,23 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
             <div class="admin-table-card" style="margin-bottom: 1.5rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
                     <h2 class="flight-section-heading" style="margin: 0; font-size: 1.1rem;">🏨 Hotel</h2>
-                    <a href="<?= $this->Url->build([
-                        'controller' => 'Hotels',
-                        'action'     => 'results',
-                        '?' => ['check_in' => $checkIn, 'check_out' => $checkOut, 'guests' => $guests],
-                    ]) ?>" class="btn-action btn-action-view">
-                        Change Hotel
-                    </a>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <a href="<?= $this->Url->build([
+                            'controller' => 'Hotels',
+                            'action'     => 'results',
+                            '?' => ['check_in' => $checkIn, 'check_out' => $checkOut, 'guests' => $guests],
+                        ]) ?>" class="btn-action btn-action-view">
+                            Change
+                        </a>
+                        <?= $this->Form->postLink(
+                            'Remove',
+                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'hotel'],
+                            [
+                                'class'   => 'btn-action btn-action-delete',
+                                'confirm' => 'Remove hotel from your booking?',
+                            ]
+                        ) ?>
+                    </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; padding: 1rem; background: var(--color-surface); border-radius: 10px; border: 1px solid var(--color-border-light); margin-bottom: 1rem;">
@@ -207,10 +227,20 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
             <div class="admin-table-card" style="margin-bottom: 1.5rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
                     <h2 class="flight-section-heading" style="margin: 0; font-size: 1.1rem;">📦 Package</h2>
-                    <a href="<?= $this->Url->build(['controller' => 'Packages', 'action' => 'view', $package->id]) ?>"
-                       class="btn-action btn-action-view">
-                        View Package Details
-                    </a>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <a href="<?= $this->Url->build(['controller' => 'Packages', 'action' => 'view', $package->id]) ?>"
+                           class="btn-action btn-action-view">
+                            View Details
+                        </a>
+                        <?= $this->Form->postLink(
+                            'Remove',
+                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'package'],
+                            [
+                                'class'   => 'btn-action btn-action-delete',
+                                'confirm' => 'Remove package from your booking?',
+                            ]
+                        ) ?>
+                    </div>
                 </div>
 
                 <div style="padding: 1rem; background: var(--color-surface); border-radius: 10px; border: 1px solid var(--color-border-light); margin-bottom: 1rem;">

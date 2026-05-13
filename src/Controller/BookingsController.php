@@ -230,6 +230,56 @@ class BookingsController extends AppController
         $this->set(compact('booking'));
     }
 
+
+    /**
+     * Remove a single selection (flight, hotel, or package) from the session
+     * and redirect back to the confirm page.
+     *
+     * POST /bookings/remove-selection/flight
+     * POST /bookings/remove-selection/hotel
+     * POST /bookings/remove-selection/package
+     *
+     * @param string $type  'flight' | 'hotel' | 'package'
+     */
+    public function removeSelection(string $type = ''): \Cake\Http\Response
+    {
+        $this->request->allowMethod(['post']);
+ 
+        $session = $this->request->getSession();
+ 
+        switch ($type) {
+            case 'flight':
+                $session->delete('FlightSelection');
+                break;
+ 
+            case 'hotel':
+                $session->delete('HotelSelection');
+                break;
+ 
+            case 'package':
+                $session->delete('PackageSelection');
+                break;
+ 
+            default:
+                $this->Flash->error('Unknown selection type.');
+                return $this->redirect(['action' => 'confirm']);
+        }
+ 
+        // If nothing is left in the session, send the user home
+        $hasAnything = $session->read('FlightSelection')
+                    || $session->read('HotelSelection')
+                    || $session->read('PackageSelection');
+ 
+        if (!$hasAnything) {
+            $this->Flash->warning('Your booking is now empty. Please start a new search.');
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+ 
+        return $this->redirect(['action' => 'confirm']);
+    }
+ 
+
+
     /**
      * Submit unified booking information — routes to appropriate controller based on selection.
      *

@@ -66,6 +66,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/logout', ['controller' => 'Auth', 'action' => 'logout']);
         $builder->connect('/account', ['controller' => 'Users', 'action' => 'profile']);
         $builder->connect('/account/edit', ['controller' => 'Users', 'action' => 'editProfile']);
+        $builder->post('/remove-selection/:type', ['action' => 'removeSelection'])->setPass(['type']);
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
