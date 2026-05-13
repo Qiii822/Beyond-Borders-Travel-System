@@ -88,57 +88,18 @@ CREATE TABLE IF NOT EXISTS `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for table `bookings`
--- Parent record for all bookings (flight-only, hotel-only, or combined)
+-- Table structure for table `flights`
 -- --------------------------------------------------------
 
-DROP TABLE IF EXISTS `bookings`;
-CREATE TABLE IF NOT EXISTS `bookings` (
+DROP TABLE IF EXISTS `flights`;
+CREATE TABLE IF NOT EXISTS `flights` (
   `id` int(11) NOT NULL,
-  `user_id` int(11) DEFAULT NULL,
-  `first_name` varchar(50) NOT NULL,
-  `last_name` varchar(50) NOT NULL,
-  `email` varchar(254) NOT NULL,
-  `phone` varchar(20) NOT NULL,
-  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
-  `special_requests` text DEFAULT NULL,
-  `date` datetime NOT NULL,
-  `created` datetime DEFAULT current_timestamp(),
-  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
--- Table structure for table `booking_passengers`
--- --------------------------------------------------------
-
-DROP TABLE IF EXISTS `enquiry_guests`;
-DROP TABLE IF EXISTS `enquiry_passengers`;
-DROP TABLE IF EXISTS `booking_passengers`;
-CREATE TABLE IF NOT EXISTS `booking_passengers` (
-  `id` int(11) NOT NULL,
-  `booking_id` int(11) NOT NULL,
-  `first_name` varchar(255) NOT NULL,
-  `last_name` varchar(255) NOT NULL,
-  `date_of_birth` date NOT NULL,
-  `gender` enum('male','female','prefer not to say') NOT NULL,
-  `created` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
--- Table structure for table `flight_bookings`
--- Flight-specific details, child of bookings
--- --------------------------------------------------------
-
-DROP TABLE IF EXISTS `flight_enquiries`;
-DROP TABLE IF EXISTS `flight_bookings`;
-CREATE TABLE IF NOT EXISTS `flight_bookings` (
-  `id` int(11) NOT NULL,
-  `booking_id` int(11) NOT NULL,
-  `cabin_type` varchar(50) NOT NULL,
-  `trip_type` enum('one-way','return') NOT NULL DEFAULT 'return',
-  `number_of_passengers` int(11) NOT NULL DEFAULT 1,
-  `created` datetime DEFAULT current_timestamp(),
-  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `airline_id` int(11) NOT NULL,
+  `departure_airport_id` int(11) NOT NULL,
+  `arrival_airport_id` int(11) NOT NULL,
+  `departure_time` datetime NOT NULL,
+  `arrival_time` datetime NOT NULL,
+  `price` decimal(10,0) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -185,6 +146,60 @@ CREATE TABLE IF NOT EXISTS `hotels` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
+-- Table structure for table `bookings`
+-- Parent record for all bookings (flight-only, hotel-only, or combined)
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `bookings`;
+CREATE TABLE IF NOT EXISTS `bookings` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `first_name` varchar(50) NOT NULL,
+  `last_name` varchar(50) NOT NULL,
+  `email` varchar(254) NOT NULL,
+  `phone` varchar(20) NOT NULL,
+  `status` enum('pending','reviewing','booked','rejected') NOT NULL DEFAULT 'pending',
+  `special_requests` text DEFAULT NULL,
+  `date` datetime NOT NULL,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `flight_bookings`
+-- Flight-specific details, child of bookings
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `flight_enquiries`;
+DROP TABLE IF EXISTS `flight_bookings`;
+CREATE TABLE IF NOT EXISTS `flight_bookings` (
+  `id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
+  `cabin_type` varchar(50) NOT NULL,
+  `trip_type` enum('one-way','return') NOT NULL DEFAULT 'return',
+  `number_of_passengers` int(11) NOT NULL DEFAULT 1,
+  `created` datetime DEFAULT current_timestamp(),
+  `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `booking_passengers`
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS `enquiry_guests`;
+DROP TABLE IF EXISTS `enquiry_passengers`;
+DROP TABLE IF EXISTS `booking_passengers`;
+CREATE TABLE IF NOT EXISTS `booking_passengers` (
+  `id` int(11) NOT NULL,
+  `booking_id` int(11) NOT NULL,
+  `first_name` varchar(255) NOT NULL,
+  `last_name` varchar(255) NOT NULL,
+  `date_of_birth` date NOT NULL,
+  `gender` enum('male','female','prefer not to say') NOT NULL,
+  `created` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 -- Table structure for table `hotel_bookings`
 -- Hotel-specific details, child of bookings
 -- --------------------------------------------------------
@@ -200,21 +215,6 @@ CREATE TABLE IF NOT EXISTS `hotel_bookings` (
   `price` decimal(10,2) NOT NULL,
   `created` datetime DEFAULT current_timestamp(),
   `modified` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
--- Table structure for table `flights`
--- --------------------------------------------------------
-
-DROP TABLE IF EXISTS `flights`;
-CREATE TABLE IF NOT EXISTS `flights` (
-  `id` int(11) NOT NULL,
-  `airline_id` int(11) NOT NULL,
-  `departure_airport_id` int(11) NOT NULL,
-  `arrival_airport_id` int(11) NOT NULL,
-  `departure_time` datetime NOT NULL,
-  `arrival_time` datetime NOT NULL,
-  `price` decimal(10,0) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
