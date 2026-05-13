@@ -52,6 +52,19 @@ class PackagesController extends AppController
                 'base_price'  => $data['base_price'] ?? 0,
             ]);
 
+            // Handle image upload
+            $imageFile = $this->request->getUploadedFile('image_path');
+            if ($imageFile && $imageFile->getError() === UPLOAD_ERR_OK) {
+                $uploadDir = WWW_ROOT . 'uploads' . DS . 'packages' . DS;
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $ext = strtolower(pathinfo($imageFile->getClientFilename(), PATHINFO_EXTENSION));
+                $filename = uniqid('pkg_') . '.' . $ext;
+                $imageFile->moveTo($uploadDir . $filename);
+                $package->image_path = 'uploads/packages/' . $filename;
+            }
+
             $conn = $this->Packages->getConnection();
             $conn->begin();
 
@@ -60,7 +73,7 @@ class PackagesController extends AppController
                     throw new \RuntimeException('Failed to save package.');
                 }
 
-                $flightIds   = array_filter(array_map('intval', explode(',', $data['flight_ids'] ?? '')));
+                $flightIds    = array_filter(array_map('intval', explode(',', $data['flight_ids'] ?? '')));
                 $hotelEntries = json_decode($data['hotel_entries'] ?? '[]', true) ?? [];
                 $itemEntries  = json_decode($data['item_entries']  ?? '[]', true) ?? [];
 
@@ -148,6 +161,28 @@ class PackagesController extends AppController
                 'base_price'  => $data['base_price'] ?? $package->base_price,
             ]);
 
+            // Handle image upload
+            $imageFile = $this->request->getUploadedFile('image_path');
+            if ($imageFile && $imageFile->getError() === UPLOAD_ERR_OK) {
+                $uploadDir = WWW_ROOT . 'uploads' . DS . 'packages' . DS;
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $ext = strtolower(pathinfo($imageFile->getClientFilename(), PATHINFO_EXTENSION));
+                $filename = uniqid('pkg_') . '.' . $ext;
+                $imageFile->moveTo($uploadDir . $filename);
+
+                // Delete old image if one exists
+                if ($package->image_path) {
+                    $oldPath = WWW_ROOT . $package->image_path;
+                    if (file_exists($oldPath)) {
+                        unlink($oldPath);
+                    }
+                }
+
+                $package->image_path = 'uploads/packages/' . $filename;
+            }
+
             $conn = $this->Packages->getConnection();
             $conn->begin();
 
@@ -221,20 +256,16 @@ class PackagesController extends AppController
 
     // ── AJAX: search flights ───────────────────────────────────────────────
 
-    /**
-     * GET /packages/search-flights?q=...&airline_id=...&departure=...&arrival=...
-     * Returns JSON array of matching flights (max 30).
-     */
     public function searchFlights()
     {
         $this->request->allowMethod(['get']);
         $this->viewBuilder()->disableAutoLayout();
 
-        $q          = trim((string)$this->request->getQuery('q', ''));
-        $airlineId  = $this->request->getQuery('airline_id');
-        $departCode = trim((string)$this->request->getQuery('departure', ''));
+        $q           = trim((string)$this->request->getQuery('q', ''));
+        $airlineId   = $this->request->getQuery('airline_id');
+        $departCode  = trim((string)$this->request->getQuery('departure', ''));
         $arrivalCode = trim((string)$this->request->getQuery('arrival', ''));
-        $dateFrom = $this->request->getQuery('date_from');
+        $dateFrom    = $this->request->getQuery('date_from');
 
         $query = $this->fetchTable('Flights')
             ->find()
@@ -244,11 +275,11 @@ class PackagesController extends AppController
         if ($q !== '') {
             $query->where([
                 'OR' => [
-                    'Airlines.name LIKE'                => "%$q%",
-                    'DepartureAirports.code LIKE'       => "%$q%",
-                    'DepartureAirports.city LIKE'       => "%$q%",
-                    'ArrivalAirports.code LIKE'         => "%$q%",
-                    'ArrivalAirports.city LIKE'         => "%$q%",
+                    'Airlines.name LIKE'          => "%$q%",
+                    'DepartureAirports.code LIKE' => "%$q%",
+                    'DepartureAirports.city LIKE' => "%$q%",
+                    'ArrivalAirports.code LIKE'   => "%$q%",
+                    'ArrivalAirports.city LIKE'   => "%$q%",
                 ],
             ]);
         }
@@ -268,29 +299,34 @@ class PackagesController extends AppController
         $results = [];
         foreach ($query->all() as $f) {
             $results[] = [
-                'id'         => $f->id,
-                'airline'    => $f->airline->name ?? '—',
-                'from_code'  => $f->departure_airport->code ?? '?',
-                'from_city'  => $f->departure_airport->city ?? '',
-                'to_code'    => $f->arrival_airport->code ?? '?',
-                'to_city'    => $f->arrival_airport->city ?? '',
-                'departs'    => $f->departure_time?->format('d M Y H:i') ?? '',
-                'arrives'    => $f->arrival_time?->format('d M Y H:i') ?? '',
-                'price'      => (float)$f->price,
+                'id'        => $f->id,
+                'airline'   => $f->airline->name ?? '—',
+                'from_code' => $f->departure_airport->code ?? '?',
+                'from_city' => $f->departure_airport->city ?? '',
+                'to_code'   => $f->arrival_airport->code ?? '?',
+                'to_city'   => $f->arrival_airport->city ?? '',
+                'departs'   => $f->departure_time?->format('d M Y H:i') ?? '',
+                'arrives'   => $f->arrival_time?->format('d M Y H:i') ?? '',
+                'price'     => (float)$f->price,
             ];
         }
 
         $this->response = $this->response->withType('application/json');
         $this->response->getBody()->write(json_encode($results));
-        return $this->response;
+    return $this->response;
+    }
+
+    public function gallery()
+    {
+        $packages = $this->Packages->find()
+            ->contain(['PackageFlights', 'PackageHotels', 'PackageItems'])
+            ->all();
+
+        $this->set(compact('packages'));
     }
 
     // ── AJAX: search hotels ────────────────────────────────────────────────
 
-    /**
-     * GET /packages/search-hotels?q=...&stars=...&max_price=...
-     * Returns JSON array of matching hotels (max 30).
-     */
     public function searchHotels()
     {
         $this->request->allowMethod(['get']);
@@ -308,8 +344,8 @@ class PackagesController extends AppController
         if ($q !== '') {
             $query->where([
                 'OR' => [
-                    'Hotels.name LIKE'         => "%$q%",
-                    'Hotels.city LIKE'         => "%$q%",
+                    'Hotels.name LIKE'            => "%$q%",
+                    'Hotels.city LIKE'            => "%$q%",
                     'Countries.country_name LIKE' => "%$q%",
                 ],
             ]);
@@ -340,10 +376,6 @@ class PackagesController extends AppController
 
     // ── AJAX: list items ───────────────────────────────────────────────────
 
-    /**
-     * GET /packages/search-items?q=...&category=...
-     * Returns JSON array of all items (max 60).
-     */
     public function searchItems()
     {
         $this->request->allowMethod(['get']);
@@ -379,6 +411,8 @@ class PackagesController extends AppController
         $this->response->getBody()->write(json_encode($results));
         return $this->response;
     }
+<<<<<<< src/Controller/PackagesController.php
+=======
 
     public function gallery()
     {
@@ -388,4 +422,5 @@ class PackagesController extends AppController
 
         $this->set(compact('packages'));
     }
+>>>>>>> src/Controller/PackagesController.php
 }

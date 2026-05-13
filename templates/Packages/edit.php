@@ -83,7 +83,11 @@ foreach ($package->package_items ?? [] as $pi) {
     </div>
 
     <!-- ── Hidden form (submitted by JS) ───────────────────────────────── -->
-    <?= $this->Form->create($package, ['id' => 'pke-form', 'type' => 'post', 'url' => $formUrl]) ?>
+    <?= $this->Form->create($package, [
+        'id' => 'pke-form',
+        'type' => 'file',
+        'url' => $formUrl
+    ]) ?>
     <?= $this->Form->hidden('flight_ids',   ['id' => 'input-flight-ids']) ?>
     <?= $this->Form->hidden('hotel_entries', ['id' => 'input-hotel-entries']) ?>
     <?= $this->Form->hidden('item_entries',  ['id' => 'input-item-entries']) ?>
@@ -127,6 +131,24 @@ foreach ($package->package_items ?? [] as $pi) {
                         'placeholder' => '0.00',
                     ]) ?>
                 </div>
+            </div>
+
+            <div class="pke-field">
+                <label class="pke-label">Package Image</label>
+
+                <?= $this->Form->control('image_path', [
+                    'type' => 'file',
+                    'label' => false,
+                    'accept' => 'image/*',
+                    'class' => 'pke-input'
+                ]) ?>
+
+                <?php if (!empty($package->image_path)): ?>
+                    <img
+                        src="<?= $this->Url->build('/' . $package->image_path) ?>"
+                        style="max-width:100%; margin-top:10px; border-radius:8px;"
+                    >
+                <?php endif; ?>
             </div>
 
             <!-- Summary -->
@@ -769,9 +791,9 @@ async function searchFlights() {
     const box = document.getElementById('fl-results');
     box.innerHTML = '<p class="pke-loading">Searching…</p>';
 
-    const params = new URLSearchParams({ 
-        q, 
-        departure: dep, 
+    const params = new URLSearchParams({
+        q,
+        departure: dep,
         arrival: arr,
         date_from: document.getElementById('fl-date-from').value,
     });
@@ -1038,9 +1060,9 @@ window._searchFlights = async function() {
     const box = document.getElementById('fl-results');
     box.innerHTML = '<p class="pke-loading">Searching…</p>';
 
-    const params = new URLSearchParams({ 
-        q, 
-        departure: dep, 
+    const params = new URLSearchParams({
+        q,
+        departure: dep,
         arrival:   arr,
         date_from: document.getElementById('fl-date-from').value,
     });
