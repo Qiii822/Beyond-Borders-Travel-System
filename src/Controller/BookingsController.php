@@ -216,8 +216,9 @@ class BookingsController extends AppController
             'contain' => [
                 'Users',
                 'BookingPassengers',
-                'FlightBookings' => ['FlightBookingFlights'],
-                'HotelBookings'  => ['Hotels'],
+                'FlightBookings'  => ['FlightBookingFlights'],
+                'HotelBookings'   => ['Hotels'],
+                'PackageBookings' => ['Packages'],
             ],
         ]);
 

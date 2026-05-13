@@ -39,10 +39,14 @@
                     <?php foreach ($bookings as $booking): ?>
                         <?php
                             // Determine booking type label and summary line
-                            $hasFlights = !empty($booking->flight_bookings);
-                            $hasHotels  = !empty($booking->hotel_bookings);
+                            $hasFlights  = !empty($booking->flight_bookings);
+                            $hasHotels   = !empty($booking->hotel_bookings);
+                            $hasPackages = !empty($booking->package_bookings);
 
-                            if ($hasFlights && $hasHotels) {
+                            if ($hasPackages) {
+                                $typeLabel = 'Package';
+                                $typeBadge = 'type-package';
+                            } elseif ($hasFlights && $hasHotels) {
                                 $typeLabel = 'Flight + Hotel';
                                 $typeBadge = 'type-combined';
                             } elseif ($hasFlights) {
@@ -58,6 +62,12 @@
 
                             // Build a short summary
                             $summaryParts = [];
+                            foreach ($booking->package_bookings as $pb) {
+                                if ($pb->hasValue('package')) {
+                                    $summaryParts[] = '📦 ' . h($pb->package->name)
+                                        . ' · ' . h($pb->number_of_passengers) . ' passenger' . ($pb->number_of_passengers !== 1 ? 's' : '');
+                                }
+                            }
                             foreach ($booking->flight_bookings as $fb) {
                                 $flights = $fb->flight_booking_flights ?? [];
                                 if (!empty($flights)) {
@@ -139,5 +149,6 @@
 .type-flight   { background: #dbeafe; color: #1d4ed8; }
 .type-hotel    { background: #fef3c7; color: #92400e; }
 .type-combined { background: #ede9fe; color: #5b21b6; }
+.type-package  { background: #d1fae5; color: #065f46; }
 .type-other    { background: #f3f4f6; color: #374151; }
 </style>
