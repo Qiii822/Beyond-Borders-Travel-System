@@ -53,6 +53,11 @@ return function (RouteBuilder $routes): void {
     $routes->get('/packages/search-hotels',  ['controller' => 'Packages', 'action' => 'searchHotels'],  'packages:searchHotels');
     $routes->get('/packages/search-items',   ['controller' => 'Packages', 'action' => 'searchItems'],   'packages:searchItems');
 
+    $routes->connect(
+        '/bookings/payment-success/{id}/{stripeSessionId}',
+        ['controller' => 'Bookings', 'action' => 'paymentSuccess'],
+        ['id' => '\d+', 'stripeSessionId' => 'cs_[a-zA-Z0-9_]+', 'pass' => ['id', 'stripeSessionId']]
+    );
 
     $routes->scope('/', function (RouteBuilder $builder): void {
         /*
