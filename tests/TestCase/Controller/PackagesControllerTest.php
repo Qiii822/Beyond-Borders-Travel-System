@@ -23,7 +23,7 @@ class PackagesControllerTest extends TestCase
      */
     protected array $fixtures = [
         'app.Packages',
-        'app.BookingPackages',
+        'app.PackageBookings',
         'app.PackageFlights',
         'app.PackageHotels',
         'app.PackageItems',

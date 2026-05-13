@@ -257,6 +257,8 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
                 'action'     => 'results',
                 '?' => ['check_in' => $checkIn, 'check_out' => $checkOut, 'guests' => $guests],
             ]);
+        } elseif ($hasPackage) {
+            $backUrl = $this->Url->build(['controller' => 'Packages', 'action' => 'view', $package->id]);
         }
         ?>
         <div class="confirm-total mt-4">

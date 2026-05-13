@@ -33,6 +33,7 @@ $this->Html->scriptBlock(
     'var userAccountData = ' . json_encode($loggedInUser ?? null) . ';',
     ['block' => true]
 );
+$this->Html->script('information', ['block' => true]);
 
 $flightSelected  = !empty($selectedOutboundFlight);
 $hotelSelected   = !empty($hotel);
@@ -340,7 +341,7 @@ $packageSelected = !empty($package);
         <!-- ═══════════════ PACKAGE SECTION ═══════════════ -->
         <?php if ($packageSelected): ?>
 
-        <!-- Guest Information (package-only) -->
+        <!-- Guest Information (package) -->
         <div class="admin-table-card" style="margin-bottom: 1.5rem;">
             <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
                 <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">Guest Information</h5>
@@ -363,15 +364,27 @@ $packageSelected = !empty($package);
 
             <div class="row g-3">
                 <div class="col-md-6">
-                    <?= $this->Form->control('guest_name', [
-                        'label'     => 'Full Name',
+                    <?= $this->Form->control('first_name', [
+                        'label'     => 'First Name',
                         'class'     => 'form-control',
                         'required'  => true,
-                        'maxlength' => 100,
+                        'maxlength' => 50,
+                        'pattern'   => '[A-Za-zÀ-ÿ\s]+',
+                        'title'     => 'Numbers and special characters are not allowed',
                     ]) ?>
                 </div>
                 <div class="col-md-6">
-                    <?= $this->Form->control('guest_email', [
+                    <?= $this->Form->control('last_name', [
+                        'label'     => 'Last Name',
+                        'class'     => 'form-control',
+                        'required'  => true,
+                        'maxlength' => 50,
+                        'pattern'   => '[A-Za-zÀ-ÿ\s]+',
+                        'title'     => 'Numbers and special characters are not allowed',
+                    ]) ?>
+                </div>
+                <div class="col-md-6">
+                    <?= $this->Form->control('email', [
                         'label'    => 'Email Address',
                         'class'    => 'form-control',
                         'type'     => 'email',
@@ -379,7 +392,7 @@ $packageSelected = !empty($package);
                     ]) ?>
                 </div>
                 <div class="col-md-6">
-                    <?= $this->Form->control('guest_phone', [
+                    <?= $this->Form->control('phone', [
                         'label'       => 'Phone Number',
                         'type'        => 'tel',
                         'class'       => 'form-control',
@@ -390,10 +403,19 @@ $packageSelected = !empty($package);
                         'placeholder' => '0212345678',
                     ]) ?>
                 </div>
+                <div class="col-md-6">
+                    <?= $this->Form->control('date_of_birth', [
+                        'type'     => 'date',
+                        'label'    => 'Date of Birth',
+                        'class'    => 'form-control',
+                        'required' => true,
+                        'max'      => date('Y-m-d'),
+                    ]) ?>
+                </div>
             </div>
         </div>
 
-        <!-- Package Details -->
+        <!-- Package Summary -->
         <div class="admin-table-card" style="margin-bottom: 1.5rem;">
             <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
                 <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">📦 Package Details</h5>
@@ -422,48 +444,21 @@ $packageSelected = !empty($package);
             </div>
         </div>
 
-        <!-- Package Travel Dates & Passengers -->
+        <!-- Passengers -->
         <div class="admin-table-card" style="margin-bottom: 1.5rem;">
             <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
-                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">Travel Dates & Passengers</h5>
+                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">Passengers</h5>
             </div>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <?= $this->Form->control('check_in_date', [
-                        'type'     => 'date',
-                        'label'    => 'Check-in Date',
+                    <?= $this->Form->control('passengers', [
+                        'type'     => 'number',
+                        'label'    => 'Number of Passengers',
                         'class'    => 'form-control',
+                        'min'      => 1,
+                        'max'      => 20,
+                        'value'    => 1,
                         'required' => true,
-                        'min'      => date('Y-m-d'),
-                    ]) ?>
-                </div>
-                <div class="col-md-6">
-                    <?= $this->Form->control('check_out_date', [
-                        'type'     => 'date',
-                        'label'    => 'Check-out Date',
-                        'class'    => 'form-control',
-                        'required' => true,
-                        'min'      => date('Y-m-d'),
-                    ]) ?>
-                </div>
-                <div class="col-md-6">
-                    <?= $this->Form->control('num_passengers', [
-                        'type'    => 'number',
-                        'label'   => 'Number of Passengers',
-                        'class'   => 'form-control',
-                        'min'     => 1,
-                        'max'     => 20,
-                        'value'   => 1,
-                        'required' => true,
-                    ]) ?>
-                </div>
-                <div class="col-md-6">
-                    <?= $this->Form->control('quoted_price', [
-                        'type'     => 'text',
-                        'label'    => 'Quoted Price',
-                        'class'    => 'form-control',
-                        'readonly' => true,
-                        'value'    => number_format((float)$package->base_price, 2),
                     ]) ?>
                 </div>
             </div>
@@ -523,37 +518,3 @@ $packageSelected = !empty($package);
         <?= $this->Form->end() ?>
     </div>
 </section>
-
-<script>
-function turnstileOnSuccess(token) {
-    document.getElementById('submit-button').disabled = false;
-    document.getElementById('turnstile-message').textContent = '';
-}
-function turnstileOnError() {
-    document.getElementById('submit-button').disabled = true;
-    document.getElementById('turnstile-message').textContent = 'Verification failed. Please try again.';
-}
-function turnstileOnExpired() {
-    document.getElementById('submit-button').disabled = true;
-    document.getElementById('turnstile-message').textContent = 'Verification expired. Please verify again.';
-}
-function turnstileOnTimeout() {
-    document.getElementById('submit-button').disabled = true;
-    document.getElementById('turnstile-message').textContent = 'Verification timed out. Please try again.';
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    const autofillCheckbox = document.getElementById('autofill-account');
-    if (autofillCheckbox && userAccountData) {
-        autofillCheckbox.addEventListener('change', function () {
-            if (this.checked && userAccountData) {
-                document.querySelector('input[name="first_name"]').value    = userAccountData.first_name    || '';
-                document.querySelector('input[name="last_name"]').value     = userAccountData.last_name     || '';
-                document.querySelector('input[name="email"]').value         = userAccountData.email         || '';
-                document.querySelector('input[name="phone"]').value         = userAccountData.phone         || '';
-                document.querySelector('input[name="date_of_birth"]').value = userAccountData.date_of_birth || '';
-            }
-        });
-    }
-});
-</script>

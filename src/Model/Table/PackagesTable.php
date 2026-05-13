@@ -11,7 +11,7 @@ use Cake\Validation\Validator;
 /**
  * Packages Model
  *
- * @property \App\Model\Table\BookingPackagesTable&\Cake\ORM\Association\HasMany $BookingPackages
+ * @property \App\Model\Table\PackageBookingsTable&\Cake\ORM\Association\HasMany $PackageBookings
  * @property \App\Model\Table\PackageFlightsTable&\Cake\ORM\Association\HasMany $PackageFlights
  * @property \App\Model\Table\PackageHotelsTable&\Cake\ORM\Association\HasMany $PackageHotels
  * @property \App\Model\Table\PackageItemsTable&\Cake\ORM\Association\HasMany $PackageItems
@@ -50,7 +50,7 @@ class PackagesTable extends Table
 
         $this->addBehavior('Timestamp');
 
-        $this->hasMany('BookingPackages', [
+        $this->hasMany('PackageBookings', [
             'foreignKey' => 'package_id',
         ]);
         $this->hasMany('PackageFlights', [

@@ -133,13 +133,10 @@
                                     </span>
                                     <?php if (!empty($pf->flight?->departure_time)): ?>
                                         <span class="pkg-list__detail">
-                                            <?= h($pf->flight->departure_time) ?> – <?= h($pf->flight->arrival_time) ?>
+                                            <?= h($pf->flight->departure_time->format('H:i, j M Y')) ?> – <?= h($pf->flight->arrival_time->format('H:i')) ?>
                                         </span>
                                     <?php endif; ?>
                                 </div>
-                                <span class="pkg-list__price">
-                                    $<?= $this->Number->format($pf->flight?->price ?? 0, ['places' => 2]) ?>
-                                </span>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -167,10 +164,6 @@
                                         <?= h($ph->nights) ?> night<?= $ph->nights !== 1 ? 's' : '' ?>
                                     </span>
                                 </div>
-                                <span class="pkg-list__price">
-                                    $<?= $this->Number->format($ph->hotel?->price_per_night ?? 0, ['places' => 2]) ?>
-                                    <small>/night</small>
-                                </span>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -195,9 +188,6 @@
                                         <?= h($pi->item?->category ?? 'Service') ?> · Qty: <?= h($pi->quantity) ?>
                                     </span>
                                 </div>
-                                <span class="pkg-list__price">
-                                    $<?= $this->Number->format($pi->item?->price ?? 0, ['places' => 2]) ?>
-                                </span>
                             </li>
                         <?php endforeach; ?>
                     </ul>

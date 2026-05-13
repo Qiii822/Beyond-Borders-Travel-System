@@ -325,9 +325,14 @@ class BookingsController extends AppController
         $bookingsTable = $this->Bookings;
         $booking = $bookingsTable->newEmptyEntity();
 
-        $booking->user_id = $this->request->getAttribute('identity')?->get('id') ?? null;
-        $booking->total_amount = (float)$package->base_price;
-        $booking->status = 'pending';
+        $booking->user_id          = $this->request->getAttribute('identity')?->get('id') ?? null;
+        $booking->first_name       = $formData['first_name'] ?? '';
+        $booking->last_name        = $formData['last_name'] ?? '';
+        $booking->email            = $formData['email'] ?? '';
+        $booking->phone            = $formData['phone'] ?? '';
+        $booking->status           = 'pending';
+        $booking->date             = date('Y-m-d H:i:s');
+        $booking->special_requests = $formData['special_requests'] ?? null;
 
         $connection = $bookingsTable->getConnection();
         $connection->transactional(function () use ($bookingsTable, $booking, $package, $formData, $checkInDate, $checkOutDate) {
@@ -335,18 +340,17 @@ class BookingsController extends AppController
                 throw new \Exception('Failed to create booking');
             }
 
-            // Create BookingPackage record
-            $bookingPackagesTable = $this->fetchTable('BookingPackages');
-            $bookingPackage = $bookingPackagesTable->newEmptyEntity();
-            $bookingPackage->booking_id = $booking->id;
-            $bookingPackage->package_id = $package->id;
-            $bookingPackage->check_in_date = $checkInDate;
-            $bookingPackage->check_out_date = $checkOutDate;
-            $bookingPackage->guest_name = $formData['guest_name'] ?? '';
-            $bookingPackage->guest_email = $formData['guest_email'] ?? '';
-            $bookingPackage->guest_phone = $formData['guest_phone'] ?? '';
+            // Create PackageBooking record
+            $packageBookingsTable = $this->fetchTable('PackageBookings');
+            $packageBooking = $packageBookingsTable->newEmptyEntity();
+            $packageBooking->booking_id = $booking->id;
+            $packageBooking->package_id = $package->id;
+            $packageBooking->check_in_date = $checkInDate ?? date('Y-m-d');
+            $packageBooking->check_out_date = $checkOutDate ?? date('Y-m-d');
+            $packageBooking->number_of_passengers = (int)($formData['passengers'] ?? 1);
+            $packageBooking->price = (float)$package->base_price;
 
-            if (!$bookingPackagesTable->save($bookingPackage)) {
+            if (!$packageBookingsTable->save($packageBooking)) {
                 throw new \Exception('Failed to create booking package');
             }
         });
@@ -630,7 +634,7 @@ class BookingsController extends AppController
                 'BookingPassengers',
                 'FlightBookings' => ['FlightBookingFlights'],
                 'HotelBookings'  => ['Hotels'],
-                'BookingPackages' => ['Packages'],
+                'PackageBookings' => ['Packages'],
             ],
         ]);
 
@@ -655,7 +659,7 @@ class BookingsController extends AppController
             ->contain([
                 'FlightBookings' => ['FlightBookingFlights'],
                 'HotelBookings'  => ['Hotels'],
-                'BookingPackages' => ['Packages'],
+                'PackageBookings' => ['Packages'],
             ])
             ->order(['Bookings.date' => 'DESC']);
 
@@ -687,7 +691,7 @@ class BookingsController extends AppController
                 'BookingPassengers',
                 'FlightBookings' => ['FlightBookingFlights'],
                 'HotelBookings'  => ['Hotels'],
-                'BookingPackages' => ['Packages'],
+                'PackageBookings' => ['Packages'],
             ],
         ]);
 

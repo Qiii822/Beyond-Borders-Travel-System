@@ -180,6 +180,41 @@
         </div>
         <?php endif; ?>
 
+        <!-- Package Booking(s) -->
+        <?php if (!empty($booking->booking_packages)): ?>
+        <div class="admin-table-card" style="margin-bottom: 1.5rem;">
+            <div style="margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--color-border-light);">
+                <h5 class="flight-section-heading" style="margin: 0; font-size: 1rem;">📦 Package Booking</h5>
+            </div>
+            <?php foreach ($booking->booking_packages as $pkgBooking): ?>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem;">
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.2rem;">Package</div>
+                    <div style="font-weight: 600; color: var(--color-navy);">
+                        <?= $pkgBooking->hasValue('package') ? h($pkgBooking->package->name) : 'Package #' . h($pkgBooking->package_id) ?>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.2rem;">Check-in</div>
+                    <div style="font-weight: 600; color: var(--color-navy);"><?= h($pkgBooking->check_in_date) ?></div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.2rem;">Check-out</div>
+                    <div style="font-weight: 600; color: var(--color-navy);"><?= h($pkgBooking->check_out_date) ?></div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.2rem;">Passengers</div>
+                    <div style="font-weight: 600; color: var(--color-navy);"><?= h($pkgBooking->number_of_passengers) ?></div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.2rem;">Total Price</div>
+                    <div style="font-weight: 600; color: var(--color-navy);"><?= number_format((float)$pkgBooking->price, 2) ?> AUD</div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+
         <!-- Special Requests -->
         <?php if (!empty($booking->special_requests)): ?>
         <div class="admin-table-card" style="margin-bottom: 1.5rem;">
