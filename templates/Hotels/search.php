@@ -3,6 +3,13 @@
  * @var \App\View\AppView $this
  * @var array $countries
  * @var string|null $invalidMessage
+ * @var string|null $countryId
+ * @var string|null $city
+ * @var string|null $checkIn
+ * @var string|null $checkOut
+ * @var string|null $minStar
+ * @var string|null $maxPrice
+ * @var int $guests
  */
 ?>
 
@@ -25,14 +32,14 @@
                             'url' => ['action' => 'search']
                         ]) ?>
 
-                        <input type="hidden" name="guests" id="guests_hidden" value="1">
+                        <input type="hidden" name="guests" id="guests_hidden" value="<?= h($guests ?? 1) ?>">
 
                         <div class="row mb-3">
                             <div class="col-auto d-flex gap-2 flex-wrap">
                                 <div class="fs-dropdown" id="dd-guests">
                                     <button type="button" class="fs-dropdown-btn" id="dd-guests-btn" aria-haspopup="true" aria-expanded="false">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/></svg>
-                                        <span id="dd-guests-label">1 guest</span>
+                                        <span id="dd-guests-label"><?= h($guests ?? 1) ?> <?= ($guests ?? 1) == 1 ? 'guest' : 'guests' ?></span>
                                         <svg class="fs-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/></svg>
                                     </button>
                                     <div class="fs-dropdown-panel fs-pax-panel" id="dd-guests-panel">
@@ -40,7 +47,7 @@
                                             <div><div class="fs-pax-label">Guests</div></div>
                                             <div class="fs-stepper">
                                                 <button type="button" class="fs-step-btn" data-target="guests" data-action="dec">−</button>
-                                                <span class="fs-step-val" id="val-guests">1</span>
+                                                <span class="fs-step-val" id="val-guests"><?= h($guests ?? 1) ?></span>
                                                 <button type="button" class="fs-step-btn fs-step-btn--add" data-target="guests" data-action="inc">+</button>
                                             </div>
                                         </div>
@@ -61,7 +68,8 @@
                                     'empty' => '-- Any --',
                                     'id' => 'country_id',
                                     'class' => 'form-control',
-                                    'label' => false
+                                    'label' => false,
+                                    'value' => $countryId ?? ''
                                 ]) ?>
                             </div>
                             <div class="form-group col-md align-items-start flex-column">
@@ -71,7 +79,8 @@
                                     'id' => 'city',
                                     'class' => 'form-control',
                                     'placeholder' => 'Sydney, Melbourne...',
-                                    'label' => false
+                                    'label' => false,
+                                    'value' => $city ?? ''
                                 ]) ?>
                             </div>
                         </div>
@@ -91,7 +100,8 @@
                                     'min' => $today,
                                     'max' => $maxDate,
                                     'onkeydown' => 'return false',
-                                    'onclick' => 'this.showPicker()'
+                                    'onclick' => 'this.showPicker()',
+                                    'value' => $checkIn ?? ''
                                 ]) ?>
                             </div>
                             <div class="form-group col-md align-items-start flex-column">
@@ -103,7 +113,8 @@
                                     'label' => false,
                                     'min' => $today,
                                     'max' => $maxDate,
-                                    'onclick' => 'this.showPicker()'
+                                    'onclick' => 'this.showPicker()',
+                                    'value' => $checkOut ?? ''
                                 ]) ?>
                             </div>
                         </div>
@@ -119,7 +130,8 @@
                                     'empty' => '-- Any --',
                                     'id' => 'min_star',
                                     'class' => 'form-control',
-                                    'label' => false
+                                    'label' => false,
+                                    'value' => $minStar ?? ''
                                 ]) ?>
                             </div>
                             <div class="form-group col-md align-items-start flex-column">
@@ -131,7 +143,8 @@
                                     'id' => 'max_price',
                                     'class' => 'form-control',
                                     'placeholder' => 'AUD/night',
-                                    'label' => false
+                                    'label' => false,
+                                    'value' => $maxPrice ?? ''
                                 ]) ?>
                             </div>
                         </div>

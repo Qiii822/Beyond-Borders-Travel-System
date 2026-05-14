@@ -37,6 +37,15 @@ class HotelsController extends AppController
         $countries = $this->_countryOptions();
         $invalidMessage = null;
 
+        // Repopulate form fields on validation failure
+        $countryId = null;
+        $city      = null;
+        $checkIn   = null;
+        $checkOut  = null;
+        $minStar   = null;
+        $maxPrice  = null;
+        $guests    = 1;
+
         $q = $this->request->getQuery();
         $isSubmitted = array_key_exists('check_in', $q) || array_key_exists('check_out', $q);
 
@@ -45,6 +54,9 @@ class HotelsController extends AppController
             $city      = trim((string)($q['city'] ?? ''));
             $checkIn   = trim((string)($q['check_in'] ?? ''));
             $checkOut  = trim((string)($q['check_out'] ?? ''));
+            $minStar   = trim((string)($q['min_star'] ?? ''));
+            $maxPrice  = trim((string)($q['max_price'] ?? ''));
+            $guests    = (int)($q['guests'] ?? 1);
 
             if (empty($countryId) && empty($city)) {
                 $invalidMessage = 'Please select a country and enter a city.';
@@ -74,7 +86,17 @@ class HotelsController extends AppController
             }
         }
 
-        $this->set(compact('countries', 'invalidMessage'));
+        $this->set(compact(
+            'countries',
+            'invalidMessage',
+            'countryId',
+            'city',
+            'checkIn',
+            'checkOut',
+            'minStar',
+            'maxPrice',
+            'guests'
+        ));
     }
 
     /**
