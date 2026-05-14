@@ -35,7 +35,7 @@
                     ) ?>
                     <?= $this->Html->link(
                         '← All packages',
-                        ['controller' => 'Packages', 'action' => 'index'],
+                        ['controller' => 'Packages', 'action' => 'gallery'],
                         ['class' => 'pkg-btn-ghost']
                     ) ?>
                 </div>
@@ -218,7 +218,7 @@
                 ) ?>
                 <?= $this->Html->link(
                     '← Back to all packages',
-                    ['controller' => 'Packages', 'action' => 'index'],
+                    ['controller' => 'Packages', 'action' => 'gallery'],
                     ['class' => 'pkg-book-box__back']
                 ) ?>
 

@@ -29,8 +29,18 @@
                 <?php foreach ($packages as $package): ?>
                     <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.25s, box-shadow 0.25s; display: flex; flex-direction: column;">
                         <!-- Package Image -->
-                        <div style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
-                            ✈
+                        <div style="height: 200px; overflow: hidden; position: relative;">
+                            <?php if (!empty($package->image_path)): ?>
+                                <img src="<?= $this->Url->build('/' . h($package->image_path)) ?>"
+                                    alt="<?= h($package->name) ?>"
+                                    style="width: 100%; height: 100%; object-fit: cover;">
+                            <?php else: ?>
+                                <div style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        display: flex; align-items: center; justify-content: center;
+                        color: white; font-size: 3rem;">
+                                    ✈
+                                </div>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Package Content -->
