@@ -200,13 +200,14 @@ class HotelBookingsController extends AppController
         $bookingsTable = $this->fetchTable('Bookings');
 
         $booking = $bookingsTable->newEntity([
-            'user_id'    => $this->Authentication->getIdentity()?->get('id'),
-            'first_name' => $data['first_name'],
-            'last_name'  => $data['last_name'],
-            'email'      => $data['email'],
-            'phone'      => $data['phone'] ?? null,
-            'status'     => 'unpaid',
-            'date'       => date('Y-m-d H:i:s'),
+            'user_id'           => $this->Authentication->getIdentity()?->get('id'),
+            'first_name'        => $data['first_name'],
+            'last_name'         => $data['last_name'],
+            'email'             => $data['email'],
+            'phone'             => $data['phone'] ?? null,
+            'special_requests'  => $data['special_requests'] ?? null,
+            'status'            => 'unpaid',
+            'date'              => date('Y-m-d H:i:s'),
         ]);
 
         if (!$bookingsTable->save($booking)) {
