@@ -15,7 +15,7 @@ class PackagesController extends AppController
     public function initialize(): void
     {
         parent::initialize();
-        $this->Authentication->allowUnauthenticated(['view']);
+        $this->Authentication->allowUnauthenticated(['view','gallery']);
     }
 
     // Index
