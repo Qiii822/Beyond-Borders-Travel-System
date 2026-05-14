@@ -140,10 +140,10 @@ class UsersController extends AppController
             ]);
 
             $this->handleImageUpload($user, 'profile_photo', [
-            'upload_dir'    => WWW_ROOT . 'img' . DS . 'profiles' . DS,
-            'prefix'        => 'user_' . $user->id . '_',
-            'leading_slash' => true,
-            'delete_field'  => 'delete_photo',
+                'upload_dir'    => WWW_ROOT . 'uploads' . DS . 'profiles' . DS,
+                'prefix'        => 'user_' . $user->id . '_',
+                'leading_slash' => true,
+                'delete_field'  => 'delete_photo',
             ]);
 
             if ($this->Users->save($user)) {
