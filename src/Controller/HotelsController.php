@@ -23,7 +23,7 @@ class HotelsController extends AppController
     {
         return $this->fetchTable('Countries')
             ->find('list', keyField: 'id', valueField: 'country_name')
-            ->order(['country_name' => 'ASC'])
+            ->orderBy(['country_name' => 'ASC'])
             ->toArray();
     }
 
@@ -133,7 +133,7 @@ class HotelsController extends AppController
             $query->where(['Hotels.price_per_night <=' => $this->request->getQuery('max_price')]);
         }
 
-        $query->order(['Hotels.star_rating' => 'DESC', 'Hotels.price_per_night' => 'ASC']);
+        $query->orderBy(['Hotels.star_rating' => 'DESC', 'Hotels.price_per_night' => 'ASC']);
 
         $hotels = $this->paginate($query);
         $this->set(compact('hotels'));

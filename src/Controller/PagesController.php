@@ -76,7 +76,7 @@ class PagesController extends AppController
             $airportOptions = $this->fetchTable('Airports')
                 ->find()
                 ->select(['id', 'name', 'city', 'code'])
-                ->order(['city' => 'ASC', 'name' => 'ASC'])
+                ->orderBy(['city' => 'ASC', 'name' => 'ASC'])
                 ->enableHydration(false)
                 ->all()
                 ->combine('code', function ($row) {

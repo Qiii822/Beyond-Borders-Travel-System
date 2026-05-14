@@ -745,7 +745,7 @@ class BookingsController extends AppController
                 'HotelBookings'  => ['Hotels'],
                 'PackageBookings' => ['Packages'],
             ])
-            ->order(['Bookings.date' => 'DESC']);
+            ->orderBy(['Bookings.date' => 'DESC']);
 
         $this->set('bookings', $this->paginate($query));
     }

@@ -21,7 +21,7 @@ class FlightsController extends AppController
     {
         return $this->fetchTable('Airlines')
             ->find('list', keyField: 'id', valueField: 'name')
-            ->order(['name' => 'ASC'])
+            ->orderBy(['name' => 'ASC'])
             ->toArray();
     }
 
@@ -31,7 +31,7 @@ class FlightsController extends AppController
             ->find('list', keyField: 'id', valueField: function ($row) {
                 return $row->city . ' — ' . $row->name . ' (' . $row->code . ')';
             })
-            ->order(['city' => 'ASC', 'name' => 'ASC'])
+            ->orderBy(['city' => 'ASC', 'name' => 'ASC'])
             ->toArray();
     }
 
@@ -39,7 +39,7 @@ class FlightsController extends AppController
     {
         $results = $this->fetchTable('Countries')
             ->find('list', keyField: 'id', valueField: 'country_name')
-            ->order(['country_name' => 'ASC'])
+            ->orderBy(['country_name' => 'ASC'])
             ->toArray();
         return $results;
     }
@@ -137,7 +137,7 @@ class FlightsController extends AppController
             $query->andWhere(['Flights.price <=' => $q['max_price']]);
         }
 
-        $query->order(['Flights.departure_time' => 'ASC']);
+        $query->orderBy(['Flights.departure_time' => 'ASC']);
 
         $flights = $this->paginate($query);
 
@@ -297,7 +297,7 @@ class FlightsController extends AppController
                 $outboundQuery->andWhere(['price <=' => $max_price]);
             }
 
-            $outboundFlights = $outboundQuery->order(['departure_time' => 'ASC'])->all();
+            $outboundFlights = $outboundQuery->orderBy(['departure_time' => 'ASC'])->all();
 
             if ($roundTrip) {
                 $returnQuery = $flightsTable->find()
@@ -324,7 +324,7 @@ class FlightsController extends AppController
                     $returnQuery->andWhere(['price <=' => $max_price]);
                 }
 
-                $returnFlights = $returnQuery->order(['departure_time' => 'ASC'])->all();
+                $returnFlights = $returnQuery->orderBy(['departure_time' => 'ASC'])->all();
             }
 
             // Validate selected flights against search criteria
@@ -379,7 +379,7 @@ class FlightsController extends AppController
                 'keyField' => 'id',
                 'valueField' => 'name',
             ])
-            ->order(['name' => 'ASC'])
+            ->orderBy(['name' => 'ASC'])
             ->toArray();
 
         $maxPriceData = $flightsTable->find()
@@ -392,7 +392,7 @@ class FlightsController extends AppController
         $airportOptions = $airports
             ->find()
             ->select(['id', 'name', 'city', 'code'])
-            ->order(['city' => 'ASC', 'name' => 'ASC'])
+            ->orderBy(['city' => 'ASC', 'name' => 'ASC'])
             ->enableHydration(false)
             ->all()
             ->combine('code', function ($row) {
@@ -514,7 +514,7 @@ class FlightsController extends AppController
             $airportOptions = $airports
                 ->find()
                 ->select(['id', 'name', 'city', 'code'])
-                ->order(['city' => 'ASC', 'name' => 'ASC'])
+                ->orderBy(['city' => 'ASC', 'name' => 'ASC'])
                 ->enableHydration(false)
                 ->all()
                 ->combine('code', function ($row) {
