@@ -5,7 +5,10 @@
 /logs/*
 /tmp/*
 /vendor/*
-/webroot/uploads/
+/webroot/uploads/profiles/*
+/webroot/uploads/packages/*
+!/webroot/uploads/profiles/.gitkeep
+!/webroot/uploads/packages/.gitkeep
 
 # OS generated files #
 ######################
