@@ -10,7 +10,7 @@
                 <h2>Manage General Enquiries</h2>
                 <p>View customer enquiries, check messages, and manage enquiry records.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Enquiries', 'action' => 'index']) ?>" class="primary-btn">
-                    Open General Enquiries
+                    Open
                 </a>
             </div>
 
@@ -18,7 +18,7 @@
                 <h2>Manage Bookings</h2>
                 <p>View and edit bookings.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Bookings', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Hotel Bookings
+                    Open
                 </a>
             </div>
 
@@ -26,7 +26,7 @@
                 <h2>Manage Packages</h2>
                 <p>View, edit and create packages.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Packages', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Hotel Bookings
+                    Manage
                 </a>
             </div>
 
@@ -34,7 +34,7 @@
                 <h2>Manage Users</h2>
                 <p>View user details, manage accounts, and maintain user information.</p>
                 <a href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'index']) ?>" class="primary-btn">
-                    Open Users
+                    Open
                 </a>
             </div>
 
