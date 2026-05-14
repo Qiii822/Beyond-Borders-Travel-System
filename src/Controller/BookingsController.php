@@ -256,6 +256,11 @@ class BookingsController extends AppController
                 $session->delete('HotelSelection');
                 break;
 
+            case 'flighthotel':
+                $session->delete('FlightSelection');
+                $session->delete('HotelSelection');
+                break;
+
             case 'package':
                 $session->delete('PackageSelection');
                 break;

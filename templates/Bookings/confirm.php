@@ -312,40 +312,30 @@ if ($hasHotel && !empty($hotelSelection)) {
 
         <!-- == CONFLICT WARNING == -->
         <?php if ($hasConflict): ?>
-            <div style="background: var(--color-danger-bg, #fef2f2); border: 1px solid var(--color-danger-border, #fca5a5); color: var(--color-danger-text, #991b1b); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-                <div style="font-weight: 600; margin-bottom: 0.4rem;">⚠ Packages cannot be booked alongside individual flights or hotels.</div>
-                <div style="font-size: 0.9rem; margin-bottom: 0.75rem;">Please remove your package, or remove your individual flight/hotel, before continuing.</div>
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <div style="background: var(--color-danger-bg, #fef2f2); border: 1px solid var(--color-danger-border, #fca5a5); color: var(--color-danger-text, #991b1b); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+            <div style="font-weight: 600; margin-bottom: 0.4rem;">⚠ Packages cannot be booked alongside individual flights or hotels.</div>
+            <div style="font-size: 0.9rem; margin-bottom: 0.75rem;">Please remove your package, or remove your individual flight/hotel, before continuing.</div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <?= $this->Form->postLink(
+                    'Remove package',
+                    ['controller' => 'Bookings', 'action' => 'removeSelection', 'package'],
+                    [
+                        'class'   => 'btn-action btn-action-delete',
+                        'confirm' => 'Remove the package and keep your individual selections?',
+                    ]
+                ) ?>
+                <?php if ($hasFlight || $hasHotel): ?>
                     <?= $this->Form->postLink(
-                        'Remove package',
-                        ['controller' => 'Bookings', 'action' => 'removeSelection', 'package'],
+                        'Remove flights and hotel',
+                        ['controller' => 'Bookings', 'action' => 'removeSelection', 'flighthotel'],
                         [
                             'class'   => 'btn-action btn-action-delete',
-                            'confirm' => 'Remove the package and keep your individual selections?',
+                            'confirm' => 'Remove flights and hotel and keep your package?',
                         ]
                     ) ?>
-                    <?php if ($hasFlight): ?>
-                        <?= $this->Form->postLink(
-                            'Remove flight',
-                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'flight'],
-                            [
-                                'class'   => 'btn-action btn-action-delete',
-                                'confirm' => 'Remove the flight and keep your package?',
-                            ]
-                        ) ?>
-                    <?php endif; ?>
-                    <?php if ($hasHotel): ?>
-                        <?= $this->Form->postLink(
-                            'Remove hotel',
-                            ['controller' => 'Bookings', 'action' => 'removeSelection', 'hotel'],
-                            [
-                                'class'   => 'btn-action btn-action-delete',
-                                'confirm' => 'Remove the hotel and keep your package?',
-                            ]
-                        ) ?>
-                    <?php endif; ?>
-                </div>
+                <?php endif; ?>
             </div>
+        </div>
         <?php endif; ?>
 
         <!-- == TOTAL BAR == -->
