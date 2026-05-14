@@ -159,7 +159,7 @@ class FlightsController extends AppController
 
             if ($this->Flights->save($flight)) {
                 $this->Flash->success(__('The flight has been saved.'));
-                return $this->redirect(['action' => 'index']);
+                return $this->redirect(['action' => 'edit', $flight->id]);
             }
             $this->Flash->error(__('The flight could not be saved. Please try again.'));
         }
@@ -170,6 +170,8 @@ class FlightsController extends AppController
             'airportOptions' => $this->_airportOptions(),
             'countryOptions' => $this->_countryOptions(),
         ]);
+
+        $this->render('edit');
     }
 
     public function edit($id = null)
