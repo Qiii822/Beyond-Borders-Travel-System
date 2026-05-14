@@ -35,7 +35,46 @@ class HotelsController extends AppController
     public function search()
     {
         $countries = $this->_countryOptions();
-        $this->set(compact('countries'));
+        $invalidMessage = null;
+
+        $q = $this->request->getQuery();
+        $isSubmitted = array_key_exists('check_in', $q) || array_key_exists('check_out', $q);
+
+        if ($isSubmitted) {
+            $countryId = trim((string)($q['country_id'] ?? ''));
+            $city      = trim((string)($q['city'] ?? ''));
+            $checkIn   = trim((string)($q['check_in'] ?? ''));
+            $checkOut  = trim((string)($q['check_out'] ?? ''));
+
+            if (empty($countryId) && empty($city)) {
+                $invalidMessage = 'Please select a country and enter a city.';
+            } elseif (empty($countryId)) {
+                $invalidMessage = 'Please select a country.';
+            } elseif (empty($city)) {
+                $invalidMessage = 'Please enter a city.';
+            } elseif (empty($checkIn) && empty($checkOut)) {
+                $invalidMessage = 'Please enter check-in and check-out dates.';
+            } elseif (empty($checkIn)) {
+                $invalidMessage = 'Please enter a check-in date.';
+            } elseif (empty($checkOut)) {
+                $invalidMessage = 'Please enter a check-out date.';
+            } else {
+                $inDate  = \DateTimeImmutable::createFromFormat('Y-m-d', $checkIn);
+                $outDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkOut);
+
+                if (!$inDate || !$outDate) {
+                    $invalidMessage = 'One or more dates are invalid. Please use the date picker.';
+                } elseif ($inDate < new \DateTimeImmutable('today')) {
+                    $invalidMessage = 'Check-in date cannot be in the past.';
+                } elseif ($outDate <= $inDate) {
+                    $invalidMessage = 'Check-out date must be after the check-in date.';
+                } else {
+                    return $this->redirect(['action' => 'results'] + ['?' => $q]);
+                }
+            }
+        }
+
+        $this->set(compact('countries', 'invalidMessage'));
     }
 
     /**

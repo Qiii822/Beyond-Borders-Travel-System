@@ -2,6 +2,7 @@
 /**
  * @var \App\View\AppView $this
  * @var array $countries
+ * @var string|null $invalidMessage
  */
 ?>
 
@@ -21,7 +22,7 @@
 
                         <?= $this->Form->create(null, [
                             'type' => 'get',
-                            'url' => ['action' => 'results']
+                            'url' => ['action' => 'search']
                         ]) ?>
 
                         <input type="hidden" name="guests" id="guests_hidden" value="1">
@@ -142,6 +143,13 @@
                         </div>
 
                         <?= $this->Form->end() ?>
+
+                        <?php if (!empty($invalidMessage)): ?>
+                        <div class="alert alert-danger alert-dismissible fade show mt-4" role="alert">
+                            <strong>Search Error:</strong> <?= h($invalidMessage) ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
