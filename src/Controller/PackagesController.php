@@ -10,6 +10,8 @@ namespace App\Controller;
  */
 class PackagesController extends AppController
 {
+    use ImageUploadTrait;
+
     public function initialize(): void
     {
         parent::initialize();
@@ -53,7 +55,10 @@ class PackagesController extends AppController
             ]);
 
             // Handle image upload
-            $this->handleImageUpload($package);
+            $this->handleImageUpload($package, 'image_path', [
+                'upload_dir' => WWW_ROOT . 'uploads' . DS . 'packages' . DS,
+                'prefix'     => 'pkg_',
+            ]);
 
             $conn = $this->Packages->getConnection();
             $conn->begin();
@@ -152,7 +157,10 @@ class PackagesController extends AppController
             ]);
 
             // Handle image upload
-            $this->handleImageUpload($package);
+            $this->handleImageUpload($package, 'image_path', [
+                'upload_dir' => WWW_ROOT . 'uploads' . DS . 'packages' . DS,
+                'prefix'     => 'pkg_',
+            ]);
 
             $conn = $this->Packages->getConnection();
             $conn->begin();
@@ -381,34 +389,5 @@ class PackagesController extends AppController
         $this->response = $this->response->withType('application/json');
         $this->response->getBody()->write(json_encode($results));
         return $this->response;
-    }
-
-    // Helpers
-
-    private function handleImageUpload($package): void
-    {
-        $imageFile = $this->request->getUploadedFile('image_path');
-        if (!$imageFile || $imageFile->getError() !== UPLOAD_ERR_OK) {
-            return;
-        }
-
-        $uploadDir = WWW_ROOT . 'uploads' . DS . 'packages' . DS;
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $ext      = strtolower(pathinfo($imageFile->getClientFilename(), PATHINFO_EXTENSION));
-        $filename = uniqid('pkg_') . '.' . $ext;
-
-        // Delete old image if one exists (edit scenario)
-        if ($package->image_path) {
-            $oldPath = WWW_ROOT . $package->image_path;
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
-        }
-
-        $imageFile->moveTo($uploadDir . $filename);
-        $package->image_path = 'uploads/packages/' . $filename;
     }
 }
