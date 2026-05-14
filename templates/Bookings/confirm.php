@@ -58,6 +58,44 @@ if ($hasPackage) {
 }
 
 $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
+
+// Build pre-fill query params for cross-search links.
+// When the user has flights, seed the hotel search with those dates/passengers.
+// When the user has a hotel, seed the flight search with those dates/guests.
+$hotelSearchPrefill = [];
+if ($hasFlight && !empty($flightSelection)) {
+    $arrivalAirport = $selectedOutboundFlight->arrival_airport ?? null;
+    $hotelSearchPrefill = [
+        'check_in'   => $flightSelection['departure_date'] ?? '',
+        'check_out'  => $flightSelection['return_date'] ?? '',
+        'guests'     => $flightSelection['passengers'] ?? 1,
+        'city'       => $arrivalAirport->city ?? '',
+        'country_id' => $arrivalAirport->country_id ?? '',
+    ];
+} elseif ($hasHotel && !empty($hotelSelection)) {
+    $hotelSearchPrefill = [
+        'check_in'  => $hotelSelection['check_in_date'] ?? '',
+        'check_out' => $hotelSelection['check_out_date'] ?? '',
+        'guests'    => $hotelSelection['guests'] ?? 1,
+    ];
+}
+
+$flightSearchPrefill = [];
+if ($hasHotel && !empty($hotelSelection)) {
+    $flightSearchPrefill = [
+        'depart'      => $hotelSelection['check_in_date'] ?? '',
+        'return-date' => $hotelSelection['check_out_date'] ?? '',
+        'passengers'  => $hotelSelection['guests'] ?? 1,
+        'trip_type'   => 'return',
+    ];
+} elseif ($hasFlight && !empty($flightSelection)) {
+    $flightSearchPrefill = [
+        'depart'      => $flightSelection['departure_date'] ?? '',
+        'return-date' => $flightSelection['return_date'] ?? '',
+        'passengers'  => $flightSelection['passengers'] ?? 1,
+        'trip_type'   => $flightSelection['trip_type'] ?? 'return',
+    ];
+}
 ?>
 
 <section class="booking-confirm py-4">
@@ -263,12 +301,12 @@ $grandTotal = $flightTotal + $hotelTotal + $packageTotal;
         <?php if (!$hasConflict && !$hasFlight && $hasHotel): ?>
             <div style="background: var(--color-info-bg); border: 1px solid var(--color-info-border); color: var(--color-info-text); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                 <span><strong>Need a flight too?</strong> Keep your hotel and add flights before submitting.</span>
-                <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search']) ?>" class="primary-btn" style="padding: 7px 16px; font-size: 0.875rem;">Search Flights</a>
+                <a href="<?= $this->Url->build(['controller' => 'Flights', 'action' => 'search', '?' => $flightSearchPrefill]) ?>" class="primary-btn" style="padding: 7px 16px; font-size: 0.875rem;">Search Flights</a>
             </div>
         <?php elseif (!$hasConflict && $hasFlight && !$hasHotel): ?>
             <div style="background: var(--color-info-bg); border: 1px solid var(--color-info-border); color: var(--color-info-text); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
                 <span><strong>Need a hotel too?</strong> Keep your flights and add accommodation before submitting.</span>
-                <a href="<?= $this->Url->build(['controller' => 'Hotels', 'action' => 'search']) ?>" class="primary-btn" style="padding: 7px 16px; font-size: 0.875rem;">Search Hotels</a>
+                <a href="<?= $this->Url->build(['controller' => 'Hotels', 'action' => 'search', '?' => $hotelSearchPrefill]) ?>" class="primary-btn" style="padding: 7px 16px; font-size: 0.875rem;">Search Hotels</a>
             </div>
         <?php endif; ?>
 

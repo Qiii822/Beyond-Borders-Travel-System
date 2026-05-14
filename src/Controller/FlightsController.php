@@ -464,7 +464,7 @@ class FlightsController extends AppController
         $toCode = '';
 
         // Only validate and redirect if we have actual search parameters
-        if (!empty($from) || !empty($to) || !empty($depart)) {
+        if (!empty($this->request->getQuery('submitted'))) {
             // If from/to are empty but labels are provided, use the labels
             if (empty($from) && !empty($query['from_label'])) {
                 $from = $query['from_label'];

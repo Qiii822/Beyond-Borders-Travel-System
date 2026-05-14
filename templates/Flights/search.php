@@ -40,6 +40,7 @@
                         <input type="hidden" name="children" id="children_hidden" value="0">
                         <input type="hidden" name="infants" id="infants_hidden" value="0">
                         <input type="hidden" name="seat_type" id="seat_type_hidden" value="<?= h($seat_type ?? 'ECONOMY') ?>">
+                        <input type="hidden" name="submitted" value="1">
 
                         <div class="row mb-3">
                             <div class="col-auto d-flex gap-2 flex-wrap">
