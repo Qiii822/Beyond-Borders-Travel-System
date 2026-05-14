@@ -36,7 +36,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
 
     <?= $this->Form->create($booking, ['id' => 'bookingManageForm']) ?>
 
-    <!-- ── Lead Traveller ────────────────────────────────────────────────── -->
+    <!--  Lead Traveller  -->
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
             <h2 style="margin: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Lead Traveller</h2>
@@ -79,7 +79,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
         </div>
     </div>
 
-    <!-- ── Flight Bookings ────────────────────────────────────────────────── -->
+    <!--  Flight Bookings  -->
     <?php foreach ($booking->flight_bookings as $fbIdx => $flightBooking): ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 0.75rem; flex-wrap: wrap;">
@@ -255,7 +255,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endforeach; ?>
 
-    <!-- ── Hotel Bookings ────────────────────────────────────────────────── -->
+    <!--  Hotel Bookings  -->
     <?php foreach ($booking->hotel_bookings as $hbIdx => $hotelBooking): ?>
     <?php
         $checkIn  = $hotelBooking->check_in_date  ?? null;
@@ -330,7 +330,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endforeach; ?>
 
-    <!-- ── Special Requests ────────────────────────────────────────────────────– -->
+    <!--  Special Requests – -->
     <?php if (!empty($booking->special_requests)): ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
@@ -355,7 +355,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     <?php endif; ?>
 
 
-    <!-- ── Status & Actions ───────────────────────────────────────────────– -->
+    <!--  Status & Actions ─– -->
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Actions</h2>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">

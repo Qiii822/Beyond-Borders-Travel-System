@@ -37,7 +37,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
 
     <?= $this->Flash->render() ?>
 
-    <!-- ── Lead Traveller ─────────────────────────────────────────────────── -->
+    <!--  Lead Traveller ─ -->
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Lead Traveller</h2>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
@@ -56,7 +56,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
         </div>
     </div>
 
-    <!-- ── Flight Bookings ────────────────────────────────────────────────── -->
+    <!--  Flight Bookings  -->
     <?php foreach ($booking->flight_bookings as $flightBooking): ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
@@ -144,7 +144,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endforeach; ?>
 
-    <!-- ── Hotel Bookings ─────────────────────────────────────────────────── -->
+    <!--  Hotel Bookings ─ -->
     <?php foreach ($booking->hotel_bookings as $hotelBooking): ?>
     <?php
         $checkIn  = $hotelBooking->check_in_date  ?? null;
@@ -195,7 +195,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endforeach; ?>
 
-    <!-- ── Package Bookings ───────────────────────────────────────────────── -->
+    <!--  Package Bookings ─ -->
     <?php foreach ($booking->package_bookings as $packageBooking): ?>
     <?php
         $pkgCheckIn  = $packageBooking->check_in_date  ?? null;
@@ -253,7 +253,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endforeach; ?>
 
-    <!-- ── Passengers ─────────────────────────────────────────────────────── -->
+    <!--  Passengers ─ -->
     <?php if (!empty($booking->booking_passengers)): ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Passengers</h2>
@@ -274,7 +274,7 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     </div>
     <?php endif; ?>
 
-    <!-- ── Special Requests ───────────────────────────────────────────────── -->
+    <!--  Special Requests ─ -->
     <?php if (!empty($booking->special_requests)): ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
         <h2 style="margin-top: 0; font-size: 1.1rem; color: #374151; text-transform: uppercase; letter-spacing: 0.05em;">Special Requests</h2>

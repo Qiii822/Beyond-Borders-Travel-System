@@ -18,7 +18,7 @@ class PackagesController extends AppController
         $this->Authentication->allowUnauthenticated(['view']);
     }
 
-    // Index──
+    // Index
 
     public function index()
     {
@@ -27,7 +27,7 @@ class PackagesController extends AppController
         $this->set(compact('packages'));
     }
 
-    // View───
+    // View
 
     public function view($id = null)
     {
@@ -39,7 +39,7 @@ class PackagesController extends AppController
         $this->set(compact('package'));
     }
 
-    // Add────
+    // Add
 
     public function add()
     {
@@ -109,7 +109,7 @@ class PackagesController extends AppController
         $this->render('edit');
     }
 
-    // Edit───
+    // Edit
 
     public function edit($id = null)
     {
@@ -170,7 +170,7 @@ class PackagesController extends AppController
                     throw new \RuntimeException('Failed to save package core fields.');
                 }
 
-                // Flights ────────────────────────────────────────────────
+                // Flights
                 $pfTable = $this->Packages->PackageFlights;
                 $pfTable->deleteAll(['package_id' => $package->id]);
                 foreach ($flightIds as $fid) {
@@ -180,7 +180,7 @@ class PackagesController extends AppController
                     }
                 }
 
-                // Hotels ─────────────────────────────────────────────────
+                // Hotels
                 $phTable = $this->Packages->PackageHotels;
                 $phTable->deleteAll(['package_id' => $package->id]);
                 foreach ($hotelEntries as $entry) {
@@ -193,7 +193,7 @@ class PackagesController extends AppController
                     }
                 }
 
-                // Items ──────────────────────────────────────────────────
+                // Items
                 $piTable = $this->Packages->PackageItems;
                 $piTable->deleteAll(['package_id' => $package->id]);
                 foreach ($itemEntries as $entry) {

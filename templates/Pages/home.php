@@ -338,8 +338,8 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
             </div>
             <div class="hiw-step">
                 <div class="hiw-number">2</div>
-                <h3>Submit an Enquiry</h3>
-                <p>Found something that looks right? Submit an enquiry and one of our travel specialists will get back to you promptly to confirm details and pricing.</p>
+                <h3>Make Payment</h3>
+                <p>Found something that looks right? Make a booking and one of our travel specialists will get back to you promptly.</p>
             </div>
             <div class="hiw-step">
                 <div class="hiw-number">3</div>
@@ -438,7 +438,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
 
 
 <style>
-/* ── Shared section scaffolding ─────────────────────────────────── */
+/*  Shared section scaffolding ─ */
 .home-section {
     padding: 4rem 1rem;
 }
@@ -482,7 +482,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     line-height: 1.7;
 }
 
-/* ── How It Works ───────────────────────────────────────────────── */
+/*  How It Works ─ */
 .how-it-works-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -528,7 +528,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     line-height: 1.65;
 }
 
-/* ── Why Choose Us ──────────────────────────────────────────────── */
+/*  Why Choose Us  */
 .why-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -570,7 +570,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     line-height: 1.65;
 }
 
-/* ── CTA ────────────────────────────────────────────────────────── */
+/*  CTA  */
 .home-cta-section {
     background: linear-gradient(135deg, var(--color-navy-light) 0%, var(--color-surface) 100%);
 }
@@ -606,7 +606,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     font-size: 1rem;
 }
 
-/* ── Responsive ─────────────────────────────────────────────────── */
+/*  Responsive ─ */
 @media (max-width: 768px) {
     .home-section {
         padding: 3rem 1rem;

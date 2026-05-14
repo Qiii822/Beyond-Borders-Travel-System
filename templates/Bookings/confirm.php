@@ -121,7 +121,7 @@ if ($hasHotel && !empty($hotelSelection)) {
             </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ FLIGHT SECTION ═══════════════ -->
+        <!-- == FLIGHT SECTION == -->
         <?php if ($hasFlight): ?>
             <?php
             $flightItems = [['label' => 'Departure Flight', 'flight' => $selectedOutboundFlight]];
@@ -200,7 +200,7 @@ if ($hasHotel && !empty($hotelSelection)) {
             </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ HOTEL SECTION ═══════════════ -->
+        <!-- == HOTEL SECTION == -->
         <?php if ($hasHotel): ?>
             <div class="admin-table-card" style="margin-bottom: 1.5rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
@@ -260,7 +260,7 @@ if ($hasHotel && !empty($hotelSelection)) {
             </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ PACKAGE SECTION ═══════════════ -->
+        <!-- == PACKAGE SECTION == -->
         <?php if ($hasPackage): ?>
             <div class="admin-table-card" style="margin-bottom: 1.5rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
@@ -296,7 +296,7 @@ if ($hasHotel && !empty($hotelSelection)) {
             </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ ADD MISSING COMPONENT ═══════════════ -->
+        <!-- == ADD MISSING COMPONENT == -->
         <?php $hasConflict = $hasPackage && ($hasFlight || $hasHotel); ?>
         <?php if (!$hasConflict && !$hasFlight && $hasHotel): ?>
             <div style="background: var(--color-info-bg); border: 1px solid var(--color-info-border); color: var(--color-info-text); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
@@ -310,7 +310,7 @@ if ($hasHotel && !empty($hotelSelection)) {
             </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ CONFLICT WARNING ═══════════════ -->
+        <!-- == CONFLICT WARNING == -->
         <?php if ($hasConflict): ?>
             <div style="background: var(--color-danger-bg, #fef2f2); border: 1px solid var(--color-danger-border, #fca5a5); color: var(--color-danger-text, #991b1b); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
                 <div style="font-weight: 600; margin-bottom: 0.4rem;">⚠ Packages cannot be booked alongside individual flights or hotels.</div>
@@ -348,7 +348,7 @@ if ($hasHotel && !empty($hotelSelection)) {
             </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ TOTAL BAR ═══════════════ -->
+        <!-- == TOTAL BAR == -->
         <?php
         $backUrl = '#';
         if ($hasFlight) {

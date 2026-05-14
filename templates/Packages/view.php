@@ -7,7 +7,7 @@
 
 <div class="pkg-page">
 
-    <!-- ══ HERO ══════════════════════════════════════════════════════ -->
+    <!-- ══ HERO ═════ -->
     <section class="pkg-hero">
         <div class="pkg-hero__inner">
 
@@ -60,7 +60,7 @@
         </svg>
     </section>
 
-    <!-- ══ QUICK-FACTS BAR ═══════════════════════════════════════════ -->
+    <!-- ══ QUICK-FACTS BAR ====═════════════ -->
     <div class="pkg-facts">
         <div class="pkg-facts__inner">
             <div class="pkg-fact">
@@ -106,10 +106,10 @@
         </div>
     </div>
 
-    <!-- ══ MAIN BODY ═════════════════════════════════════════════════ -->
+    <!-- ══ MAIN BODY  -->
     <div class="pkg-body">
 
-        <!-- ── Left: content cards ──────────────────────────────── -->
+        <!--  Left: content cards  -->
         <div class="pkg-main">
 
             <!-- About -->
@@ -204,7 +204,7 @@
 
         </div><!-- /pkg-main -->
 
-        <!-- ── Right: sticky booking box ────────────────────────── -->
+        <!--  Right: sticky booking box  -->
         <aside class="pkg-sidebar">
             <div class="pkg-book-box">
                 <div class="pkg-book-box__label">Total package price from</div>
@@ -235,7 +235,7 @@
 
     </div><!-- /pkg-body -->
 
-    <!-- ══ CTA STRIP ══════════════════════════════════════════════════ -->
+    <!-- ══ CTA STRIP ═ -->
     <section class="pkg-cta-strip">
         <div class="pkg-cta-strip__inner">
             <div>

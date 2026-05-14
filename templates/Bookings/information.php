@@ -91,7 +91,7 @@ $packageSelected = !empty($package);
             <?= $this->Form->hidden('_packageSelection', ['value' => json_encode($packageSelSession)]) ?>
         <?php endif; ?>
 
-        <!-- ═══════════════ FLIGHT SECTION ═══════════════ -->
+        <!-- == FLIGHT SECTION == -->
         <?php if ($flightSelected): ?>
 
         <!-- Lead Traveller -->
@@ -246,7 +246,7 @@ $packageSelected = !empty($package);
         <?php endif; ?>
         <?php endif; ?>
 
-        <!-- ═══════════════ HOTEL SECTION ═══════════════ -->
+        <!-- == HOTEL SECTION == -->
         <?php if ($hotelSelected): ?>
 
         <!-- Guest Information (hotel-only bookings) -->
@@ -336,7 +336,7 @@ $packageSelected = !empty($package);
         </div>
         <?php endif; ?>
 
-        <!-- ═══════════════ PACKAGE SECTION ═══════════════ -->
+        <!-- == PACKAGE SECTION == -->
         <?php if ($packageSelected): ?>
 
         <!-- Guest Information (package) -->

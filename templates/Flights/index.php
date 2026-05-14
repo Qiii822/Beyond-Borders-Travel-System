@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inpPrice    = document.getElementById('filter-price');
     const lblPrice    = document.getElementById('price-label');
 
-    // ── Build filter dropdowns from row data ──────────────────────────────
+    //  Build filter dropdowns from row data 
     const unique = (key) => [...new Map(
         rows.map(r => [r.dataset[key], r.dataset[key]])
     ).entries()].filter(([v]) => v).sort(([a],[b]) => a.localeCompare(b));
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inpPrice.value = maxPrice;
     lblPrice.textContent = 'Any';
 
-    // ── Cascade: country → airports ───────────────────────────────────────
+    //  Cascade: country → airports ─
     selCountry.addEventListener('change', () => {
         const cid = selCountry.value;
 
@@ -235,13 +235,13 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilters();
     });
 
-    // ── Price label ───────────────────────────────────────────────────────
+    //  Price label ─
     inpPrice.addEventListener('input', () => {
         const v = parseFloat(inpPrice.value);
         lblPrice.textContent = v >= maxPrice ? 'Any' : '$' + v.toLocaleString();
     });
 
-    // ── Core filter ───────────────────────────────────────────────────────
+    //  Core filter ─
     function applyFilters() {
         const country  = selCountry.value;
         const airline  = selAirline.value;
@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('change', applyFilters)
     );
 
-    // ── Clear ─────────────────────────────────────────────────────────────
+    //  Clear ─
     document.getElementById('filter-clear').addEventListener('click', () => {
         selCountry.value = '';
         selAirline.value = '';

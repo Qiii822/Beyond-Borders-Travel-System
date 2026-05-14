@@ -15,7 +15,7 @@ $pageSubtitle = $isNew
  * @var \App\Model\Entity\Package $package
  */
 
-// ── Seed existing associations into JS-friendly arrays ─────────────────────
+//  Seed existing associations into JS-friendly arrays ─
 $seedFlights = [];
 foreach ($package->package_flights ?? [] as $pf) {
     $f = $pf->flight ?? null;
@@ -66,7 +66,7 @@ foreach ($package->package_items ?? [] as $pi) {
 <!-- This template replaces templates/Packages/edit.php -->
 <div class="pkg-editor">
 
-    <!-- ── Header ──────────────────────────────────────────────────────── -->
+    <!--  Header  -->
     <div class="pke-topbar">
         <?= $this->Html->link('← Packages', ['action' => 'index'], ['class' => 'pke-back']) ?>
         <div class="pke-title-block">
@@ -82,7 +82,7 @@ foreach ($package->package_items ?? [] as $pi) {
         </div>
     </div>
 
-    <!-- ── Hidden form (submitted by JS) ───────────────────────────────── -->
+    <!--  Hidden form (submitted by JS) ─ -->
     <?= $this->Form->create($package, [
         'id' => 'pke-form',
         'type' => 'file',
@@ -92,7 +92,7 @@ foreach ($package->package_items ?? [] as $pi) {
     <?= $this->Form->hidden('hotel_entries', ['id' => 'input-hotel-entries']) ?>
     <?= $this->Form->hidden('item_entries',  ['id' => 'input-item-entries']) ?>
 
-    <!-- ── Two-column layout ───────────────────────────────────────────── -->
+    <!--  Two-column layout ─ -->
     <div class="pke-layout">
 
         <!-- LEFT: Package details -->
@@ -211,7 +211,7 @@ foreach ($package->package_items ?? [] as $pi) {
                 </button>
             </div>
 
-            <!-- ══ FLIGHTS TAB ══════════════════════════════════════════ -->
+            <!-- ══ FLIGHTS TAB ====════════════ -->
             <div class="pke-tab-panel" id="panel-flights">
                 <div class="pke-panel-inner">
 
@@ -254,7 +254,7 @@ foreach ($package->package_items ?? [] as $pi) {
                 </div>
             </div>
 
-            <!-- ══ HOTELS TAB ═══════════════════════════════════════════ -->
+            <!-- ══ HOTELS TAB ====═════════════ -->
             <div class="pke-tab-panel pke-tab-panel-hidden" id="panel-hotels">
                 <div class="pke-panel-inner">
 
@@ -298,7 +298,7 @@ foreach ($package->package_items ?? [] as $pi) {
                 </div>
             </div>
 
-            <!-- ══ ITEMS TAB ════════════════════════════════════════════ -->
+            <!-- ══ ITEMS TAB ====══════════════ -->
             <div class="pke-tab-panel pke-tab-panel-hidden" id="panel-items">
                 <div class="pke-panel-inner">
 
@@ -344,9 +344,9 @@ foreach ($package->package_items ?? [] as $pi) {
     <?= $this->Form->end() ?>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- ==═══════ -->
 <style>
-/* ── Reset & base ──────────────────────────────────────────── */
+/*  Reset & base  */
 .pkg-editor *, .pkg-editor *::before, .pkg-editor *::after { box-sizing: border-box; }
 .pkg-editor {
     --navy:        #0d1f3c;
@@ -371,7 +371,7 @@ foreach ($package->package_items ?? [] as $pi) {
     padding: 1.5rem 1rem 3rem;
 }
 
-/* ── Topbar ────────────────────────────────────────────────── */
+/*  Topbar  */
 .pke-topbar {
     display: flex;
     align-items: flex-start;
@@ -400,7 +400,7 @@ foreach ($package->package_items ?? [] as $pi) {
 .pke-header-actions { display: flex; align-items: center; gap: 0.75rem; }
 .pke-save-status { font-size: 0.78rem; color: var(--green); font-weight: 600; min-width: 80px; text-align: right; }
 
-/* ── Layout ────────────────────────────────────────────────── */
+/*  Layout  */
 .pke-layout {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -411,7 +411,7 @@ foreach ($package->package_items ?? [] as $pi) {
     .pke-layout { grid-template-columns: 1fr; }
 }
 
-/* ── Cards ─────────────────────────────────────────────────── */
+/*  Cards ─ */
 .pke-card {
     background: var(--white);
     border: 1px solid var(--border);
@@ -431,7 +431,7 @@ foreach ($package->package_items ?? [] as $pi) {
 .pke-card-icon { font-size: 1.1rem; }
 .pke-card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
 
-/* ── Form elements ─────────────────────────────────────────── */
+/*  Form elements ─ */
 .pke-field { margin-bottom: 1rem; }
 .pke-field:last-child { margin-bottom: 0; }
 .pke-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 0.35rem; }
@@ -454,7 +454,7 @@ foreach ($package->package_items ?? [] as $pi) {
 }
 .pke-textarea { resize: vertical; min-height: 90px; }
 
-/* ── Buttons ───────────────────────────────────────────────── */
+/*  Buttons ─ */
 .pke-btn {
     display: inline-flex;
     align-items: center;
@@ -504,7 +504,7 @@ foreach ($package->package_items ?? [] as $pi) {
 }
 .pke-btn-remove:hover { background: #fee2e2; }
 
-/* ── Summary ───────────────────────────────────────────────── */
+/*  Summary ─ */
 .pke-summary-dl { margin: 0; }
 .pke-summary-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
 .pke-summary-row:last-child { border-bottom: none; }
@@ -512,7 +512,7 @@ foreach ($package->package_items ?? [] as $pi) {
 .pke-summary-row dd { font-weight: 600; color: var(--navy); margin: 0; }
 .pke-summary-total dt, .pke-summary-total dd { color: var(--navy); font-weight: 700; }
 
-/* ── Tabs ──────────────────────────────────────────────────── */
+/*  Tabs  */
 .pke-main {
     background: var(--white);
     border: 1px solid var(--border);
@@ -557,12 +557,12 @@ foreach ($package->package_items ?? [] as $pi) {
 }
 .pke-tab-badge.empty { background: #cbd5e1; }
 
-/* ── Panel ─────────────────────────────────────────────────── */
+/*  Panel ─ */
 .pke-tab-panel { display: block; }
 .pke-tab-panel-hidden { display: none !important; }
 .pke-panel-inner { padding: 1.25rem; }
 
-/* ── Search bar ────────────────────────────────────────────── */
+/*  Search bar  */
 .pke-search-bar {
     display: flex;
     gap: 0.75rem;
@@ -575,7 +575,7 @@ foreach ($package->package_items ?? [] as $pi) {
 .pke-search-field { display: flex; flex-direction: column; flex: 1; min-width: 130px; }
 .pke-search-field-sm { max-width: 130px; }
 
-/* ── Split columns ─────────────────────────────────────────── */
+/*  Split columns ─ */
 .pke-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 @media (max-width: 700px) { .pke-split { grid-template-columns: 1fr; } }
 .pke-split-head {
@@ -602,7 +602,7 @@ foreach ($package->package_items ?? [] as $pi) {
     margin: 0;
 }
 
-/* ── Result / selected cards ───────────────────────────────── */
+/*  Result / selected cards ─ */
 .pke-result-item, .pke-sel-item {
     display: flex;
     align-items: flex-start;
@@ -666,26 +666,26 @@ foreach ($package->package_items ?? [] as $pi) {
 .pke-cat-other       { background: #f1f5f9; color: #475569; }
 </style>
 
-<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- ==═══════ -->
 <script>
 (function () {
 'use strict';
 
-// ── URLs (injected by CakePHP) ──────────────────────────────────────────
+//  URLs (injected by CakePHP) 
 const URLS = {
     flights : '<?= $this->Url->build(['action' => 'searchFlights']) ?>',
     hotels  : '<?= $this->Url->build(['action' => 'searchHotels']) ?>',
     items   : '<?= $this->Url->build(['action' => 'searchItems']) ?>',
 };
 
-// ── State ───────────────────────────────────────────────────────────────
+//  State ─
 const state = {
     flights : new Map(),   // id → {id, airline, from_code, from_city, to_code, to_city, departs, arrives, price}
     hotels  : new Map(),   // id → {id, name, city, country, stars, price_per_night, nights}
     items   : new Map(),   // id → {id, name, description, category, price, quantity}
 };
 
-// Seed from PHP ─────────────────────────────────────────────────────────
+// Seed from PHP ─
 <?php echo 'const SEED_FLIGHTS = ' . json_encode($seedFlights) . ';'; ?>
 <?php echo 'const SEED_HOTELS  = ' . json_encode($seedHotels)  . ';'; ?>
 <?php echo 'const SEED_ITEMS   = ' . json_encode($seedItems)   . ';'; ?>
@@ -694,7 +694,7 @@ SEED_FLIGHTS.forEach(f => state.flights.set(f.id, f));
 SEED_HOTELS.forEach(h => state.hotels.set(h.id, { ...h }));
 SEED_ITEMS.forEach(i  => state.items.set(i.id,  { ...i }));
 
-// ── Helpers ─────────────────────────────────────────────────────────────
+//  Helpers ─
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5-n) : '—';
 const money = n => '$' + Number(n).toLocaleString('en-AU', {minimumFractionDigits:2,maximumFractionDigits:2});
@@ -703,7 +703,7 @@ function catPill(cat) {
     return `<span class="pke-cat-pill pke-cat-${esc(cat)}">${esc(cat)}</span>`;
 }
 
-// ── Sync hidden inputs ──────────────────────────────────────────────────
+//  Sync hidden inputs 
 function syncInputs() {
     document.getElementById('input-flight-ids').value =
         [...state.flights.keys()].join(',');
@@ -717,7 +717,7 @@ function syncInputs() {
     updateSummary();
 }
 
-// ── Summary sidebar ─────────────────────────────────────────────────────
+//  Summary sidebar ─
 function updateSummary() {
     document.getElementById('summ-flights').textContent = state.flights.size;
     document.getElementById('summ-hotels').textContent  = state.hotels.size;
@@ -738,9 +738,9 @@ function updateSummary() {
     });
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// ── FLIGHTS ──────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────
+// ─
+//  FLIGHTS 
+// ─
 function flightHtml(f, mode) {
     const name = `${esc(f.airline)} · ${esc(f.from_code)}→${esc(f.to_code)}`;
     const meta = `${esc(f.from_city||'')} → ${esc(f.to_city||'')} &nbsp;|&nbsp; ${esc(f.departs)}`;
@@ -807,9 +807,9 @@ async function searchFlights() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// ── HOTELS ───────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────
+// ─
+//  HOTELS ─
+// ─
 function hotelHtml(h, mode) {
     const name  = esc(h.name);
     const meta  = `${esc(h.city)}, ${esc(h.country)}`;
@@ -879,9 +879,9 @@ async function searchHotels() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// ── ITEMS ─────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────
+// ─
+//  ITEMS ─
+// ─
 function itemHtml(i, mode) {
     const name = esc(i.name);
     const price = money(i.price);
@@ -950,7 +950,7 @@ async function searchItems() {
     }
 }
 
-// ── Event delegation ──────────────────────────────────────────────────────
+//  Event delegation 
 document.querySelector('.pkg-editor').addEventListener('click', function(e) {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
@@ -1050,7 +1050,7 @@ document.querySelector('.pkg-editor').addEventListener('change', function(e) {
     }
 });
 
-// ── Flight result cache (so we can add from results list) ─────────────────
+//  Flight result cache (so we can add from results list) ─
 let _flightCache = {};
 const _origSearchFlights = searchFlights;
 window._searchFlights = async function() {
@@ -1078,7 +1078,7 @@ window._searchFlights = async function() {
     }
 };
 
-// ── Tabs ──────────────────────────────────────────────────────────────────
+//  Tabs 
 document.querySelectorAll('.pke-tab').forEach(tab => {
     tab.addEventListener('click', function() {
         document.querySelectorAll('.pke-tab').forEach(t => t.classList.remove('pke-tab-active'));
@@ -1088,7 +1088,7 @@ document.querySelectorAll('.pke-tab').forEach(tab => {
     });
 });
 
-// ── Search button wiring ─────────────────────────────────────────────────
+//  Search button wiring ─
 document.getElementById('fl-search-btn').addEventListener('click', window._searchFlights);
 document.getElementById('ht-search-btn').addEventListener('click', searchHotels);
 document.getElementById('it-search-btn').addEventListener('click', searchItems);
@@ -1102,7 +1102,7 @@ document.getElementById('it-search-btn').addEventListener('click', searchItems);
     });
 });
 
-// ── Submit ───────────────────────────────────────────────────────────────
+//  Submit ─
 document.getElementById('pke-submit-btn').addEventListener('click', function() {
     syncInputs();
     const status = document.getElementById('pke-save-status');
@@ -1110,7 +1110,7 @@ document.getElementById('pke-submit-btn').addEventListener('click', function() {
     document.getElementById('pke-form').submit();
 });
 
-// ── Init ─────────────────────────────────────────────────────────────────
+//  Init ─
 // Seed flight cache from seeded state
 SEED_FLIGHTS.forEach(f => _flightCache[f.id] = f);
 

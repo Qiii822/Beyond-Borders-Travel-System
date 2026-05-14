@@ -13,9 +13,9 @@
 (function () {
     'use strict';
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        State
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     const init = window.pkgEditData || { selectedFlights: [], selectedHotels: {}, selectedItems: {} };
 
     // flights: Set<string>
@@ -27,9 +27,9 @@
     // items: Map<string, number>   (id → quantity)
     const selectedItems = new Map(Object.entries(init.selectedItems).map(([k, v]) => [k, parseInt(v, 10) || 1]));
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        DOM helpers
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     const $ = id => document.getElementById(id);
     const qs = (sel, ctx) => (ctx || document).querySelector(sel);
     const qsa = (sel, ctx) => [...(ctx || document).querySelectorAll(sel)];
@@ -40,9 +40,9 @@
             : num;
     }
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        Hidden-input syncing — called before form submit
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     function syncHiddenInputs() {
         const form = document.getElementById('package-edit-form');
         // Remove all previously-generated hidden inputs
@@ -81,9 +81,9 @@
         });
     }
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        Badge helpers
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     function updateBadge(sectionId, count) {
         const badge = qs(`[data-badge="${sectionId}"]`);
         if (badge) {
@@ -92,9 +92,9 @@
         }
     }
 
-    /* ═══════════════════════════════════════════════════════════════════
+    /* ==═══
        FLIGHTS SECTION
-    ═══════════════════════════════════════════════════════════════════ */
+    ==═══ */
     function initFlights() {
         const section     = $('section-flights');
         if (!section) return;
@@ -215,9 +215,9 @@
         renderChips();
     }
 
-    /* ═══════════════════════════════════════════════════════════════════
+    /* ==═══
        HOTELS SECTION
-    ═══════════════════════════════════════════════════════════════════ */
+    ==═══ */
     function initHotels() {
         const section    = $('section-hotels');
         if (!section) return;
@@ -361,9 +361,9 @@
         renderChips();
     }
 
-    /* ═══════════════════════════════════════════════════════════════════
+    /* ==═══
        ITEMS / EXTRAS SECTION
-    ═══════════════════════════════════════════════════════════════════ */
+    ==═══ */
     function initItems() {
         const section     = $('section-items');
         if (!section) return;
@@ -494,9 +494,9 @@
         renderChips();
     }
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        Section collapse toggle
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     function initSectionToggles() {
         qsa('[data-section-toggle]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -510,9 +510,9 @@
         });
     }
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        Form submit — sync hidden inputs first
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     function initForm() {
         const form = $('package-edit-form');
         if (form) {
@@ -520,9 +520,9 @@
         }
     }
 
-    /* ─────────────────────────────────────────────────────────────────────
+    /* ─
        Boot
-    ───────────────────────────────────────────────────────────────────── */
+    ─ */
     document.addEventListener('DOMContentLoaded', () => {
         initFlights();
         initHotels();

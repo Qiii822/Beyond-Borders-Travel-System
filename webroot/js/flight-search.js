@@ -115,7 +115,7 @@
 })();
 
 (() => {
-    // ── Helpers
+    //  Helpers
     const $ = (id) => document.getElementById(id); // <-- THIS WAS MISSING
 
     const closeAll = (except = null) => {
@@ -140,7 +140,7 @@
         if (!e.target.closest('.fs-dropdown')) closeAll();
     });
 
-    // ── Trip Type
+    //  Trip Type
     const ddTrip      = $('dd-trip');
     const tripHidden  = $('trip_type_hidden');
     const tripLabel   = $('dd-trip-label');
@@ -183,7 +183,7 @@
         if (initialTrip === 'one-way' && returnGroup) returnGroup.style.display = 'none';
     }
 
-    // ── Passengers
+    //  Passengers
     const ddPax          = $('dd-pax');
     const paxHidden      = $('passengers_hidden');
     const seniorHidden   = $('senior_hidden');
@@ -242,7 +242,7 @@
         updatePaxDisplay();
     }
 
-    // ── Cabin
+    //  Cabin
     const ddCabin     = $('dd-cabin');
     const cabinHidden = $('seat_type_hidden');
     const cabinLabel  = $('dd-cabin-label');
