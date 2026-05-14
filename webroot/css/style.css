@@ -1009,6 +1009,13 @@ legend {
     color: var(--color-navy);
 }
 
+.profile-avatar--photo {
+    width: 80px;      /* match whatever size your initials avatar is */
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 @media (max-width: 980px) {
     .package-hero__content,
     .package-summary__body,

@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password` varchar(255) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `roles` enum('customer','admin') NOT NULL,
+  `profile_photo` varchar(255) DEFAULT NULL;
   `nonce` varchar(255) DEFAULT NULL,
   `nonce_expiry` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

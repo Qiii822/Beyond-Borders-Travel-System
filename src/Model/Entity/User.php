@@ -38,6 +38,7 @@ class User extends Entity
         'password' => true,
         'password_confirm' => true,
         'roles' => true,
+        'profile_photo'   => true,
         'created_at' => true,
         'modified_at' => true,
         'nonce' => true,

@@ -22,9 +22,17 @@
                 </div>
 
                 <div class="text-center mb-3">
-                    <div class="profile-avatar">
-                        <?= h(strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1))) ?>
-                    </div>
+                    <?php if (!empty($user->profile_photo)): ?>
+                        <img 
+                            src="<?= h($user->profile_photo) ?>" 
+                            alt="Profile photo"
+                            class="profile-avatar profile-avatar--photo"
+                        >
+                    <?php else: ?>
+                        <div class="profile-avatar">
+                            <?= h(strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1))) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <p class="account-subtitle">Here is your profile information.</p>

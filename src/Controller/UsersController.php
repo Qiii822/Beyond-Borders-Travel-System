@@ -12,6 +12,8 @@ use Cake\Http\Exception\ForbiddenException;
  */
 class UsersController extends AppController
 {
+    use ImageUploadTrait;
+
     public function index()
     {
         $this->requireAdmin();
@@ -137,19 +139,12 @@ class UsersController extends AppController
                 'fields' => ['first_name', 'last_name', 'date_of_birth', 'gender', 'phone_number'],
             ]);
 
-            // Handle profile photo delete
-            if ($this->request->getData('delete_photo')) {
-                $user->profile_photo = null;
-            }
-
-            // Handle profile photo upload
-            $photoFile = $this->request->getUploadedFile('profile_photo');
-            if ($photoFile && $photoFile->getError() === UPLOAD_ERR_OK) {
-                $ext = pathinfo($photoFile->getClientFilename(), PATHINFO_EXTENSION);
-                $filename = 'user_' . $user->id . '_' . time() . '.' . $ext;
-                $photoFile->moveTo(WWW_ROOT . 'img' . DS . 'profiles' . DS . $filename);
-                $user->profile_photo = '/img/profiles/' . $filename;
-            }
+            $this->handleImageUpload($user, 'profile_photo', [
+            'upload_dir'    => WWW_ROOT . 'img' . DS . 'profiles' . DS,
+            'prefix'        => 'user_' . $user->id . '_',
+            'leading_slash' => true,
+            'delete_field'  => 'delete_photo',
+            ]);
 
             if ($this->Users->save($user)) {
                 $this->Flash->success('Your profile has been updated.');
