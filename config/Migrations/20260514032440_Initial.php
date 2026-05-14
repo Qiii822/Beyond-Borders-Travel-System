@@ -917,7 +917,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('RESTRICT')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_packages_package_bookings.package_id')
+                    ->setName('fk_packages_package_bookings_package_id')
             )
             ->addForeignKey(
                 $this->foreignKey('booking_id')
@@ -925,7 +925,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('RESTRICT')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_bookings_package_bookings.booking_id')
+                    ->setName('fk_bookings_package_bookings_booking_id')
             )
             ->update();
 
@@ -936,7 +936,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('CASCADE')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_packages_package_flights.package_id')
+                    ->setName('fk_packages_package_flights_package_id')
             )
             ->addForeignKey(
                 $this->foreignKey('flight_id')
@@ -944,7 +944,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('RESTRICT')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_flights_package_flights.flight_id')
+                    ->setName('fk_flights_package_flights_flight_id')
             )
             ->update();
 
@@ -955,7 +955,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('CASCADE')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_packages_package_hotels.package_id')
+                    ->setName('fk_packages_package_hotels_package_id')
             )
             ->addForeignKey(
                 $this->foreignKey('hotel_id')
@@ -963,7 +963,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('RESTRICT')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_hotels_package_hotels.hotel_id')
+                    ->setName('fk_hotels_package_hotels_hotel_id')
             )
             ->update();
 
@@ -974,7 +974,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('CASCADE')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_packages_package_items.package_id')
+                    ->setName('fk_packages_package_items_package_id')
             )
             ->addForeignKey(
                 $this->foreignKey('item_id')
@@ -982,7 +982,7 @@ class Initial extends BaseMigration
                     ->setReferencedColumns('id')
                     ->setDelete('RESTRICT')
                     ->setUpdate('RESTRICT')
-                    ->setName('fk_items_package_items.item_id')
+                    ->setName('fk_items_package_items_item_id')
             )
             ->update();
     }
