@@ -8,8 +8,6 @@ return [
         'onlyCli' => true,
         'optional' => true,
     ],
-    'Migrations' => [
-        'onlyCli' => true,
-    ],
+    'Migrations' => [],
     'Authentication' => [],
 ];

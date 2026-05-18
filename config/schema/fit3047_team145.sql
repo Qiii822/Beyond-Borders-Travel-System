@@ -484,19 +484,19 @@ ALTER TABLE `hotel_bookings`
   ADD CONSTRAINT `fk_hotel_bookings_hotels` FOREIGN KEY (`hotel_id`) REFERENCES `hotels` (`id`);
 
 ALTER TABLE `package_flights`
-  ADD CONSTRAINT `fk_packages_package_flights.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_flights_package_flights.flight_id` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
+  ADD CONSTRAINT `fk_packages_package_flights_package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_flights_package_flights_flight_id` FOREIGN KEY (`flight_id`) REFERENCES `flights` (`id`);
 
 ALTER TABLE `package_hotels`
-  ADD CONSTRAINT `fk_packages_package_hotels.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_hotels_package_hotels.hotel_id` FOREIGN KEY (`hotel_id`) REFERENCES `hotels` (`id`);
+  ADD CONSTRAINT `fk_packages_package_hotels_package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_hotels_package_hotels_hotel_id` FOREIGN KEY (`hotel_id`) REFERENCES `hotels` (`id`);
 
 ALTER TABLE `package_items`
-  ADD CONSTRAINT `fk_packages_package_items.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_items_package_items.item_id` FOREIGN KEY (`item_id`) REFERENCES `items` (`id`);
+  ADD CONSTRAINT `fk_packages_package_items_package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_items_package_items_item_id` FOREIGN KEY (`item_id`) REFERENCES `items` (`id`);
 
 ALTER TABLE `package_bookings`
-  ADD CONSTRAINT `fk_bookings_package_bookings.booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
-  ADD CONSTRAINT `fk_packages_package_bookings.package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`);
+  ADD CONSTRAINT `fk_bookings_package_bookings_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
+  ADD CONSTRAINT `fk_packages_package_bookings_package_id` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`);
 
 COMMIT;

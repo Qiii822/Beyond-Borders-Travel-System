@@ -1,0 +1,24 @@
+{
+    "pre-commit": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "scripts/check-schema-drift.sh"
+            }
+        ]
+    },
+    "post-merge": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "composer install --no-interaction --prefer-dist"
+            },
+            {
+                "action": "bin/cake migrations migrate"
+            },
+            {
+                "action": "bin/cake migrations dump"
+            }
+        ]
+    }
+}
