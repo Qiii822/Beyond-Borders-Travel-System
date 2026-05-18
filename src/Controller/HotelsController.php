@@ -316,6 +316,8 @@ class HotelsController extends AppController
      */
     public function index()
     {
+        $this->requireAdmin();
+
         $query = $this->Hotels->find()
             ->contain(['Countries']);
         $hotels = $this->paginate($query);
@@ -345,6 +347,8 @@ class HotelsController extends AppController
      */
     public function add()
     {
+        $this->requireAdmin();
+
         $hotel = $this->Hotels->newEmptyEntity();
         if ($this->request->is('post')) {
             $hotel = $this->Hotels->patchEntity($hotel, $this->request->getData());
@@ -368,6 +372,8 @@ class HotelsController extends AppController
      */
     public function edit($id = null)
     {
+        $this->requireAdmin();
+
         $hotel = $this->Hotels->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $hotel = $this->Hotels->patchEntity($hotel, $this->request->getData());
@@ -391,6 +397,8 @@ class HotelsController extends AppController
      */
     public function delete($id = null)
     {
+        $this->requireAdmin();
+        
         $this->request->allowMethod(['post', 'delete']);
         $hotel = $this->Hotels->get($id);
         if ($this->Hotels->delete($hotel)) {
