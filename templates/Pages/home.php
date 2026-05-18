@@ -47,6 +47,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                         ]) ?>
 
                         <!-- Hidden inputs for form submission -->
+                        <input type="hidden" name="submitted" value="1">
                         <input type="hidden" name="trip_type" id="trip_type_hidden" value="<?= h($query['trip_type'] ?? 'return') ?>">
                         <input type="hidden" name="passengers" id="passengers_hidden" value="<?= h($query['passengers'] ?? '1') ?>">
                         <input type="hidden" name="senior" id="senior_hidden" value="0">
