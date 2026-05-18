@@ -155,10 +155,6 @@ class HotelBookingsController extends AppController
         $this->set(compact('hotelBooking', 'hotels'));
     }
 
-    // =========================================================================
-    // Booking submission → Stripe payment flow
-    // =========================================================================
-
     /**
      * Handles hotel booking form submission from session-stored selection.
      *
@@ -255,50 +251,6 @@ class HotelBookingsController extends AppController
         // Stripe failed — fall back to confirmation so the booking isn't lost
         $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
         return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $booking->id]);
-    }
-
-    /**
-     * Handles Stripe's redirect back after a successful hotel payment.
-     *
-     * Verifies the Stripe session, marks the booking as 'paid',
-     * then renders the confirmation view.
-     *
-     * @param string|null $id HotelBooking id (passed in the success URL).
-     * @return \Cake\Http\Response|null|void
-     */
-    public function paymentSuccess($id = null)
-    {
-        $sessionId = $this->request->getQuery('session_id');
-
-        if (empty($sessionId)) {
-            $this->Flash->error('Invalid payment session.');
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-        }
-
-        $hotelBooking = $this->HotelBookings->get($id, contain: ['Users', 'Hotels']);
-
-        // Only the booking owner may land here
-        $userId = $this->Authentication->getIdentity()?->get('id');
-        if (!$userId || $hotelBooking->user_id !== $userId) {
-            throw new ForbiddenException('You are not authorised to view this page.');
-        }
-
-        $stripeSession = $this->Payment->getStripeSession($sessionId);
-
-        if (!$stripeSession || $stripeSession->payment_status !== 'paid') {
-            $this->Flash->error('Payment could not be verified. Please contact us if you were charged.');
-            return $this->redirect(['action' => 'confirmation', $id]);
-        }
-
-        // Mark as paid — idempotent if user refreshes the success page
-        if ($hotelBooking->status !== 'paid') {
-            $hotelBooking->status = 'paid';
-            $this->HotelBookings->save($hotelBooking);
-        }
-
-        $this->Flash->success('Payment successful! Your hotel booking is confirmed.');
-        $this->set(compact('hotelBooking'));
-        // renders templates/HotelBookings/payment_success.php
     }
 
     /**

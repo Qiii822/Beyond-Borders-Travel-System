@@ -210,12 +210,8 @@ class PaymentComponent extends Component
      * @param string|null $customerEmail Customer email for Stripe pre-fill.
      * @return string|null Checkout URL on success, null on failure.
      */
-    public function createPackageCheckoutSession(
-        int $bookingId,
-        array $packageData,
-        int $passengers,
-        ?string $customerEmail
-    ): ?string {
+    public function createPackageCheckoutSession(int $bookingId, array $packageData, int $passengers, ?string $customerEmail): ?string
+    {
         $packagesTable = $this->getController()->fetchTable('Packages');
         $packageId     = $packageData['id'];
 
