@@ -40,6 +40,19 @@ class BookingsController extends AppController
             'FlightBookings' => ['FlightBookingFlights'],
             'HotelBookings' => ['Hotels'],
         ]);
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query = $query->where([
+                'OR' => [
+                    'Users.first_name LIKE' => '%' . $search . '%',
+                    'Users.last_name LIKE' => '%' . $search . '%',
+                    'Users.email LIKE' => '%' . $search . '%',
+                    'Bookings.status LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
         $bookings = $this->paginate($query);
 
         $this->set(compact('bookings'));

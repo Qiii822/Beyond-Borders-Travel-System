@@ -20,6 +20,9 @@
             'class' => 'form-control',
         ]) ?>
         <?= $this->Form->end() ?>
+        <?php if ($this->request->getQuery('search')): ?>
+            <?= $this->Html->link('✕ Clear', ['action' => 'index'], ['class' => 'btn-action btn-action-view', 'style' => 'margin-top: 0.5rem; display: inline-block;']) ?>
+        <?php endif; ?>
     </div>
 
     <div class="admin-table-card">
