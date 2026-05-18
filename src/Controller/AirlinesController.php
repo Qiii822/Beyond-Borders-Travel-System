@@ -17,6 +17,8 @@ class AirlinesController extends AppController
      */
     public function index()
     {
+        $this->requireAdmin();
+
         $query = $this->Airlines->find();
         $airlines = $this->paginate($query);
 
@@ -32,6 +34,8 @@ class AirlinesController extends AppController
      */
     public function view($id = null)
     {
+        $this->requireAdmin();
+
         $airline = $this->Airlines->get($id, contain: ['Flights']);
         $this->set(compact('airline'));
     }
@@ -43,6 +47,8 @@ class AirlinesController extends AppController
      */
     public function add()
     {
+        $this->requireAdmin();
+
         $airline = $this->Airlines->newEmptyEntity();
         if ($this->request->is('post')) {
             $airline = $this->Airlines->patchEntity($airline, $this->request->getData());
@@ -65,6 +71,8 @@ class AirlinesController extends AppController
      */
     public function edit($id = null)
     {
+        $this->requireAdmin();
+
         $airline = $this->Airlines->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $airline = $this->Airlines->patchEntity($airline, $this->request->getData());
@@ -87,6 +95,8 @@ class AirlinesController extends AppController
      */
     public function delete($id = null)
     {
+        $this->requireAdmin();
+        
         $this->request->allowMethod(['post', 'delete']);
         $airline = $this->Airlines->get($id);
         if ($this->Airlines->delete($airline)) {
