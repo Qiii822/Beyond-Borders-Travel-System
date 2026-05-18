@@ -700,6 +700,97 @@ class FlightsController extends AppController
         return $this->response;
     }
 
+    public function rebook($bookingId = null)
+    {
+        if (!$bookingId) {
+            $this->Flash->error('Booking not found.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        $user = $this->request->getAttribute('identity');
+
+        // Get booking with flight booking details
+        $booking = $this->fetchTable('Bookings')
+            ->find()
+            ->contain(['FlightBookings' => ['FlightBookingFlights']])
+            ->where(['Bookings.id' => $bookingId])
+            ->first();
+
+        // Ownership guard — admins bypass
+        if (!$booking || !$user || ($user->roles !== 'admin' && $booking->user_id !== $user->id)) {
+            throw new ForbiddenException('You are not authorised to rebook this booking.');
+        }
+
+        // Get flight booking
+        $flightBookings = $booking->flight_bookings;
+        if (empty($flightBookings)) {
+            $this->Flash->error('No flights found for this booking.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        $flightBooking = $flightBookings[0];
+        $flightData = !empty($flightBooking->flight_booking_flights) ? $flightBooking->flight_booking_flights[0] : null;
+
+        if (!$flightData) {
+            $this->Flash->error('Flight data not found for this booking.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        // Extract airport codes from denormalized flight data
+        $fromCode = $flightData->outbound_departure_airport;
+        $toCode = $flightData->outbound_arrival_airport;
+        
+        // Calculate duration of original trip to maintain same length
+        $originalDeparture = $flightData->outbound_departure_time;
+        $originalReturn = $flightData->return_departure_time;
+        
+        // Start from today
+        $today = new \DateTimeImmutable('today');
+        $departure_date = $today->format('Y-m-d');
+        
+        // If return flight exists, calculate duration and apply to new dates
+        if ($originalReturn) {
+            $duration = $originalDeparture->diff($originalReturn)->days;
+            $newReturnDate = $today->modify("+{$duration} days");
+            $return_date = $newReturnDate->format('Y-m-d');
+        } else {
+            $return_date = '';
+        }
+
+        // Look up airport details for labels
+        $airports = $this->fetchTable('Airports');
+        $fromAirport = $airports->find()
+            ->where(['code' => $fromCode])
+            ->first();
+        $toAirport = $airports->find()
+            ->where(['code' => $toCode])
+            ->first();
+
+        if (!$fromAirport || !$toAirport) {
+            $this->Flash->error('Airport data not found.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        // Build search criteria
+        $searchCriteria = [
+            'from'        => $fromCode,
+            'to'          => $toCode,
+            'from_code'   => $fromCode,
+            'to_code'     => $toCode,
+            'depart'      => $departure_date,
+            'return-date' => $return_date,
+            'airline_id'  => '',
+            'seat_type'   => $flightBooking->cabin_type ?? 'ECONOMY',
+            'passengers'  => $flightBooking->number_of_passengers ?? '1',
+            'max_price'   => '',
+            'trip_type'   => $flightBooking->trip_type ?? 'oneway',
+        ];
+
+        $this->request->getSession()->write('FlightSearch', $searchCriteria);
+
+        return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
+    }
+
     public function information()
     {
         return $this->redirect(['controller' => 'Bookings', 'action' => 'information']);
