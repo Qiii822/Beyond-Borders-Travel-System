@@ -130,6 +130,24 @@ class HotelsController extends AppController
         $maxPrice = $searchCriteria['max_price'] ?? $this->request->getQuery('max_price');
         $guests = $searchCriteria['guests'] ?? $this->request->getQuery('guests', 1);
 
+        // Validate dates are not in the past
+        $today = new \DateTimeImmutable('today');
+        $checkInDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkIn);
+        if (!$checkInDate || $checkInDate < $today) {
+            $this->Flash->error('Check-in date cannot be in the past. Please start a new search.');
+            $this->request->getSession()->delete('HotelSearch');
+            return $this->redirect(['action' => 'search']);
+        }
+
+        if (!empty($checkOut)) {
+            $checkOutDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkOut);
+            if (!$checkOutDate || $checkOutDate < $today) {
+                $this->Flash->error('Check-out date cannot be in the past. Please start a new search.');
+                $this->request->getSession()->delete('HotelSearch');
+                return $this->redirect(['action' => 'search']);
+            }
+        }
+
         $query = $this->Hotels->find()
             ->contain(['Countries']);
 
@@ -175,6 +193,22 @@ class HotelsController extends AppController
         $checkIn  = $this->request->getQuery('check_in');
         $checkOut = $this->request->getQuery('check_out');
         $guests   = $this->request->getQuery('guests') ?: 1;
+
+        // Validate dates are not in the past
+        $today = new \DateTimeImmutable('today');
+        $checkInDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkIn);
+        if (!$checkInDate || $checkInDate < $today) {
+            $this->Flash->error('Check-in date cannot be in the past.');
+            return $this->redirect(['action' => 'search']);
+        }
+
+        if (!empty($checkOut)) {
+            $checkOutDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkOut);
+            if (!$checkOutDate || $checkOutDate < $today) {
+                $this->Flash->error('Check-out date cannot be in the past.');
+                return $this->redirect(['action' => 'search']);
+            }
+        }
 
         $nights = (new \DateTime($checkIn))->diff(new \DateTime($checkOut))->days;
         $price  = $nights * (float)$hotel->price_per_night;
