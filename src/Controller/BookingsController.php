@@ -760,7 +760,16 @@ class BookingsController extends AppController
             ])
             ->orderBy(['Bookings.date' => 'DESC']);
 
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $searchLower = strtolower(trim($search));
+            $query = $query->where([
+                'Bookings.status LIKE' => '%' . $search . '%',
+            ]);
+        }
+
         $this->set('bookings', $this->paginate($query));
+        $this->set('search', $search ?? '');
     }
 
     /**

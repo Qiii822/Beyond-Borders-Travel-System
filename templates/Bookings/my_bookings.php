@@ -16,6 +16,20 @@
 
     <?= $this->Flash->render() ?>
 
+    <div style="margin-bottom: 1rem; max-width: 360px;">
+        <?= $this->Form->create(null, ['type' => 'get', 'url' => ['action' => 'myBookings']]) ?>
+        <?= $this->Form->control('search', [
+            'label' => false,
+            'placeholder' => '🔍  Search by type or status...',
+            'value' => $this->request->getQuery('search'),
+            'class' => 'form-control',
+        ]) ?>
+        <?= $this->Form->end() ?>
+        <?php if ($this->request->getQuery('search')): ?>
+            <?= $this->Html->link('✕ Clear', ['action' => 'myBookings'], ['class' => 'btn-action btn-action-view', 'style' => 'margin-top: 0.5rem; display: inline-block;']) ?>
+        <?php endif; ?>
+    </div>
+
     <?php if (empty($bookings) || count($bookings) === 0): ?>
         <div class="admin-table-card" style="text-align: center; padding: 3rem 2rem;">
             <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 1.5rem;">You have no bookings yet.</p>
@@ -152,3 +166,18 @@
 .type-package  { background: #d1fae5; color: #065f46; }
 .type-other    { background: #f3f4f6; color: #374151; }
 </style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.querySelector('input[name="search"]');
+        if (!input) return;
+        input.addEventListener('input', function() {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll('tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+        // Apply on load if value already set
+        if (input.value) input.dispatchEvent(new Event('input'));
+    });
+</script>
