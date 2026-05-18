@@ -209,7 +209,7 @@ class AuthController extends AppController
             $identity = $this->Authentication->getIdentity();
             $fallbackLocation = $identity && $identity->roles === 'admin'
                 ? '/admin/dashboard'
-                : ['controller' => 'Pages', 'action' => 'display', 'home'];
+                : ['controller' => 'Users', 'action' => 'profile'];
             // Always use role-based redirect, unless user was trying to access a specific page
             $loginRedirect = $this->Authentication->getLoginRedirect();
             $isDefaultRedirect = !$loginRedirect || str_contains((string)$loginRedirect, '/login');
