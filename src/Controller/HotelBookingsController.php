@@ -3,15 +3,17 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\BookingService;
+use App\Service\PassengerService;
 use Cake\Http\Exception\ForbiddenException;
 
 /**
- * HotelBookings Controller
+ * FlightBookings Controller
  *
- * @property \App\Model\Table\HotelBookingsTable $HotelBookings
+ * @property \App\Model\Table\FlightBookingsTable $FlightBookings
  * @property \App\Controller\Component\PaymentComponent $Payment
  */
-class HotelBookingsController extends AppController
+class FlightBookingsController extends AppController
 {
     public function initialize(): void
     {
@@ -20,6 +22,7 @@ class HotelBookingsController extends AppController
         $this->loadComponent('Turnstile');
         $this->loadComponent('Payment');
 
+        $this->Authentication->addUnauthenticatedActions(['add']);
     }
 
     // =========================================================================
@@ -27,54 +30,95 @@ class HotelBookingsController extends AppController
     // =========================================================================
 
     /**
-     * Index method - Admin view of all bookings
+     * Index method
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
     public function index()
     {
-        $query        = $this->HotelBookings->find()->contain(['Users', 'Hotels']);
-        $hotelBookings = $this->paginate($query);
-        $this->set(compact('hotelBookings'));
+        $this->requireAdmin();
+
+        $query = $this->FlightBookings
+            ->find()
+            ->contain(['Users', 'BookingPassengers', 'FlightBookingFlights']);
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query = $query->where([
+                'OR' => [
+                    'Users.first_name LIKE' => '%' . $search . '%',
+                    'Users.last_name LIKE'  => '%' . $search . '%',
+                    'Users.email LIKE'      => '%' . $search . '%',
+                ],
+            ]);
+        }
+
+        $this->set('flightEnquiries', $this->paginate($query));
+        $this->set('flightBookings', $this->paginate($query));
     }
 
     /**
-     * Manage method - Admin view/edit of individual booking
+     * Manage method
      *
-     * @param string|null $id Hotel Booking id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null|void Renders view
      */
     public function manage($id = null)
     {
-        $hotelBooking = $this->HotelBookings->get($id, contain: ['Users', 'Hotels']);
+        $this->requireAdmin();
 
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, $this->request->getData());
-            if ($this->HotelBookings->save($hotelBooking)) {
-                $this->Flash->success(__('The hotel booking has been updated.'));
-                return $this->redirect(['action' => 'index']);
-            }
-            $this->Flash->error(__('The hotel booking could not be updated. Please, try again.'));
+        $flightBooking = $this->FlightBookings->get($id, [
+            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
+        ]);
+
+        $this->set(compact('flightBooking'));
+    }
+
+    /**
+     * Update status method
+     *
+     * @param string|null $id     FlightBooking id.
+     * @param string|null $status New status.
+     * @return \Cake\Http\Response|null|void Redirects to index.
+     */
+    public function updateStatus($id = null, $status = null)
+    {
+        $this->requireAdmin();
+
+        if (!in_array($status, ['pending', 'reviewing', 'booked', 'rejected'], true)) {
+            $this->Flash->error(__('Invalid status.'));
+            return $this->redirect(['action' => 'index']);
         }
 
-        $this->set(compact('hotelBooking'));
+        $flightBooking         = $this->FlightBookings->get($id);
+        $flightBooking->status = $status;
+
+        if ($this->FlightBookings->save($flightBooking)) {
+            $this->Flash->success(__('Flight enquiry status has been updated.'));
+        } else {
+            $this->Flash->error(__('The flight booking status could not be updated. Please try again.'));
+        }
+
+        return $this->redirect(['action' => 'index']);
     }
 
     /**
      * Delete method
      *
-     * @param string|null $id Hotel Booking id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null Redirects to index.
      */
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
+        $this->requireAdmin();
 
-        $hotelBooking = $this->HotelBookings->get($id);
-        if ($this->HotelBookings->delete($hotelBooking)) {
-            $this->Flash->success(__('The hotel booking has been deleted.'));
+        $flightBooking = $this->FlightBookings->get($id);
+
+        if ($this->FlightBookings->delete($flightBooking)) {
+            $this->Flash->success(__('The flight booking has been deleted.'));
         } else {
-            $this->Flash->error(__('The hotel booking could not be deleted. Please, try again.'));
+            $this->Flash->error(__('The flight booking could not be deleted. Please try again.'));
         }
 
         return $this->redirect(['action' => 'index']);
@@ -85,139 +129,146 @@ class HotelBookingsController extends AppController
     // =========================================================================
 
     /**
-     * My Bookings method - Customer list of their bookings
+     * View method — customer view of their own booking.
      *
-     * @return \Cake\Http\Response|null|void Renders view
-     */
-    /**
-     * View method
-     *
-     * @param string|null $id Hotel Booking id.
+     * @param string|null $id FlightBooking id.
      * @return \Cake\Http\Response|null|void Renders view
      */
     public function view($id = null)
     {
-        $hotelBooking = $this->HotelBookings->get($id, contain: ['Users', 'Hotels']);
-        $this->set(compact('hotelBooking'));
-    }
+        $user = $this->request->getAttribute('identity');
 
-    /**
-     * Edit method - Customer edit their booking
-     *
-     * @param string|null $id Hotel Booking id.
-     * @return \Cake\Http\Response|null|void
-     */
-    public function edit($id = null)
-    {
-        $hotelBooking = $this->HotelBookings->get($id, contain: []);
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, $this->request->getData());
-            if ($this->HotelBookings->save($hotelBooking)) {
-                $this->Flash->success(__('The hotel booking has been updated.'));
-                return $this->redirect(['controller' => 'Bookings', 'action' => 'myBookings']);
-            }
-            $this->Flash->error(__('The hotel booking could not be updated. Please, try again.'));
+        $flightBooking = $this->FlightBookings->get($id, [
+            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
+        ]);
+
+        if (!$user || $flightBooking->user_id !== $user->id) {
+            throw new ForbiddenException('You are not authorised to view this booking.');
         }
-        $hotels = $this->HotelBookings->Hotels->find('list', limit: 200)->all();
-        $this->set(compact('hotelBooking', 'hotels'));
+
+        $this->set(compact('flightBooking'));
     }
 
     /**
-     * Handles hotel booking form submission from session-stored selection.
+     * My Bookings method — customer list of their own bookings.
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    // =========================================================================
+    // Booking submission → Stripe payment flow
+    // =========================================================================
+
+    /**
+     * Handles flight booking form submission.
      *
      * Flow:
-     *   1. Read hotel selection from session (set during Hotels::confirm)
-     *   2. Validate CAPTCHA
-     *   3. Persist the booking (status = 'unpaid')
-     *   4. Redirect to Stripe Checkout
+     *   1. Read flight selection from session
+     *   2. Build and validate the passenger list
+     *   3. Validate phone and CAPTCHA
+     *   4. Persist the booking (status = 'unpaid')
+     *   5. Redirect to Stripe Checkout
      *
      * @return \Cake\Http\Response|null|void
      */
     public function submitFromSession()
     {
-        if (!$this->request->is('post')) {
-            return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
-        }
+        $this->request->allowMethod(['post']);
 
         $session   = $this->request->getSession();
-        $selection = $session->read('HotelSelection');
+        $selection = $session->read('FlightSelection');
 
         if (empty($selection)) {
-            $this->Flash->error('Your session has expired. Please search again.');
-            return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
+            $this->Flash->error('Flight selection not found. Please start again.');
+            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
         }
 
-        $data = $this->request->getData();
+        $data            = $this->request->getData();
+        $passengerService = new PassengerService();
+        $passengers      = $passengerService->buildList($data, (int)($selection['passengers'] ?? 1));
 
-        // Validate CAPTCHA
-        if (!empty($data['cf-turnstile-response'])) {
-            $result = $this->Turnstile->validateTurnstile($data['cf-turnstile-response'], $this->request->clientIp());
-            if (empty($result['success'])) {
-                $this->Flash->error('CAPTCHA failed. Please try again.');
-                $session->write('HotelBookingFormData', $data);
-                return $this->redirect($this->referer());
-            }
-        }
-
-        // Build and persist the booking
-        $bookingsTable = $this->fetchTable('Bookings');
-
-        $booking = $bookingsTable->newEntity([
-            'user_id'           => $this->Authentication->getIdentity()?->get('id'),
-            'first_name'        => $data['first_name'],
-            'last_name'         => $data['last_name'],
-            'email'             => $data['email'],
-            'phone'             => $data['phone'] ?? null,
-            'special_requests'  => $data['special_requests'] ?? null,
-            'status'            => 'unpaid',
-            'date'              => date('Y-m-d H:i:s'),
-        ]);
-
-        if (!$bookingsTable->save($booking)) {
-            $session->write('HotelBookingFormData', $data);
-            $this->Flash->error(__('The booking could not be submitted. Please, try again.'));
+        if ($error = $passengerService->validatePhone($data['phone'] ?? '')) {
+            $this->Flash->error($error);
+            $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
-        // Save passengers if any (for hotels, maybe not, but keep for consistency)
-        // For hotels, passengers might not be needed, but if there are, save them.
-
-        $hotelBooking = $this->HotelBookings->newEmptyEntity();
-        $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, [
-            'booking_id'      => $booking->id,
-            'hotel_id'        => $selection['hotel_id'],
-            'check_in_date'   => $selection['check_in_date'],
-            'check_out_date'  => $selection['check_out_date'],
-            'number_of_guests' => $data['number_of_guests'] ?? 1,
-            'room_type'       => $data['room_type'] ?? null,
-            'special_requests' => $data['special_requests'] ?? null,
-        ]);
-
-        if (!$this->HotelBookings->save($hotelBooking)) {
-            \Cake\Log\Log::debug(json_encode($hotelBooking->getErrors()));
-            $session->write('HotelBookingFormData', $data);
-            $this->Flash->error(__('The hotel booking could not be submitted. Please, try again.'));
+        if ($error = $passengerService->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
+            $this->Flash->error($error);
+            $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
-        $session->delete('HotelSelection');
+        if (!$this->validateTurnstile($data['cf-turnstile-response'] ?? null)) {
+            $this->Flash->error('CAPTCHA failed. Please try again.');
+            $session->write('FlightBookingFormData', $data);
+            return $this->redirect($this->referer());
+        }
 
-        // Redirect to Stripe Checkout
-        $customerEmail = $this->Authentication->getIdentity()?->get('email') ?? ($data['email'] ?? null);
+        $userId = $this->request->getAttribute('identity')?->id;
 
-        $checkoutUrl = $this->Payment->createHotelCheckoutSession(
-            $booking->id,
+        try {
+            $bookingService = new BookingService();
+            $bookingId      = $bookingService->createFlightBooking($data, $selection, $passengers, $userId);
+        } catch (\RuntimeException $e) {
+            $this->Flash->error($e->getMessage());
+            $session->write('FlightBookingFormData', $data);
+            return $this->redirect($this->referer());
+        }
+
+        $session->delete('FlightSelection');
+
+        $checkoutUrl = $this->Payment->createFlightCheckoutSession(
+            $bookingId,
             $selection,
-            $customerEmail
+            $data['email'] ?? null
         );
 
         if ($checkoutUrl) {
             return $this->redirect($checkoutUrl);
         }
 
-        // Stripe failed — fall back to confirmation so the booking isn't lost
         $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
-        return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $booking->id]);
+        return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $bookingId]);
     }
 
+    /**
+     * Confirmation page — shown after submission (no-payment fallback).
+     *
+     * @param string|null $id FlightBooking id.
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function confirmation($id = null)
+    {
+        $user = $this->request->getAttribute('identity');
+
+        $flightBooking = $this->FlightBookings->get($id, [
+            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
+        ]);
+
+        if (!$user || ($user->roles !== 'admin' && $flightBooking->user_id !== $user->id)) {
+            throw new ForbiddenException('You are not authorised to view this page.');
+        }
+
+        $this->set(compact('flightBooking'));
+    }
+
+    // =========================================================================
+    // Validation (private)
+    // =========================================================================
+
+    private function validateTurnstile(?string $token): bool
+    {
+        if (empty($token)) {
+            return true;
+        }
+
+        $result = $this->Turnstile->validateTurnstile($token, $this->request->clientIp());
+
+        if (empty($result['success'])) {
+            $this->log('Turnstile failed: ' . json_encode($result));
+            return false;
+        }
+
+        return true;
+    }
 }

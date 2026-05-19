@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\BookingService;
+use App\Service\PassengerService;
 use Cake\Http\Exception\ForbiddenException;
 
 /**
@@ -299,148 +301,126 @@ class BookingsController extends AppController
 
 
     /**
-     * Submit unified booking information — routes to appropriate controller based on selection.
+     * Submit unified booking information.
      *
-     * @return \Cake\Http\Response Redirect to appropriate booking submission endpoint
+     * All three booking types (flight, hotel, package) are now handled
+     * directly here via BookingService — no session-based redirect to a
+     * sub-controller is needed.
+     *
+     * @return \Cake\Http\Response
      */
     public function submitInformation()
     {
-        $session = $this->request->getSession();
-        $flightSelection = $session->read('FlightSelection');
-        $hotelSelection = $session->read('HotelSelection');
+        $session          = $this->request->getSession();
+        $flightSelection  = $session->read('FlightSelection');
+        $hotelSelection   = $session->read('HotelSelection');
         $packageSelection = $session->read('PackageSelection');
+        $formData         = $this->request->getData();
+        $userId           = $this->request->getAttribute('identity')?->get('id');
+        $bookingService   = new BookingService();
 
-        // Store form data in session before routing
-        $formData = $this->request->getData();
-
-        // Package booking
+        // --- Package booking ---
         if ($packageSelection && !$flightSelection && !$hotelSelection) {
-            $this->_submitPackageBooking($formData);
-            return;
+            try {
+                $bookingId = $bookingService->createPackageBooking($formData, $packageSelection, $userId);
+            } catch (\RuntimeException $e) {
+                $this->Flash->error($e->getMessage());
+                if (str_contains($e->getMessage(), 'Package not found')) {
+                    $session->delete('PackageSelection');
+                    return $this->redirect(['controller' => 'Packages', 'action' => 'index']);
+                }
+                return $this->redirect($this->referer());
+            }
+
+            $session->delete('PackageSelection');
+
+            $packageData = $bookingService->getPackageSummary($packageSelection['package_id']);
+            $checkoutUrl = $this->Payment->createPackageCheckoutSession(
+                $bookingId,
+                $packageData,
+                (int)($formData['passengers'] ?? 1),
+                $formData['email'] ?? null
+            );
+
+            if ($checkoutUrl) {
+                return $this->redirect($checkoutUrl);
+            }
+
+            $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
+            return $this->redirect(['action' => 'view', $bookingId]);
         }
 
-        // Flight or flight+hotel bookings
+        // --- Flight booking (with optional hotel) ---
         if ($flightSelection) {
-            $session->write('FlightBookingFormData', $formData);
-            return $this->redirect(['controller' => 'FlightBookings', 'action' => 'submitFromSession']);
+            $passengerService = new PassengerService();
+            $passengers       = $passengerService->buildList($formData, (int)($flightSelection['passengers'] ?? 1));
+
+            if ($error = $passengerService->validatePhone($formData['phone'] ?? '')) {
+                $this->Flash->error($error);
+                $session->write('FlightBookingFormData', $formData);
+                return $this->redirect(['action' => 'information']);
+            }
+
+            if ($error = $passengerService->validatePassengers($passengers, (int)($flightSelection['passengers'] ?? 1))) {
+                $this->Flash->error($error);
+                $session->write('FlightBookingFormData', $formData);
+                return $this->redirect(['action' => 'information']);
+            }
+
+            try {
+                $bookingId = $bookingService->createFlightBooking($formData, $flightSelection, $passengers, $userId);
+            } catch (\RuntimeException $e) {
+                $this->Flash->error($e->getMessage());
+                $session->write('FlightBookingFormData', $formData);
+                return $this->redirect(['action' => 'information']);
+            }
+
+            $session->delete('FlightSelection');
+            $session->delete('HotelSelection');
+
+            $checkoutUrl = $this->Payment->createFlightCheckoutSession(
+                $bookingId,
+                $flightSelection,
+                $formData['email'] ?? null
+            );
+
+            if ($checkoutUrl) {
+                return $this->redirect($checkoutUrl);
+            }
+
+            $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
+            return $this->redirect(['action' => 'view', $bookingId]);
         }
 
-        // Hotel-only
+        // --- Hotel-only booking ---
         if ($hotelSelection) {
-            $session->write('HotelBookingFormData', $formData);
-            return $this->redirect(['controller' => 'HotelBookings', 'action' => 'submitFromSession']);
+            try {
+                $bookingId = $bookingService->createHotelBooking($formData, $hotelSelection, $userId);
+            } catch (\RuntimeException $e) {
+                $this->Flash->error($e->getMessage());
+                $session->write('HotelBookingFormData', $formData);
+                return $this->redirect(['action' => 'information']);
+            }
+
+            $session->delete('HotelSelection');
+
+            $customerEmail = $this->request->getAttribute('identity')?->get('email') ?? ($formData['email'] ?? null);
+            $checkoutUrl   = $this->Payment->createHotelCheckoutSession(
+                $bookingId,
+                $hotelSelection,
+                $customerEmail
+            );
+
+            if ($checkoutUrl) {
+                return $this->redirect($checkoutUrl);
+            }
+
+            $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
+            return $this->redirect(['action' => 'view', $bookingId]);
         }
 
         $this->Flash->error('No booking selection found. Please start again.');
         return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-    }
-
-    /**
-     * Create a package booking and redirect to Stripe payment.
-     */
-    private function _submitPackageBooking($formData)
-    {
-        $session = $this->request->getSession();
-        $packageSelection = $session->read('PackageSelection');
-
-        $packagesTable = $this->fetchTable('Packages');
-        $package = $packagesTable->find()
-            ->contain([
-                'PackageFlights' => ['Flights'],
-                'PackageHotels' => ['Hotels'],
-                'PackageItems' => ['Items'],
-            ])
-            ->where(['Packages.id' => $packageSelection['package_id']])
-            ->first();
-
-        if (!$package) {
-            $this->Flash->error('Package not found.');
-            $session->delete('PackageSelection');
-            return $this->redirect(['controller' => 'Packages', 'action' => 'index']);
-        }
-
-        // Auto-calculate check-in from earliest flight departure
-        $checkInDate = null;
-        $checkOutDate = null;
-        if (!empty($package->package_flights)) {
-            $departureTimes = [];
-            $arrivalTimes = [];
-            foreach ($package->package_flights as $pf) {
-                if ($pf->flight && $pf->flight->departure_time) {
-                    $departureTimes[] = $pf->flight->departure_time;
-                }
-                if ($pf->flight && $pf->flight->arrival_time) {
-                    $arrivalTimes[] = $pf->flight->arrival_time;
-                }
-            }
-            if (!empty($departureTimes)) {
-                usort($departureTimes, fn($a, $b) => $a <=> $b);
-                $checkInDate = $departureTimes[0]->format('Y-m-d');
-            }
-            if (!empty($arrivalTimes)) {
-                usort($arrivalTimes, fn($a, $b) => $a <=> $b);
-                $checkOutDate = $arrivalTimes[count($arrivalTimes) - 1]->format('Y-m-d');
-            }
-        }
-
-        // Create booking
-        $bookingsTable = $this->Bookings;
-        $booking = $bookingsTable->newEmptyEntity();
-
-        $booking->user_id          = $this->request->getAttribute('identity')?->get('id') ?? null;
-        $booking->first_name       = $formData['first_name'] ?? '';
-        $booking->last_name        = $formData['last_name'] ?? '';
-        $booking->email            = $formData['email'] ?? '';
-        $booking->phone            = $formData['phone'] ?? '';
-        $booking->status           = 'unpaid';
-        $booking->date             = date('Y-m-d H:i:s');
-        $booking->special_requests = $formData['special_requests'] ?? null;
-
-        $connection = $bookingsTable->getConnection();
-        $connection->transactional(function () use ($bookingsTable, $booking, $package, $formData, $checkInDate, $checkOutDate) {
-            if (!$bookingsTable->save($booking)) {
-                throw new \Exception('Failed to create booking');
-            }
-
-            // Create PackageBooking record
-            $packageBookingsTable = $this->fetchTable('PackageBookings');
-            $packageBooking = $packageBookingsTable->newEmptyEntity();
-            $packageBooking->booking_id = $booking->id;
-            $packageBooking->package_id = $package->id;
-            $packageBooking->check_in_date = $checkInDate ?? date('Y-m-d');
-            $packageBooking->check_out_date = $checkOutDate ?? date('Y-m-d');
-            $packageBooking->number_of_passengers = (int)($formData['passengers'] ?? 1);
-            $packageBooking->price = (float)$package->base_price;
-
-            if (!$packageBookingsTable->save($packageBooking)) {
-                throw new \Exception('Failed to create booking package');
-            }
-        });
-
-        $session->delete('PackageSelection');
-
-        // Redirect to Stripe Checkout
-        $passengers = (int)($formData['passengers'] ?? 1);
-        $packageData = [
-            'id' => $package->id,
-            'name' => $package->name,
-            'base_price' => $package->base_price,
-        ];
-
-        $checkoutUrl = $this->Payment->createPackageCheckoutSession(
-            $booking->id,
-            $packageData,
-            $passengers,
-            $formData['email'] ?? null
-        );
-
-        if ($checkoutUrl) {
-            return $this->redirect($checkoutUrl);
-        }
-
-        // Stripe failed — fall back to confirmation so the booking isn't lost
-        $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
-        return $this->redirect(['action' => 'view', $booking->id]);
     }
 
     /**

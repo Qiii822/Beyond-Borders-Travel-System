@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\BookingService;
+use App\Service\PassengerService;
 use Cake\Http\Exception\ForbiddenException;
 
 /**
@@ -180,16 +182,17 @@ class FlightBookingsController extends AppController
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
         }
 
-        $data       = $this->request->getData();
-        $passengers = $this->buildPassengerList($data, (int)($selection['passengers'] ?? 1));
+        $data            = $this->request->getData();
+        $passengerService = new PassengerService();
+        $passengers      = $passengerService->buildList($data, (int)($selection['passengers'] ?? 1));
 
-        if ($error = $this->validatePhone($data['phone'] ?? '')) {
+        if ($error = $passengerService->validatePhone($data['phone'] ?? '')) {
             $this->Flash->error($error);
             $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
-        if ($error = $this->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
+        if ($error = $passengerService->validatePassengers($passengers, (int)($selection['passengers'] ?? 1))) {
             $this->Flash->error($error);
             $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
@@ -201,16 +204,19 @@ class FlightBookingsController extends AppController
             return $this->redirect($this->referer());
         }
 
-        $bookingId = $this->persistEnquiry($data, $selection, $passengers);
+        $userId = $this->request->getAttribute('identity')?->id;
 
-        if ($bookingId === null) {
+        try {
+            $bookingService = new BookingService();
+            $bookingId      = $bookingService->createFlightBooking($data, $selection, $passengers, $userId);
+        } catch (\RuntimeException $e) {
+            $this->Flash->error($e->getMessage());
             $session->write('FlightBookingFormData', $data);
             return $this->redirect($this->referer());
         }
 
         $session->delete('FlightSelection');
 
-        // Redirect to Stripe Checkout
         $checkoutUrl = $this->Payment->createFlightCheckoutSession(
             $bookingId,
             $selection,
@@ -221,7 +227,6 @@ class FlightBookingsController extends AppController
             return $this->redirect($checkoutUrl);
         }
 
-        // Stripe failed — fall back to plain confirmation so the booking isn't lost
         $this->Flash->warning('Payment could not be initiated right now. Your booking has been saved — our team will be in touch.');
         return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $bookingId]);
     }
@@ -251,53 +256,6 @@ class FlightBookingsController extends AppController
     // Validation (private)
     // =========================================================================
 
-    private function validatePhone(string $phone): ?string
-    {
-        $phone = trim($phone);
-
-        if (empty($phone)) {
-            return 'Lead traveller: phone number is required.';
-        }
-
-        $clean = preg_replace('/\s+/', '', $phone);
-
-        if (!preg_match('/^0[2-478][0-9]{8}$/', $clean)) {
-            return 'Phone number must be a valid Australian number (10 digits starting with 02–04, 07–08).';
-        }
-
-        return null;
-    }
-
-    private function validatePassengers(array $passengers, int $required): ?string
-    {
-        $complete = 0;
-
-        foreach ($passengers as $index => $p) {
-            $filled = array_filter(array_map('trim', $p));
-            $num    = $index + 1;
-
-            if (empty($filled)) {
-                continue;
-            }
-
-            foreach (['first_name', 'last_name', 'date_of_birth', 'gender'] as $field) {
-                if (empty(trim($p[$field] ?? ''))) {
-                    $label = ucfirst(str_replace('_', ' ', $field));
-                    return "Passenger {$num}: {$label} is required when any field is filled.";
-                }
-            }
-
-            $complete++;
-        }
-
-        if ($complete < $required) {
-            return "You have {$required} passengers but only {$complete} complete set(s) of details. "
-                . 'Please complete all traveller information.';
-        }
-
-        return null;
-    }
-
     private function validateTurnstile(?string $token): bool
     {
         if (empty($token)) {
@@ -312,175 +270,5 @@ class FlightBookingsController extends AppController
         }
 
         return true;
-    }
-
-    // =========================================================================
-    // Data building (private)
-    // =========================================================================
-
-    private function buildPassengerList(array $data, int $numPassengers): array
-    {
-        $passengers = [[
-            'first_name'    => $data['first_name'] ?? '',
-            'last_name'     => $data['last_name'] ?? '',
-            'email'         => $data['email'] ?? '',
-            'date_of_birth' => $data['date_of_birth'] ?? '',
-            'gender'        => $data['gender'] ?? '',
-        ]];
-
-        if ($numPassengers > 1 && !empty($data['passengers'])) {
-            foreach ($data['passengers'] as $p) {
-                $passengers[] = [
-                    'first_name'    => $p['first_name'] ?? '',
-                    'last_name'     => $p['last_name'] ?? '',
-                    'date_of_birth' => $p['date_of_birth'] ?? '',
-                    'gender'        => $p['gender'] ?? '',
-                ];
-            }
-        }
-
-        return $passengers;
-    }
-
-    // =========================================================================
-    // Persistence (private)
-    // =========================================================================
-
-    private function persistEnquiry(array $data, array $selection, array $passengers): ?int
-    {
-        $bookingsTable = $this->fetchTable('Bookings');
-        $user          = $this->request->getAttribute('identity');
-
-        $booking = $bookingsTable->newEntity([
-            'user_id'    => $user?->id,
-            'first_name' => $data['first_name'],
-            'last_name'  => $data['last_name'],
-            'email'      => $data['email'],
-            'phone'      => $data['phone'] ?? null,
-            'status'     => 'unpaid',
-            'date'       => date('Y-m-d H:i:s'),
-        ]);
-
-        $bookingId = null;
-
-        try {
-            $bookingsTable->getConnection()->transactional(
-                function () use ($bookingsTable, $booking, $data, $selection, $passengers, &$bookingId) {
-
-                    // 1. Parent booking record
-                    if (!$bookingsTable->save($booking)) {
-                        throw new \RuntimeException('Unable to save booking. Please try again.');
-                    }
-
-                    // 2. Passengers
-                    $this->saveBookingPassengers($booking->id, $passengers);
-
-                    // 3. Flight booking child record
-                    $flightBookingsTable = $this->fetchTable('FlightBookings');
-                    $flightBooking       = $flightBookingsTable->newEntity([
-                        'booking_id'           => $booking->id,
-                        'cabin_type'           => $selection['seat_type'] ?? 'economy',
-                        'trip_type'            => $selection['trip_type'],
-                        'number_of_passengers' => (int)$selection['passengers'],
-                        'special_requests'     => $data['special_requests'] ?? null,
-                    ]);
-
-                    if (!$flightBookingsTable->save($flightBooking)) {
-                        throw new \RuntimeException('Unable to save flight booking. Please try again.');
-                    }
-
-                    // 4. Denormalised flight detail rows
-                    $this->saveEnquiryFlights($flightBooking->id, $selection);
-
-                    $bookingId = $booking->id;
-                }
-            );
-        } catch (\Exception $e) {
-            $this->Flash->error($e->getMessage());
-            return null;
-        }
-
-        return $bookingId;
-    }
-
-    private function saveEnquiryFlights(int $flightBookingId, array $selection): void
-    {
-        $flightBookingFlights = $this->fetchTable('FlightBookingFlights');
-        $flights              = $this->fetchTable('Flights');
-
-        $outbound = $flights->find()
-            ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
-            ->where(['Flights.id' => $selection['selected_outbound_id']])
-            ->first();
-
-        if (!$outbound) {
-            return;
-        }
-
-        $entity = $flightBookingFlights->newEntity([
-            'booking_id'                 => $flightBookingId,
-            'outbound_flight_id'         => $outbound->id,
-            'outbound_airline_name'      => $outbound->airline->name,
-            'outbound_departure_airport' => $outbound->departure_airport->code,
-            'outbound_arrival_airport'   => $outbound->arrival_airport->code,
-            'outbound_departure_time'    => $outbound->departure_time,
-            'outbound_arrival_time'      => $outbound->arrival_time,
-            'outbound_price'             => $outbound->price,
-        ]);
-
-        if (($selection['trip_type'] ?? null) === 'return' && !empty($selection['selected_return_id'])) {
-            $return = $flights->find()
-                ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
-                ->where(['Flights.id' => $selection['selected_return_id']])
-                ->first();
-
-            if ($return) {
-                $entity->return_flight_id         = $return->id;
-                $entity->return_airline_name      = $return->airline->name;
-                $entity->return_departure_airport = $return->departure_airport->code;
-                $entity->return_arrival_airport   = $return->arrival_airport->code;
-                $entity->return_departure_time    = $return->departure_time;
-                $entity->return_arrival_time      = $return->arrival_time;
-                $entity->return_price             = $return->price;
-            }
-        }
-
-        $flightBookingFlights->save($entity);
-    }
-
-    private function saveBookingPassengers(int $flightBookingId, array $passengers): void
-    {
-        $passengersTable = $this->fetchTable('BookingPassengers');
-
-        foreach ($passengers as $index => $p) {
-            if (empty($p['first_name']) && empty($p['last_name'])) {
-                continue;
-            }
-
-            $passenger = $passengersTable->newEntity([
-                'booking_id'    => $flightBookingId,
-                'first_name'    => $p['first_name'],
-                'last_name'     => $p['last_name'],
-                'date_of_birth' => $p['date_of_birth'] ?? null,
-                'gender'        => $p['gender'] ?? null,
-            ]);
-
-            if (!$passengersTable->save($passenger)) {
-                $errors    = $passenger->getErrors();
-                $formatted = $this->formatValidationErrors($errors);
-                throw new \Exception('Passenger ' . ($index + 1) . ': ' . $formatted);
-            }
-        }
-    }
-
-    private function formatValidationErrors(array $errors): string
-    {
-        $messages = [];
-        foreach ($errors as $field => $fieldErrors) {
-            $label      = ucfirst(str_replace('_', ' ', $field));
-            $firstError = reset($fieldErrors);
-            $messages[] = "{$label}: {$firstError}";
-        }
-        return implode(', ', $messages);
     }
 }
