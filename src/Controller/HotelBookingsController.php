@@ -20,7 +20,6 @@ class HotelBookingsController extends AppController
         $this->loadComponent('Turnstile');
         $this->loadComponent('Payment');
 
-        $this->Authentication->addUnauthenticatedActions(['add']);
     }
 
     // =========================================================================
@@ -100,28 +99,6 @@ class HotelBookingsController extends AppController
     {
         $hotelBooking = $this->HotelBookings->get($id, contain: ['Users', 'Hotels']);
         $this->set(compact('hotelBooking'));
-    }
-
-    /**
-     * Add method (legacy direct-add, kept for compatibility)
-     *
-     * @return \Cake\Http\Response|null|void
-     */
-    public function add()
-    {
-        $hotelBooking = $this->HotelBookings->newEmptyEntity();
-        if ($this->request->is('post')) {
-            $data            = $this->request->getData();
-            $data['user_id'] = $this->Authentication->getIdentity()->id;
-            $data['status']  = 'unpaid';
-            $hotelBooking    = $this->HotelBookings->patchEntity($hotelBooking, $data);
-            if ($this->HotelBookings->save($hotelBooking)) {
-                return $this->redirect(['action' => 'confirmation', $hotelBooking->id]);
-            }
-            $this->Flash->error(__('The hotel booking could not be saved. Please, try again.'));
-        }
-        $hotels = $this->HotelBookings->Hotels->find('list', limit: 200)->all();
-        $this->set(compact('hotelBooking', 'hotels'));
     }
 
     /**
@@ -243,15 +220,4 @@ class HotelBookingsController extends AppController
         return $this->redirect(['controller' => 'Bookings', 'action' => 'view', $booking->id]);
     }
 
-    /**
-     * Confirmation page — shown after submission (no-payment fallback).
-     *
-     * @param string|null $id HotelBooking id.
-     * @return \Cake\Http\Response|null|void Renders view
-     */
-    public function confirmation($id = null)
-    {
-        $hotelBooking = $this->HotelBookings->get($id, contain: ['Users', 'Hotels']);
-        $this->set(compact('hotelBooking'));
-    }
 }
