@@ -14,7 +14,7 @@ class FlightsController extends AppController
     {
         parent::initialize();
 
-        $this->Authentication->allowUnauthenticated(['search', 'results', 'confirm', 'airportSuggestions']);
+        $this->Authentication->allowUnauthenticated(['search', 'results', 'airportSuggestions']);
     }
 
     private function _airlineOptions(): array
@@ -435,6 +435,34 @@ class FlightsController extends AppController
             'trip_type' => $trip_type,
         ];
 
+        // When the user reaches the review step with valid selections, write
+        // FlightSelection to the session and hand off to Bookings::confirm.
+        // This replaces the old Flights::confirm action, which was a pure
+        // validation-and-session-write pass-through with no view of its own.
+        if ($step === 'review' && $invalidMessage === '' && $selectedOutboundFlight) {
+            $selectionIncomplete = $roundTrip && empty($selectedReturnFlight);
+
+            $this->request->getSession()->write('FlightSelection', [
+                'from'                 => $from,
+                'to'                   => $to,
+                'from_code'            => $fromCode,
+                'to_code'              => $toCode,
+                'departure_date'       => $departure_date,
+                'return_date'          => $return_date,
+                'airline_id'           => $airline_id,
+                'seat_type'            => $seat_type,
+                'passengers'           => $passengers,
+                'max_price'            => $max_price,
+                'selected_outbound_id' => $selectedOutboundId,
+                'selected_return_id'   => $selectedReturnId,
+                'trip_type'            => $trip_type,
+                'round_trip'           => $roundTrip,
+                'selection_incomplete' => $selectionIncomplete,
+            ]);
+
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'confirm']);
+        }
+
         $this->set(compact(
             'outboundFlights',
             'returnFlights',
@@ -579,140 +607,6 @@ class FlightsController extends AppController
             'max_price',
             'invalidMessage'
         ));
-    }
-
-    public function confirm()
-    {
-        // Get search criteria from session
-        $searchCriteria = $this->request->getSession()->read('FlightSearch');
-
-        if (!$searchCriteria) {
-            $this->Flash->error('Search criteria not found. Please start a new search.');
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-        }
-
-        // Validate dates are not in the past
-        $today = new \DateTimeImmutable('today');
-        $departure_date = $searchCriteria['depart'];
-        $return_date = $searchCriteria['return-date'];
-        
-        $departDate = \DateTimeImmutable::createFromFormat('Y-m-d', $departure_date);
-        if (!$departDate || $departDate < $today) {
-            $this->Flash->error('Departure date is in the past. Please start a new search.');
-            $this->request->getSession()->delete('FlightSearch');
-            return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
-        }
-
-        if (!empty($return_date)) {
-            $returnDateObj = \DateTimeImmutable::createFromFormat('Y-m-d', $return_date);
-            if (!$returnDateObj || $returnDateObj < $today) {
-                $this->Flash->error('Return date is in the past. Please start a new search.');
-                $this->request->getSession()->delete('FlightSearch');
-                return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
-            }
-        }
-
-        // Get selected flights from URL parameters (these will be validated)
-        $query = $this->request->getQuery();
-        $selectedOutboundId = $query['selected_outbound'] ?? null;
-        $selectedReturnId = $query['selected_return'] ?? null;
-
-        // Extract search criteria from session
-        $from = $searchCriteria['from'];
-        $to = $searchCriteria['to'];
-        $fromCode = $searchCriteria['from_code'];
-        $toCode = $searchCriteria['to_code'];
-        $departure_date = $searchCriteria['depart'];
-        $return_date = $searchCriteria['return-date'];
-        $airline_id = $searchCriteria['airline_id'];
-        $seat_type = $searchCriteria['seat_type'];
-        $passengers = $searchCriteria['passengers'];
-        $max_price = $searchCriteria['max_price'];
-        $trip_type = $searchCriteria['trip_type'];
-
-        if (empty($selectedOutboundId)) {
-            $this->Flash->error('Please select at least an outbound flight before confirming.');
-            return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
-        }
-
-        [$fromAirport, $toAirport] = $this->_parseAndValidateAirports($from, $to);
-
-        if (!$fromAirport || !$toAirport) {
-            $this->Flash->error('Airport selection is no longer valid. Please start a new search.');
-            $this->request->getSession()->delete('FlightSearch');
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-        }
-
-        $flightsTable = $this->fetchTable('Flights');
-        $roundTrip = $trip_type === 'return';
-
-        $selectedOutboundFlight = $flightsTable->find()
-            ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
-            ->where([
-                'Flights.id' => $selectedOutboundId,
-                'departure_airport_id' => $fromAirport->id,
-                'arrival_airport_id' => $toAirport->id,
-            ])
-            ->first();
-
-        if (!$selectedOutboundFlight) {
-            $this->Flash->error('Outbound flight selection is invalid. Please choose a different flight.');
-            return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
-        }
-
-        $selectedReturnFlight = null;
-        $selectionIncomplete = false;
-        if ($roundTrip) {
-            if (empty($selectedReturnId)) {
-                $selectionIncomplete = true;
-            } else {
-                $selectedReturnFlight = $flightsTable->find()
-                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
-                    ->where([
-                        'Flights.id' => $selectedReturnId,
-                        'departure_airport_id' => $toAirport->id,
-                        'arrival_airport_id' => $fromAirport->id,
-                    ])
-                    ->first();
-
-                if (!$selectedReturnFlight) {
-                    $this->Flash->error('Return flight selection is invalid. Please choose a different return flight.');
-                    return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
-                }
-
-                $outboundDeparture = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $selectedOutboundFlight->departure_time->format('Y-m-d H:i:s'));
-                $returnDeparture = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $selectedReturnFlight->departure_time->format('Y-m-d H:i:s'));
-                if (!$outboundDeparture || !$returnDeparture || $returnDeparture <= $outboundDeparture) {
-                    $this->Flash->error('Return flight must depart after the selected outbound flight.');
-                    return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
-                }
-            }
-        }
-
-        // Store validated flight selection in session to prevent URL manipulation
-        $flightSelection = [
-            'from' => $from,
-            'to' => $to,
-            'from_code' => $fromCode,
-            'to_code' => $toCode,
-            'departure_date' => $departure_date,
-            'return_date' => $return_date,
-            'airline_id' => $airline_id,
-            'seat_type' => $seat_type,
-            'passengers' => $passengers,
-            'max_price' => $max_price,
-            'selected_outbound_id' => $selectedOutboundId,
-            'selected_return_id' => $selectedReturnId,
-            'trip_type' => $trip_type,
-            'round_trip' => $roundTrip,
-            'selection_incomplete' => $selectionIncomplete,
-        ];
-
-        $this->request->getSession()->write('FlightSelection', $flightSelection);
-
-        // Hand off to the unified review page — Bookings::confirm reads both
-        // FlightSelection and HotelSelection from the session.
-        return $this->redirect(['controller' => 'Bookings', 'action' => 'confirm']);
     }
 
     public function airportSuggestions()
