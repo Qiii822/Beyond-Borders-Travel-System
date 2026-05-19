@@ -90,16 +90,6 @@ class HotelBookingsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
-    public function myBookings()
-    {
-        $userId = $this->Authentication->getIdentity()->id;
-        $query  = $this->HotelBookings->find()
-            ->where(['user_id' => $userId])
-            ->contain(['Hotels']);
-        $hotelBookings = $this->paginate($query);
-        $this->set(compact('hotelBookings'));
-    }
-
     /**
      * View method
      *
@@ -147,7 +137,7 @@ class HotelBookingsController extends AppController
             $hotelBooking = $this->HotelBookings->patchEntity($hotelBooking, $this->request->getData());
             if ($this->HotelBookings->save($hotelBooking)) {
                 $this->Flash->success(__('The hotel booking has been updated.'));
-                return $this->redirect(['action' => 'myBookings']);
+                return $this->redirect(['controller' => 'Bookings', 'action' => 'myBookings']);
             }
             $this->Flash->error(__('The hotel booking could not be updated. Please, try again.'));
         }

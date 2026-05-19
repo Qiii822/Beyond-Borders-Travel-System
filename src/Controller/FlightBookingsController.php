@@ -152,18 +152,6 @@ class FlightBookingsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
-    public function myBookings()
-    {
-        $user = $this->request->getAttribute('identity');
-
-        $query = $this->FlightBookings
-            ->find()
-            ->where(['FlightBookings.user_id' => $user->id])
-            ->contain(['BookingPassengers', 'FlightBookingFlights']);
-
-        $this->set('flightBookings', $this->paginate($query));
-    }
-
     // =========================================================================
     // Booking submission → Stripe payment flow
     // =========================================================================
