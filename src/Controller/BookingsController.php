@@ -310,12 +310,6 @@ class BookingsController extends AppController
         $hotelSelection = $session->read('HotelSelection');
         $packageSelection = $session->read('PackageSelection');
 
-        \Cake\Log\Log::debug('BookingsController::submitInformation() called', [
-            'flightSelection' => $flightSelection ? 'EXISTS' : 'MISSING',
-            'hotelSelection' => $hotelSelection ? 'EXISTS' : 'MISSING',
-            'packageSelection' => $packageSelection ? 'EXISTS' : 'MISSING',
-        ]);
-
         // Store form data in session before routing
         $formData = $this->request->getData();
 
@@ -328,14 +322,12 @@ class BookingsController extends AppController
         // Flight or flight+hotel bookings
         if ($flightSelection) {
             $session->write('FlightBookingFormData', $formData);
-            \Cake\Log\Log::debug('Redirecting to FlightBookings/submitFromSession');
             return $this->redirect(['controller' => 'FlightBookings', 'action' => 'submitFromSession']);
         }
 
         // Hotel-only
         if ($hotelSelection) {
             $session->write('HotelBookingFormData', $formData);
-            \Cake\Log\Log::debug('Redirecting to HotelBookings/submitFromSession');
             return $this->redirect(['controller' => 'HotelBookings', 'action' => 'submitFromSession']);
         }
 
@@ -459,16 +451,102 @@ class BookingsController extends AppController
      */
     public function confirm()
     {
-        $session         = $this->request->getSession();
-        $flightSelection = $session->read('FlightSelection');
-        $hotelSelection  = $session->read('HotelSelection');
-        $packageId       = $this->request->getQuery('package_id');
+        $session   = $this->request->getSession();
+        $packageId = $this->request->getQuery('package_id');
 
-        // Handle package booking from Packages/view
+        // Allow Packages::view to seed the session via ?package_id=N
         if ($packageId) {
             $session->write('PackageSelection', ['package_id' => $packageId]);
         }
 
+        $result = $this->_loadBookingSelections($session);
+
+        // _loadBookingSelections() returns a Response on error (redirect); bubble it up.
+        if ($result instanceof \Cake\Http\Response) {
+            return $result;
+        }
+
+        $this->set($result);
+    }
+
+    /**
+     * Information — unified booking information form for flight, hotel, and package selections.
+     *
+     * Handles flight-only, hotel-only, flight+hotel, and package bookings.
+     */
+    public function information()
+    {
+        $session = $this->request->getSession();
+
+        $result = $this->_loadBookingSelections($session);
+
+        if ($result instanceof \Cake\Http\Response) {
+            return $result;
+        }
+
+        // Prevent packages being booked alongside individual flights or hotels.
+        // Guards against users navigating directly to /bookings/information.
+        if ($result['packageSelection'] && ($result['flightSelection'] || $result['hotelSelection'])) {
+            $this->Flash->error('Packages cannot be booked alongside individual flights or hotels. Please remove the conflicting item before continuing.');
+            return $this->redirect(['action' => 'confirm']);
+        }
+
+        // Get logged-in user data for autofill
+        $loggedInUser = [];
+        if ($this->Authentication->getIdentity()) {
+            $usersTable = $this->fetchTable('Users');
+            $user       = $usersTable->get($this->Authentication->getIdentity()->get('id'));
+            $loggedInUser = [
+                'first_name'    => $user->first_name,
+                'last_name'     => $user->last_name,
+                'email'         => $user->email,
+                'phone_number'  => $user->phone_number ?? '',
+                'date_of_birth' => $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '',
+                'gender'        => $user->gender ?? '',
+            ];
+        }
+
+        // Recover form data if a previous submission failed validation
+        $formData = $result['flightSelection']
+            ? $session->consume('FlightBookingFormData')
+            : $session->consume('HotelBookingFormData');
+
+        $roomType = null;
+        if ($formData) {
+            $this->request = $this->request->withParsedBody($formData);
+            $roomType      = $formData['room_type'] ?? null;
+        }
+
+        $this->set($result + compact('loggedInUser', 'roomType'));
+    }
+
+    // =========================================================================
+    // Private helpers
+    // =========================================================================
+
+    /**
+     * Load and validate all booking selections from the session.
+     *
+     * Reads FlightSelection, HotelSelection, and PackageSelection and resolves
+     * each to its corresponding entity (or entities for flights).  Returns a
+     * redirect Response on any fatal error so the caller can bubble it up with
+     * `return $result`, or an array of view variables ready for $this->set().
+     *
+     * Returned array keys:
+     *   flightSelection, hotelSelection, packageSelection  — raw session arrays
+     *   selectedOutboundFlight, selectedReturnFlight       — Flight entities or null
+     *   hotel                                              — Hotel entity or null
+     *   package                                            — Package entity or null
+     *   passengers (int), roundTrip (bool), seatType (?string), selectionIncomplete (bool)
+     *   checkIn (?string), checkOut (?string), guests (int)
+     *
+     * @param \Cake\Http\Session $session
+     * @return array|\Cake\Http\Response
+     */
+    private function _loadBookingSelections(\Cake\Http\Session $session): array|\Cake\Http\Response
+    {
+        $flightSelection  = $session->read('FlightSelection');
+        $hotelSelection   = $session->read('HotelSelection');
         $packageSelection = $session->read('PackageSelection');
 
         if (!$flightSelection && !$hotelSelection && !$packageSelection) {
@@ -476,20 +554,27 @@ class BookingsController extends AppController
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
         }
 
-        // --- Flight data ---
+        // --- Defaults ---
         $selectedOutboundFlight = null;
         $selectedReturnFlight   = null;
         $roundTrip              = false;
         $passengers             = 1;
         $seatType               = null;
         $selectionIncomplete    = false;
+        $hotel                  = null;
+        $checkIn                = null;
+        $checkOut               = null;
+        $guests                 = 1;
+        $package                = null;
 
+        // --- Flight ---
         if ($flightSelection) {
-            $flightsTable        = $this->fetchTable('Flights');
             $passengers          = (int)($flightSelection['passengers'] ?? 1);
             $roundTrip           = (bool)($flightSelection['round_trip'] ?? false);
             $seatType            = $flightSelection['seat_type'] ?? null;
             $selectionIncomplete = (bool)($flightSelection['selection_incomplete'] ?? false);
+
+            $flightsTable = $this->fetchTable('Flights');
 
             $selectedOutboundFlight = $flightsTable->find()
                 ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
@@ -510,12 +595,7 @@ class BookingsController extends AppController
             }
         }
 
-        // --- Hotel data ---
-        $hotel    = null;
-        $checkIn  = null;
-        $checkOut = null;
-        $guests   = 1;
-
+        // --- Hotel ---
         if ($hotelSelection) {
             $hotel = $this->fetchTable('Hotels')
                 ->find()
@@ -534,15 +614,14 @@ class BookingsController extends AppController
             $guests   = (int)($hotelSelection['guests'] ?? 1);
         }
 
-        // Load package data if package is selected
-        $package = null;
+        // --- Package ---
         if ($packageSelection) {
-            $packagesTable = $this->fetchTable('Packages');
-            $package = $packagesTable->find()
+            $package = $this->fetchTable('Packages')
+                ->find()
                 ->contain([
                     'PackageFlights' => ['Flights' => ['Airlines', 'DepartureAirports', 'ArrivalAirports']],
-                    'PackageHotels' => ['Hotels'],
-                    'PackageItems' => ['Items'],
+                    'PackageHotels'  => ['Hotels'],
+                    'PackageItems'   => ['Items'],
                 ])
                 ->where(['Packages.id' => $packageSelection['package_id']])
                 ->first();
@@ -554,7 +633,10 @@ class BookingsController extends AppController
             }
         }
 
-        $this->set(compact(
+        return compact(
+            'flightSelection',
+            'hotelSelection',
+            'packageSelection',
             'selectedOutboundFlight',
             'selectedReturnFlight',
             'roundTrip',
@@ -565,157 +647,8 @@ class BookingsController extends AppController
             'checkIn',
             'checkOut',
             'guests',
-            'flightSelection',
-            'hotelSelection',
-            'package',
-            'packageSelection'
-        ));
-    }
-
-    /**
-     * Information — unified booking information form for both flight and hotel selections.
-     *
-     * Handles both flight-only, hotel-only, and combined booking information collection.
-     */
-    public function information()
-    {
-        $session = $this->request->getSession();
-        $flightSelection = $session->read('FlightSelection');
-        $hotelSelection = $session->read('HotelSelection');
-        $packageSelection = $session->read('PackageSelection');
-
-        // Debug: log session state
-        \Cake\Log\Log::debug('BookingsController::information() called', [
-            'flightSelection' => $flightSelection ? 'EXISTS' : 'MISSING',
-            'hotelSelection' => $hotelSelection ? 'EXISTS' : 'MISSING',
-            'packageSelection' => $packageSelection ? 'EXISTS' : 'MISSING',
-            'sessionData' => $session->read(),
-        ]);
-
-        if (!$flightSelection && !$hotelSelection && !$packageSelection) {
-            $this->Flash->error('No booking selection found. Please start again.');
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-        }
-
-        // Catches users who navigate directly to /bookings/information to bypass the confirm screen.
-        if ($packageSelection && ($flightSelection || $hotelSelection)) {
-            $this->Flash->error('Packages cannot be booked alongside individual flights or hotels. Please remove the conflicting item before continuing.');
-            return $this->redirect(['action' => 'confirm']);
-        }
-
-        // Load flight data if flight is selected
-        $selectedOutboundFlight = null;
-        $selectedReturnFlight = null;
-        $passengers = 0;
-        $roundTrip = false;
-
-        if ($flightSelection) {
-            $flightsTable = $this->fetchTable('Flights');
-            $passengers = $flightSelection['passengers'] ?? 1;
-            $roundTrip = $flightSelection['round_trip'] ?? false;
-
-            $selectedOutboundFlight = $flightsTable->find()
-                ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
-                ->where(['Flights.id' => $flightSelection['selected_outbound_id']])
-                ->first();
-
-            if ($roundTrip && !empty($flightSelection['selected_return_id'])) {
-                $selectedReturnFlight = $flightsTable->find()
-                    ->contain(['Airlines', 'DepartureAirports', 'ArrivalAirports'])
-                    ->where(['Flights.id' => $flightSelection['selected_return_id']])
-                    ->first();
-            }
-
-            if (!$selectedOutboundFlight) {
-                $this->Flash->error('Flight selection is no longer available. Please start again.');
-                $session->delete('FlightSelection');
-                return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
-            }
-        }
-
-        // Load hotel data if hotel is selected
-        $hotel = null;
-        $checkIn = null;
-        $checkOut = null;
-        $guests = 1;
-        $roomType = null;
-
-        if ($hotelSelection) {
-            $hotelsTable = $this->fetchTable('Hotels');
-            $hotel = $hotelsTable->find()
-                ->contain(['Countries'])
-                ->where(['Hotels.id' => $hotelSelection['hotel_id']])
-                ->first();
-
-            if (!$hotel) {
-                $this->Flash->error('Hotel selection is no longer available. Please start again.');
-                $session->delete('HotelSelection');
-                return $this->redirect(['controller' => 'Hotels', 'action' => 'search']);
-            }
-
-            $checkIn = $hotelSelection['check_in_date'];
-            $checkOut = $hotelSelection['check_out_date'];
-            $guests = $hotelSelection['guests'] ?? 1;
-        }
-
-        // Load package data if package is selected
-        $package = null;
-        if ($packageSelection) {
-            $packagesTable = $this->fetchTable('Packages');
-            $package = $packagesTable->find()
-                ->contain([
-                    'PackageFlights' => ['Flights' => ['Airlines', 'DepartureAirports', 'ArrivalAirports']],
-                    'PackageHotels' => ['Hotels'],
-                    'PackageItems' => ['Items'],
-                ])
-                ->where(['Packages.id' => $packageSelection['package_id']])
-                ->first();
-
-            if (!$package) {
-                $this->Flash->error('Package is no longer available. Please start again.');
-                $session->delete('PackageSelection');
-                return $this->redirect(['controller' => 'Packages', 'action' => 'index']);
-            }
-        }
-
-        // Get logged-in user data for autofill
-        $loggedInUser = [];
-        if ($this->Authentication->getIdentity()) {
-            $usersTable = $this->fetchTable('Users');
-            $user = $usersTable->get($this->Authentication->getIdentity()->get('id'));
-            $loggedInUser = [
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-                'email' => $user->email,
-                'phone_number' => $user->phone_number ?? '',
-                'date_of_birth' => $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '',
-                'gender' => $user->gender ?? '',
-            ];
-        }
-
-        // Recover form data if validation failed
-        $session = $this->request->getSession();
-        $formData = $flightSelection ? $session->consume('FlightBookingFormData') : $session->consume('HotelBookingFormData');
-
-        if ($formData) {
-            $this->request = $this->request->withParsedBody($formData);
-            $roomType = $formData['room_type'] ?? null;
-        }
-
-        $this->set(compact(
-            'selectedOutboundFlight',
-            'selectedReturnFlight',
-            'roundTrip',
-            'passengers',
-            'hotel',
-            'checkIn',
-            'checkOut',
-            'guests',
-            'roomType',
-            'loggedInUser',
-            'package',
-            'packageSelection'
-        ));
+            'package'
+        );
     }
 
     /**
@@ -760,16 +693,7 @@ class BookingsController extends AppController
             ])
             ->orderBy(['Bookings.date' => 'DESC']);
 
-        $search = $this->request->getQuery('search');
-        if (!empty($search)) {
-            $searchLower = strtolower(trim($search));
-            $query = $query->where([
-                'Bookings.status LIKE' => '%' . $search . '%',
-            ]);
-        }
-
         $this->set('bookings', $this->paginate($query));
-        $this->set('search', $search ?? '');
     }
 
     /**
