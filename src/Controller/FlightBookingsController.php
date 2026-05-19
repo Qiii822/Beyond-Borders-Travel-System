@@ -364,47 +364,55 @@ class FlightBookingsController extends AppController
         $user          = $this->request->getAttribute('identity');
 
         $booking = $bookingsTable->newEntity([
-            'user_id'      => $user?->id,
-            'first_name'   => $data['first_name'],
-            'last_name'    => $data['last_name'],
-            'email'        => $data['email'],
-            'phone'        => $data['phone'] ?? null,
-            'status'       => 'unpaid',
-            'date'         => date('Y-m-d H:i:s'),
+            'user_id'    => $user?->id,
+            'first_name' => $data['first_name'],
+            'last_name'  => $data['last_name'],
+            'email'      => $data['email'],
+            'phone'      => $data['phone'] ?? null,
+            'status'     => 'unpaid',
+            'date'       => date('Y-m-d H:i:s'),
         ]);
 
-        if (!$bookingsTable->save($booking)) {
-            $this->Flash->error('Unable to save booking. Please try again.');
-            return null;
-        }
+        $bookingId = null;
 
-        // Save passengers
         try {
-            $this->saveBookingPassengers($booking->id, $passengers);
+            $bookingsTable->getConnection()->transactional(
+                function () use ($bookingsTable, $booking, $data, $selection, $passengers, &$bookingId) {
+
+                    // 1. Parent booking record
+                    if (!$bookingsTable->save($booking)) {
+                        throw new \RuntimeException('Unable to save booking. Please try again.');
+                    }
+
+                    // 2. Passengers
+                    $this->saveBookingPassengers($booking->id, $passengers);
+
+                    // 3. Flight booking child record
+                    $flightBookingsTable = $this->fetchTable('FlightBookings');
+                    $flightBooking       = $flightBookingsTable->newEntity([
+                        'booking_id'           => $booking->id,
+                        'cabin_type'           => $selection['seat_type'] ?? 'economy',
+                        'trip_type'            => $selection['trip_type'],
+                        'number_of_passengers' => (int)$selection['passengers'],
+                        'special_requests'     => $data['special_requests'] ?? null,
+                    ]);
+
+                    if (!$flightBookingsTable->save($flightBooking)) {
+                        throw new \RuntimeException('Unable to save flight booking. Please try again.');
+                    }
+
+                    // 4. Denormalised flight detail rows
+                    $this->saveEnquiryFlights($flightBooking->id, $selection);
+
+                    $bookingId = $booking->id;
+                }
+            );
         } catch (\Exception $e) {
             $this->Flash->error($e->getMessage());
             return null;
         }
 
-        // Create flight booking
-        $flightBookingsTable = $this->fetchTable('FlightBookings');
-
-        $flightBooking = $flightBookingsTable->newEntity([
-            'booking_id'           => $booking->id,
-            'cabin_type'           => $selection['seat_type'] ?? 'economy',
-            'trip_type'            => $selection['trip_type'],
-            'number_of_passengers' => (int)$selection['passengers'],
-            'special_requests'     => $data['special_requests'] ?? null,
-        ]);
-
-        if (!$flightBookingsTable->save($flightBooking)) {
-            $this->Flash->error('Unable to save flight booking. Please try again.');
-            return null;
-        }
-
-        $this->saveEnquiryFlights($flightBooking->id, $selection);
-
-        return $booking->id;
+        return $bookingId;
     }
 
     private function saveEnquiryFlights(int $flightBookingId, array $selection): void
