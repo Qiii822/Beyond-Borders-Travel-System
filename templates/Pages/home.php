@@ -642,12 +642,6 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     object-position: center top;
 }
 
-#hero-2274 .hero-search-overlay {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    padding: 6rem 0 4rem;
-}
 
 #hero-2274 .hero-title {
     font-size: clamp(2.5rem, 5vw, 4rem);
