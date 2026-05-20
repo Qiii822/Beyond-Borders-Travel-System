@@ -55,7 +55,10 @@
                         <td style="text-align: right;">
                             <?= $this->Html->link('View', ['action' => 'view', $enquiry->id], ['class' => 'btn-action btn-action-view']) ?>
                             <?php if (empty($enquiry->email_sent)): ?>
-                                <?= $this->Html->link('Mark Sent', ['action' => 'mark', $enquiry->id], ['class' => 'btn-action btn-action-success']) ?>
+                                <?= $this->Form->postLink('Mark Sent', ['action' => 'mark', $enquiry->id], [
+                                    'class' => 'btn-action btn-action-success',
+                                    'confirm' => 'Mark this enquiry as handled?',
+                                ]) ?>
                             <?php else: ?>
                                 <span class="status-badge status-handled">Done</span>
                             <?php endif; ?>

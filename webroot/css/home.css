@@ -1019,21 +1019,7 @@
     text-decoration: underline;
 }
 
-/* =========================
-   HERO BLUE OVERLAY
-========================= */
 
-#hero-2274::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, rgba(0, 30, 80, 0.75) 0%, rgba(0, 30, 80, 0.15) 100%);
-    z-index: 2;
-}
-
-#hero-2274 .hero-search-overlay {
-    z-index: 3;
-}
 
 /*-- -------------------------- -->
 <---     Search Hero Styles     -->
