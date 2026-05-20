@@ -7,13 +7,6 @@
 
 <!-- Hero / Search Section -->
 <?php $this->start('hero'); ?>
-<?php
-$contentBlocks = \Cake\ORM\TableRegistry::getTableLocator()->get('ContentBlocks.ContentBlocks');
-$heroTitleBlock = $contentBlocks->find()->where(['slug' => 'hero_title'])->first();
-$heroSubtitleBlock = $contentBlocks->find()->where(['slug' => 'hero_subtitle'])->first();
-$heroTitle = $heroTitleBlock->value ?? 'Your Next Journey Awaits';
-$heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curated travel experiences for every itinerary.';
-?>
 
 <section id="hero-2274">
     <picture class="cs-hero-background">
@@ -33,13 +26,13 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
 
                 <!-- Left: hero text -->
                 <div class="col-lg-5 mb-4 mb-lg-0">
-                    <h1 class="hero-title"><?= h($heroTitle) ?></h1>
-                    <p class="hero-subtitle"><?= h($heroSubtitle) ?></p>
+                    <h1 class="hero-title">Your Next Journey Awaits</h1>
+                    <p class="hero-subtitle">Discover premium flights and curated travel experiences for every itinerary.</p>
                 </div>
 
                 <!-- Right: search card -->
                 <div class="col-lg-7">
-                    <div class="hero-card w-100 p-4">
+                    <div class="card custom-bg w-100 p-4">
                         <?= $this->Flash->render('hero') ?>
                         <?= $this->Form->create(null, [
                             'type' => 'get',
@@ -47,10 +40,8 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                         ]) ?>
 
                         <!-- Hidden inputs for form submission -->
-                        <input type="hidden" name="submitted" value="1">
                         <input type="hidden" name="trip_type" id="trip_type_hidden" value="<?= h($query['trip_type'] ?? 'return') ?>">
                         <input type="hidden" name="passengers" id="passengers_hidden" value="<?= h($query['passengers'] ?? '1') ?>">
-                        <input type="hidden" name="senior" id="senior_hidden" value="0">
                         <input type="hidden" name="children" id="children_hidden" value="0">
                         <input type="hidden" name="infants" id="infants_hidden" value="0">
                         <input type="hidden" name="seat_type" id="seat_type_hidden" value="<?= h($query['seat_type'] ?? 'ECONOMY') ?>">
@@ -88,17 +79,6 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                                                 <button type="button" class="fs-step-btn" data-target="adults" data-action="dec">−</button>
                                                 <span class="fs-step-val" id="val-adults">1</span>
                                                 <button type="button" class="fs-step-btn fs-step-btn--add" data-target="adults" data-action="inc">+</button>
-                                            </div>
-                                        </div>
-                                        <div class="fs-pax-row">
-                                            <div>
-                                                <div class="fs-pax-label">Senior</div>
-                                                <div class="fs-pax-sublabel">Aged 65+</div>
-                                            </div>
-                                            <div class="fs-stepper">
-                                                <button type="button" class="fs-step-btn" data-target="senior" data-action="dec">−</button>
-                                                <span class="fs-step-val" id="val-senior">0</span>
-                                                <button type="button" class="fs-step-btn fs-step-btn--add" data-target="senior" data-action="inc">+</button>
                                             </div>
                                         </div>
                                         <div class="fs-pax-row">
@@ -198,26 +178,26 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                             <div class="form-group col-md align-items-start flex-column">
                                 <label for="departure-date" class="d-inline-flex">Depart</label>
                                 <input type="date"
-                                    class="form-control"
-                                    id="departure-date"
-                                    name="depart"
-                                    min="<?= $today ?>"
-                                    max="<?= $maxDate ?>"
-                                    onkeydown="return false"
-                                    onclick="this.showPicker()"
-                                    value="<?= h($query['depart'] ?? '') ?>">
+                                       class="form-control"
+                                       id="departure-date"
+                                       name="depart"
+                                       min="<?= $today ?>"
+                                       max="<?= $maxDate ?>"
+                                       onkeydown="return false"
+                                       onclick="this.showPicker()"
+                                       value="<?= h($query['depart'] ?? '') ?>">
                             </div>
 
                             <div class="form-group col-md align-items-start flex-column" id="return-date-group">
                                 <label for="return-date" class="d-inline-flex">Return</label>
                                 <input type="date"
-                                    class="form-control"
-                                    id="return-date"
-                                    name="return-date"
-                                    min="<?= $today ?>"
-                                    max="<?= $maxDate ?>"
-                                    onclick="this.showPicker()"
-                                    value="<?= h($query['return-date'] ?? '') ?>">
+                                       class="form-control"
+                                       id="return-date"
+                                       name="return-date"
+                                       min="<?= $today ?>"
+                                       max="<?= $maxDate ?>"
+                                       onclick="this.showPicker()"
+                                       value="<?= h($query['return-date'] ?? '') ?>">
                             </div>
                         </div>
 
@@ -240,87 +220,6 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
 <?php $this->end(); ?>
 
 
-<!-- Curated Packages -->
-<?php if (!empty($packages)): ?>
-<section class="home-section home-section-alt">
-    <div class="home-container">
-        <div class="home-section-header">
-            <span class="home-topper">✈ Curated Collections</span>
-            <h2 class="home-section-title">Featured Travel Packages</h2>
-            <p class="home-section-text">Explore our handpicked travel packages combining flights, accommodation, and extras all in one booking.</p>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
-            <?php foreach ($packages as $package): ?>
-                <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.25s, box-shadow 0.25s; display: flex; flex-direction: column;">
-                    <!-- Package Image -->
-                    <div style="height: 200px; overflow: hidden; position: relative;">
-                        <?php if (!empty($package->image_path)): ?>
-                            <img src="<?= $this->Url->build('/' . h($package->image_path)) ?>"
-                                 alt="<?= h($package->name) ?>"
-                                 style="width: 100%; height: 100%; object-fit: cover;">
-                        <?php else: ?>
-                            <div style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    display: flex; align-items: center; justify-content: center;
-                    color: white; font-size: 3rem;">
-                                ✈
-                            </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Package Content -->
-                    <div style="padding: 1.5rem; flex: 1; display: flex; flex-direction: column;">
-                        <h3 style="margin: 0 0 0.5rem; color: #0B1F3B; font-size: 1.2rem; font-weight: 700;"><?= h($package->name) ?></h3>
-
-                        <p style="color: #6b7280; font-size: 0.95rem; margin: 0 0 1rem; flex-grow: 1; line-height: 1.5;">
-                            <?= h(mb_strimwidth($package->description ?: '', 0, 100, '...')) ?>
-                        </p>
-
-                        <!-- Package Highlights -->
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1rem 0; padding: 1rem 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; font-size: 0.85rem;">
-                            <div style="text-align: center;">
-                                <div style="color: #667eea; font-weight: 700;"><?= count($package->package_flights ?? []) ?></div>
-                                <div style="color: #9ca3af;">Flight<?= (count($package->package_flights ?? []) !== 1) ? 's' : '' ?></div>
-                            </div>
-                            <div style="text-align: center; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;">
-                                <div style="color: #667eea; font-weight: 700;"><?= count($package->package_hotels ?? []) ?></div>
-                                <div style="color: #9ca3af;">Hotel<?= (count($package->package_hotels ?? []) !== 1) ? 's' : '' ?></div>
-                            </div>
-                            <div style="text-align: center;">
-                                <div style="color: #667eea; font-weight: 700;"><?= count($package->package_items ?? []) ?></div>
-                                <div style="color: #9ca3af;">Extra<?= (count($package->package_items ?? []) !== 1) ? 's' : '' ?></div>
-                            </div>
-                        </div>
-
-                        <!-- Price and CTA -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                            <div>
-                                <div style="color: #9ca3af; font-size: 0.85rem;">Starting from</div>
-                                <div style="color: #0B1F3B; font-weight: 700; font-size: 1.3rem;">$<?= $this->Number->format($package->base_price, ['places' => 2]) ?></div>
-                            </div>
-                            <?= $this->Html->link(
-                                'View',
-                                ['controller' => 'Packages', 'action' => 'view', $package->id],
-                                ['style' => 'background: #667eea; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: background 0.25s;']
-                            ) ?>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-
-        <div style="text-align: center; margin-top: 2.5rem;">
-            <?= $this->Html->link(
-                'View All Packages →',
-                ['controller' => 'Packages', 'action' => 'gallery'],
-                ['style' => 'display: inline-block; background: white; color: #0B1F3B; border: 2px solid #667eea; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s;']
-            ) ?>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
-
-
 <!-- How It Works -->
 <section class="home-section">
     <div class="home-container">
@@ -339,8 +238,8 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
             </div>
             <div class="hiw-step">
                 <div class="hiw-number">2</div>
-                <h3>Make Payment</h3>
-                <p>Found something that looks right? Make a booking and one of our travel specialists will get back to you promptly.</p>
+                <h3>Submit an Enquiry</h3>
+                <p>Found something that looks right? Submit an enquiry and one of our travel specialists will get back to you promptly to confirm details and pricing.</p>
             </div>
             <div class="hiw-step">
                 <div class="hiw-number">3</div>
@@ -422,6 +321,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     </div>
 </section>
 
+
 <!-- CTA -->
 <section class="home-section home-cta-section">
     <div class="home-container home-cta-inner">
@@ -439,253 +339,196 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
 
 
 <style>
-/*  Shared section scaffolding ─ */
-.home-section {
-    padding: 4rem 0;
-    width: 100%;
-}
-
-.home-section-alt {
-    background: transparent;
-    width: 100%;
-    padding: 4rem 0;
-}
-
-.home-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 2rem;
-    width: 100%;
-}
-
-.home-section-header {
-    text-align: center;
-    margin-bottom: 3rem;
-}
-
-.home-topper {
-    display: inline-block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--color-navy-mid);
-    margin-bottom: 0.75rem;
-}
-
-.home-section-title {
-    font-size: 1.9rem;
-    font-weight: 700;
-    color: var(--color-navy);
-    margin: 0 0 1rem;
-}
-
-.home-section-text {
-    font-size: 1.05rem;
-    color: var(--color-muted);
-    max-width: 620px;
-    margin: 0 auto;
-    line-height: 1.7;
-}
-
-/*  How It Works ─ */
-.how-it-works-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 2rem;
-}
-
-.hiw-step {
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 2rem 1.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    box-shadow: var(--shadow-card);
-}
-
-.hiw-number {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--color-navy-light);
-    color: var(--color-navy);
-    font-size: 1.25rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.hiw-step h3 {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--color-navy);
-    margin: 0;
-}
-
-.hiw-step p {
-    font-size: 0.95rem;
-    color: var(--color-muted);
-    margin: 0;
-    line-height: 1.65;
-}
-
-/*  Why Choose Us  */
-.why-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-    gap: 1.5rem;
-}
-
-.why-card {
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 2rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    box-shadow: var(--shadow-card);
-    transition: transform 0.25s, box-shadow 0.25s;
-}
-
-.why-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-lg);
-}
-
-.why-icon {
-    color: var(--color-navy-mid);
-}
-
-.why-card h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-navy);
-    margin: 0;
-}
-
-.why-card p {
-    font-size: 0.93rem;
-    color: var(--color-muted);
-    margin: 0;
-    line-height: 1.65;
-}
-
-/*  CTA  */
-.home-cta-section {
-    background: linear-gradient(135deg, var(--color-navy-light) 0%, var(--color-surface) 100%);
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    padding-left: calc(50vw - 50%);
-    padding-right: calc(50vw - 50%);
-    margin-bottom: 0;
-}
-
-.home-cta-inner {
-    text-align: center;
-}
-
-.home-cta-inner h2 {
-    font-size: 1.9rem;
-    font-weight: 700;
-    color: var(--color-navy);
-    margin: 0 0 1rem;
-}
-
-.home-cta-inner p {
-    font-size: 1.05rem;
-    color: var(--color-muted);
-    max-width: 580px;
-    margin: 0 auto 2rem;
-    line-height: 1.7;
-}
-
-.home-cta-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: center;
-}
-
-.home-cta-buttons a {
-    padding: 12px 28px;
-    font-size: 1rem;
-}
-
-/* Hero background image */
-#hero-2274 {
-    position: relative;
-    overflow: hidden;
-    min-height: clamp(42rem, 88vh, 56rem);
-}
-
-#hero-2274 .cs-hero-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-}
-
-#hero-2274 .cs-hero-background img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-#hero-2274 .hero-search-overlay {
-    position: relative;
-    z-index: 1;
-}
-
-@media (max-width: 991px) {
-    #hero-2274 {
-        min-height: 100vh;
-    }
-
-    #hero-2274 .hero-search-overlay {
-        background: transparent;
-        padding: 7rem 1rem 3rem;
-        width: 100%;
-    }
-    #hero-2274 .hero-title {
-        color: white !important;
-        font-size: 2rem !important;
-    }
-
-    #hero-2274 .hero-subtitle {
-        color: rgba(255,255,255,0.85) !important;
-        font-size: 1rem !important;
-    }
-}
-/*  Responsive ─ */
-@media (max-width: 768px) {
+    /* ── Shared section scaffolding ─────────────────────────────────── */
     .home-section {
-        padding: 3rem 1rem;
+        padding: 4rem 1rem;
+    }
+
+    .home-section-alt {
+        background: var(--color-surface);
+    }
+
+    .home-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .home-section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .home-topper {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--color-navy-mid);
+        margin-bottom: 0.75rem;
     }
 
     .home-section-title {
-        font-size: 1.5rem;
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--color-navy);
+        margin: 0 0 1rem;
     }
 
-    .how-it-works-grid,
+    .home-section-text {
+        font-size: 1.05rem;
+        color: var(--color-muted);
+        max-width: 620px;
+        margin: 0 auto;
+        line-height: 1.7;
+    }
+
+    /* ── How It Works ───────────────────────────────────────────────── */
+    .how-it-works-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 2rem;
+    }
+
+    .hiw-step {
+        background: var(--color-white);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        padding: 2rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        box-shadow: var(--shadow-card);
+    }
+
+    .hiw-number {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--color-navy-light);
+        color: var(--color-navy);
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .hiw-step h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--color-navy);
+        margin: 0;
+    }
+
+    .hiw-step p {
+        font-size: 0.95rem;
+        color: var(--color-muted);
+        margin: 0;
+        line-height: 1.65;
+    }
+
+    /* ── Why Choose Us ──────────────────────────────────────────────── */
     .why-grid {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .why-card {
+        background: var(--color-white);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        box-shadow: var(--shadow-card);
+        transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .why-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card-lg);
+    }
+
+    .why-icon {
+        color: var(--color-navy-mid);
+    }
+
+    .why-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--color-navy);
+        margin: 0;
+    }
+
+    .why-card p {
+        font-size: 0.93rem;
+        color: var(--color-muted);
+        margin: 0;
+        line-height: 1.65;
+    }
+
+    /* ── CTA ────────────────────────────────────────────────────────── */
+    .home-cta-section {
+        background: linear-gradient(135deg, var(--color-navy-light) 0%, var(--color-surface) 100%);
+    }
+
+    .home-cta-inner {
+        text-align: center;
+    }
+
+    .home-cta-inner h2 {
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--color-navy);
+        margin: 0 0 1rem;
+    }
+
+    .home-cta-inner p {
+        font-size: 1.05rem;
+        color: var(--color-muted);
+        max-width: 580px;
+        margin: 0 auto 2rem;
+        line-height: 1.7;
     }
 
     .home-cta-buttons {
-        flex-direction: column;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
     }
 
     .home-cta-buttons a {
-        width: 100%;
-        text-align: center;
+        padding: 12px 28px;
+        font-size: 1rem;
     }
-}
+
+    /* ── Responsive ─────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+        .home-section {
+            padding: 3rem 1rem;
+        }
+
+        .home-section-title {
+            font-size: 1.5rem;
+        }
+
+        .how-it-works-grid,
+        .why-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .home-cta-buttons {
+            flex-direction: column;
+        }
+
+        .home-cta-buttons a {
+            width: 100%;
+            text-align: center;
+        }
+    }
 </style>
