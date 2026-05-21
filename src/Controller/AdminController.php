@@ -41,8 +41,11 @@ class AdminController extends AppController
             // Handle logo upload
             $logoFile = $this->request->getUploadedFile('logo_file');
             if ($logoFile && $logoFile->getError() === UPLOAD_ERR_OK) {
-                $ext = pathinfo($logoFile->getClientFilename(), PATHINFO_EXTENSION);
-                $uploadPath = WWW_ROOT . 'img' . DS . 'logo.' . $ext;
+                $uploadPath = WWW_ROOT . 'img' . DS . 'logo.png';
+                // Delete old logo first
+                if (file_exists($uploadPath)) {
+                    unlink($uploadPath);
+                }
                 $logoFile->moveTo($uploadPath);
             }
 

@@ -16,6 +16,7 @@
  */
 ?>
 
+<?php $this->start('hero'); ?>
 <section id="hero-flights" class="position-relative overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; min-height: clamp(42rem, 88vh, 56rem);">
     <div id="flight-search" class="hero-search-overlay">
         <div class="container">
@@ -200,8 +201,9 @@
         </div>
     </div>
 </section>
+<?php $this->end(); ?>
 
-<section class="section-benefits">
+<section class="section-benefits" style="width: 100%; padding: 3rem 0;">
     <div class="container">
         <div class="benefits-grid">
             <div class="benefit-card">
@@ -222,3 +224,59 @@
         </div>
     </div>
 </section>
+
+<style>
+    .section-benefits {
+        width: 100%;
+        padding: 3rem 0;
+        background: transparent;
+    }
+
+    .benefits-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+    }
+
+    .benefit-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    /* Mobile fixes */
+    @media (max-width: 768px) {
+        #hero-flights,
+        #hero-hotels {
+            min-height: auto !important;
+            padding: 6rem 0 3rem;
+        }
+
+        .hero-search-overlay {
+            position: relative !important;
+            padding: 0;
+        }
+
+        .hero-title {
+            font-size: 1.8rem !important;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem !important;
+        }
+
+        .hero-card {
+            margin-top: 1.5rem;
+        }
+
+        .benefits-grid {
+            grid-template-columns: 1fr;
+            padding: 0 1rem;
+        }
+    }
+</style>
