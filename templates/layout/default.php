@@ -41,11 +41,11 @@
 <body>
     <?= $this->element('navigation') ?>
 
-    <main class="main">
+    <main class="main" style="margin-bottom: 0; padding-bottom: 0;">
 
         <?= $this->fetch('hero') ?>
 
-        <div class="page-content container">
+        <div class="page-content" style="padding-bottom: 0;">
             <?= $this->Flash->render() ?>
             <?= $this->fetch('content') ?>
         </div>

@@ -17,6 +17,8 @@ class AirportsController extends AppController
      */
     public function index()
     {
+        $this->requireAdmin();
+
         $query = $this->Airports->find()
             ->contain(['Countries']);
         $airports = $this->paginate($query);
@@ -33,6 +35,8 @@ class AirportsController extends AppController
      */
     public function view($id = null)
     {
+        $this->requireAdmin();
+
         $airport = $this->Airports->get($id, contain: ['Countries']);
         $this->set(compact('airport'));
     }
@@ -44,6 +48,8 @@ class AirportsController extends AppController
      */
     public function add()
     {
+        $this->requireAdmin();
+
         $airport = $this->Airports->newEmptyEntity();
         if ($this->request->is('post')) {
             $airport = $this->Airports->patchEntity($airport, $this->request->getData());
@@ -67,6 +73,8 @@ class AirportsController extends AppController
      */
     public function edit($id = null)
     {
+        $this->requireAdmin();
+
         $airport = $this->Airports->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $airport = $this->Airports->patchEntity($airport, $this->request->getData());
@@ -90,6 +98,8 @@ class AirportsController extends AppController
      */
     public function delete($id = null)
     {
+        $this->requireAdmin();
+        
         $this->request->allowMethod(['post', 'delete']);
         $airport = $this->Airports->get($id);
         if ($this->Airports->delete($airport)) {

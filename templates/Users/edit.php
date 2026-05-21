@@ -116,15 +116,16 @@
 
         <div class="form-actions" style="justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
             <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                <?= $this->Form->button('Save Changes', ['class' => 'button']) ?>
+                <?php if ($user->roles !== 'admin'): ?>
+                    <?= $this->Form->postLink('Delete User', ['action' => 'delete', $user->id], [
+                        'confirm' => __('Are you sure you want to delete user #{0}?', $user->id),
+                        'class' => 'button button-outline',
+                        'style' => 'color: #dc2626 !important; border-color: #dc2626 !important; background-color: #fef2f2 !important;'
+                    ]) ?>
+                <?php endif; ?>
                 <?= $this->Html->link('Cancel', ['action' => 'index'], ['class' => 'button button-outline']) ?>
             </div>
-
-            <?= $this->Form->postLink('Delete User', ['action' => 'delete', $user->id], [
-                'confirm' => __('Are you sure you want to delete user #{0}?', $user->id),
-                'class' => 'button',
-                'style' => 'background-color: #dc2626;'
-            ]) ?>
+            <?= $this->Form->button('Save Changes', ['class' => 'button']) ?>
         </div>
 
         <?= $this->Form->end() ?>

@@ -23,6 +23,17 @@ class PackagesController extends AppController
     public function index()
     {
         $query = $this->Packages->find();
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query = $query->where([
+                'OR' => [
+                    'Packages.name LIKE' => '%' . $search . '%',
+                    'Packages.description LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
         $packages = $this->paginate($query);
         $this->set(compact('packages'));
     }

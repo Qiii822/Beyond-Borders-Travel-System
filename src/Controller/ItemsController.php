@@ -17,6 +17,8 @@ class ItemsController extends AppController
      */
     public function index()
     {
+        $this->requireAdmin();
+
         $query = $this->Items->find();
         $items = $this->paginate($query);
 
@@ -43,6 +45,8 @@ class ItemsController extends AppController
      */
     public function add()
     {
+        $this->requireAdmin();
+
         $item = $this->Items->newEmptyEntity();
         if ($this->request->is('post')) {
             $item = $this->Items->patchEntity($item, $this->request->getData());
@@ -65,6 +69,8 @@ class ItemsController extends AppController
      */
     public function edit($id = null)
     {
+        $this->requireAdmin();
+
         $item = $this->Items->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $item = $this->Items->patchEntity($item, $this->request->getData());
@@ -87,6 +93,8 @@ class ItemsController extends AppController
      */
     public function delete($id = null)
     {
+        $this->requireAdmin();
+        
         $this->request->allowMethod(['post', 'delete']);
         $item = $this->Items->get($id);
         if ($this->Items->delete($item)) {

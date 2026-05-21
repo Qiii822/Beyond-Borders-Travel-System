@@ -17,14 +17,17 @@
 
     <div style="margin-bottom: 1rem; max-width: 360px;">
         <?= $this->Form->create(null, ['type' => 'get', 'url' => ['action' => 'index']]) ?>
-        <?= $this->Form->control('search', [
-            'label' => false,
-            'placeholder' => '🔍  Search by name, email, or status...',
-            'value' => $this->request->getQuery('search'),
-            'class' => 'form-control',
-        ]) ?>
-        <?= $this->Form->end() ?>
-    </div>
+    <?= $this->Form->control('search', [
+        'label' => false,
+        'placeholder' => '🔍  Search by name, email, or status...',
+        'value' => $this->request->getQuery('search'),
+        'class' => 'form-control',
+    ]) ?>
+    <?= $this->Form->end() ?>
+    <?php if ($this->request->getQuery('search')): ?>
+        <?= $this->Html->link('✕ Clear', ['action' => 'index'], ['class' => 'btn-action btn-action-view', 'style' => 'margin-top: 0.5rem; display: inline-block;']) ?>
+    <?php endif; ?>
+</div>
 
     <div class="admin-table-card">
         <div class="table-responsive">

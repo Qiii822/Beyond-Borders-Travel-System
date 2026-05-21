@@ -1019,6 +1019,36 @@
     text-decoration: underline;
 }
 
+#hero-home {
+    position: relative;
+    overflow: hidden;
+    min-height: clamp(42rem, 88vh, 56rem);
+    background-image: url('https://cdn.wallpapersafari.com/82/94/XOIWzN.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+#hero-home::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.92) 100%);
+    z-index: 0;
+}
+
+#hero-home .hero-search-overlay {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 75rem;
+    min-height: clamp(42rem, 88vh, 56rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
 /* =========================
    HERO BLUE OVERLAY
 ========================= */

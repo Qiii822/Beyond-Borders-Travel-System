@@ -34,7 +34,7 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
                 <!-- Left: hero text -->
                 <div class="col-lg-5 mb-4 mb-lg-0">
                     <h1 class="hero-title"><?= h($heroTitle) ?></h1>
-                    <p class="hero-subtitle"><?= h($heroSubtitle) ?></p>f
+                    <p class="hero-subtitle"><?= h($heroSubtitle) ?></p>
                 </div>
 
                 <!-- Right: search card -->
@@ -441,16 +441,21 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
 <style>
 /*  Shared section scaffolding ─ */
 .home-section {
-    padding: 4rem 1rem;
+    padding: 4rem 0;
+    width: 100%;
 }
 
 .home-section-alt {
-    background: var(--color-surface);
+    background: transparent;
+    width: 100%;
+    padding: 4rem 0;
 }
 
 .home-container {
-    max-width: 1000px;
+    max-width: 1200px;
     margin: 0 auto;
+    padding: 0 2rem;
+    width: 100%;
 }
 
 .home-section-header {
@@ -574,6 +579,11 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
 /*  CTA  */
 .home-cta-section {
     background: linear-gradient(135deg, var(--color-navy-light) 0%, var(--color-surface) 100%);
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    padding-left: calc(50vw - 50%);
+    padding-right: calc(50vw - 50%);
+    margin-bottom: 0;
 }
 
 .home-cta-inner {
@@ -607,6 +617,75 @@ $heroSubtitle = $heroSubtitleBlock->value ?? 'Discover premium flights and curat
     font-size: 1rem;
 }
 
+/* Hero background image */
+#hero-2274 {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+#hero-2274 .cs-hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+#hero-2274 .cs-hero-background img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+
+#hero-2274 .hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+
+#hero-2274 .hero-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.6;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+    max-width: 420px;
+}
+
+#hero-2274 .card.custom-bg {
+    background: rgba(255,255,255,0.97) !important;
+    border-radius: 16px !important;
+    border: none !important;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18) !important;
+}
+
+@media (max-width: 991px) {
+    #hero-2274 {
+        min-height: 100vh;
+        align-items: flex-start;
+    }
+
+    #hero-2274 .hero-search-overlay {
+        padding: 7rem 1rem 3rem;
+    }
+
+    #hero-2274 .hero-title {
+        font-size: 2.5rem !important;
+    }
+
+    #hero-2274 .hero-subtitle {
+        font-size: 1rem !important;
+        max-width: 100%;
+    }
+}
 /*  Responsive ─ */
 @media (max-width: 768px) {
     .home-section {

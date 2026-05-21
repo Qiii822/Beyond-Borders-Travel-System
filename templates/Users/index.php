@@ -21,11 +21,14 @@
         <?= $this->Form->create(null, ['type' => 'get', 'url' => ['action' => 'index']]) ?>
         <?= $this->Form->control('search', [
             'label' => false,
-            'placeholder' => '🔍  Search by email or role...',
+            'placeholder' => '🔍  Search by email...',
             'value' => $this->request->getQuery('search'),
             'class' => 'form-control',
         ]) ?>
         <?= $this->Form->end() ?>
+        <?php if ($this->request->getQuery('search')): ?>
+            <?= $this->Html->link('✕ Clear', ['action' => 'index'], ['class' => 'btn-action btn-action-view', 'style' => 'margin-top: 0.5rem; display: inline-block;']) ?>
+        <?php endif; ?>
     </div>
 
     <div class="admin-table-card">
@@ -56,11 +59,15 @@
                         <td style="text-align: right;">
                             <?= $this->Html->link('View', ['action' => 'view', $user->id], ['class' => 'btn-action btn-action-view']) ?>
                             <?= $this->Html->link('Edit', ['action' => 'edit', $user->id], ['class' => 'btn-action btn-action-success']) ?>
-                            <?= $this->Form->postLink('Delete', ['action' => 'delete', $user->id], [
-                                'method' => 'delete',
-                                'confirm' => __('Are you sure you want to delete # {0}?', $user->id),
-                                'class' => 'btn-action btn-action-danger',
-                            ]) ?>
+                            <?php if ($user->roles !== 'admin'): ?>
+                                <?= $this->Form->postLink('Delete', ['action' => 'delete', $user->id], [
+                                    'method' => 'delete',
+                                    'confirm' => __('Are you sure you want to delete user {0}?', $user->email),
+                                    'class' => 'btn-action btn-action-danger',
+                                ]) ?>
+                            <?php else: ?>
+                                <span class="btn-action" style="opacity:0.4; cursor:not-allowed;">Delete</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

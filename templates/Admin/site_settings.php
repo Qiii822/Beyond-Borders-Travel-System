@@ -29,7 +29,7 @@
 
         <div style="margin-bottom: 1.5rem;">
             <label style="font-weight: 600; color: #0B1F3B; display: block; margin-bottom: 0.5rem;">Logo Image</label>
-            <img src="/img/logo.png" style="height: 40px; margin-bottom: 0.5rem; display: block;" alt="Current logo">
+            <img src="/img/logo.png?<?= time() ?>" style="height: 40px; margin-bottom: 0.5rem; display: block;" alt="Current logo">
             <input type="file" name="logo_file" accept="image/*" class="form-control">
             <small style="color: #6b7280;">Upload a new logo (PNG, JPG, SVG). This will replace the current logo.</small>
         </div>
