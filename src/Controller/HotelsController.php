@@ -81,7 +81,20 @@ class HotelsController extends AppController
                 } elseif ($outDate <= $inDate) {
                     $invalidMessage = 'Check-out date must be after the check-in date.';
                 } else {
-                    return $this->redirect(['action' => 'results'] + ['?' => $q]);
+                    // Store validated search criteria in session
+                    $searchCriteria = [
+                        'country_id' => $countryId,
+                        'city' => $city,
+                        'check_in' => $checkIn,
+                        'check_out' => $checkOut,
+                        'guests' => $guests,
+                        'min_star' => $minStar,
+                        'max_price' => $maxPrice,
+                    ];
+
+                    $this->request->getSession()->write('HotelSearch', $searchCriteria);
+
+                    return $this->redirect(['action' => 'results']);
                 }
             }
         }
@@ -106,37 +119,64 @@ class HotelsController extends AppController
      */
     public function results()
     {
+        // Check session for search criteria (from search or rebook)
+        $searchCriteria = $this->request->getSession()->read('HotelSearch');
+        
+        $countryId = $searchCriteria['country_id'] ?? $this->request->getQuery('country_id');
+        $city = $searchCriteria['city'] ?? $this->request->getQuery('city');
+        $checkIn = $searchCriteria['check_in'] ?? $this->request->getQuery('check_in');
+        $checkOut = $searchCriteria['check_out'] ?? $this->request->getQuery('check_out');
+        $minStar = $searchCriteria['min_star'] ?? $this->request->getQuery('min_star');
+        $maxPrice = $searchCriteria['max_price'] ?? $this->request->getQuery('max_price');
+        $guests = $searchCriteria['guests'] ?? $this->request->getQuery('guests', 1);
+
+        // Validate dates are not in the past
+        $today = new \DateTimeImmutable('today');
+        $checkInDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkIn);
+        if (!$checkInDate || $checkInDate < $today) {
+            $this->Flash->error('Check-in date cannot be in the past. Please start a new search.');
+            $this->request->getSession()->delete('HotelSearch');
+            return $this->redirect(['action' => 'search']);
+        }
+
+        if (!empty($checkOut)) {
+            $checkOutDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkOut);
+            if (!$checkOutDate || $checkOutDate < $today) {
+                $this->Flash->error('Check-out date cannot be in the past. Please start a new search.');
+                $this->request->getSession()->delete('HotelSearch');
+                return $this->redirect(['action' => 'search']);
+            }
+        }
+
         $query = $this->Hotels->find()
             ->contain(['Countries']);
 
-        if (!empty($this->request->getQuery('country_id'))) {
-            $query->where(['Hotels.country_id' => $this->request->getQuery('country_id')]);
+        if (!empty($countryId)) {
+            $query->where(['Hotels.country_id' => $countryId]);
         }
 
-        if (!empty($this->request->getQuery('city'))) {
+        if (!empty($city)) {
             $query->where([
-                'Hotels.city LIKE' => '%' . $this->request->getQuery('city') . '%'
+                'Hotels.city LIKE' => '%' . $city . '%'
             ]);
         }
 
-        if (!empty($this->request->getQuery('check_in')) && !empty($this->request->getQuery('check_out'))) {
-            $checkIn = $this->request->getQuery('check_in');
-            $checkOut = $this->request->getQuery('check_out');
+        if (!empty($checkIn) && !empty($checkOut)) {
             $this->set(compact('checkIn', 'checkOut'));
         }
 
-        if (!empty($this->request->getQuery('min_star'))) {
-            $query->where(['Hotels.star_rating >=' => $this->request->getQuery('min_star')]);
+        if (!empty($minStar)) {
+            $query->where(['Hotels.star_rating >=' => $minStar]);
         }
 
-        if (!empty($this->request->getQuery('max_price'))) {
-            $query->where(['Hotels.price_per_night <=' => $this->request->getQuery('max_price')]);
+        if (!empty($maxPrice)) {
+            $query->where(['Hotels.price_per_night <=' => $maxPrice]);
         }
 
         $query->orderBy(['Hotels.star_rating' => 'DESC', 'Hotels.price_per_night' => 'ASC']);
 
         $hotels = $this->paginate($query);
-        $this->set(compact('hotels'));
+        $this->set(compact('hotels', 'guests'));
     }
 
     /**
@@ -153,6 +193,22 @@ class HotelsController extends AppController
         $checkIn  = $this->request->getQuery('check_in');
         $checkOut = $this->request->getQuery('check_out');
         $guests   = $this->request->getQuery('guests') ?: 1;
+
+        // Validate dates are not in the past
+        $today = new \DateTimeImmutable('today');
+        $checkInDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkIn);
+        if (!$checkInDate || $checkInDate < $today) {
+            $this->Flash->error('Check-in date cannot be in the past.');
+            return $this->redirect(['action' => 'search']);
+        }
+
+        if (!empty($checkOut)) {
+            $checkOutDate = \DateTimeImmutable::createFromFormat('Y-m-d', $checkOut);
+            if (!$checkOutDate || $checkOutDate < $today) {
+                $this->Flash->error('Check-out date cannot be in the past.');
+                return $this->redirect(['action' => 'search']);
+            }
+        }
 
         $nights = (new \DateTime($checkIn))->diff(new \DateTime($checkOut))->days;
         $price  = $nights * (float)$hotel->price_per_night;
@@ -176,6 +232,81 @@ class HotelsController extends AppController
     public function information()
     {
         return $this->redirect(['controller' => 'Bookings', 'action' => 'information']);
+    }
+
+    /**
+     * Rebook method - Allow customers to search for alternative hotels based on existing booking
+     *
+     * @param string|null $bookingId Booking id.
+     * @return \Cake\Http\Response|null|void Redirects to results
+     */
+    public function rebook($bookingId = null)
+    {
+        if (!$bookingId) {
+            $this->Flash->error('Booking not found.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        $user = $this->request->getAttribute('identity');
+
+        // Get booking with hotel details
+        $booking = $this->fetchTable('Bookings')
+            ->find()
+            ->contain(['HotelBookings' => ['Hotels' => ['Countries']]])
+            ->where(['Bookings.id' => $bookingId])
+            ->first();
+
+        // Ownership guard — admins bypass
+        if (!$booking || !$user || ($user->roles !== 'admin' && $booking->user_id !== $user->id)) {
+            throw new ForbiddenException('You are not authorised to rebook this booking.');
+        }
+
+        // Get hotel booking
+        $hotelBookings = $booking->hotel_bookings;
+        if (empty($hotelBookings)) {
+            $this->Flash->error('No hotels found for this booking.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        $hotelBooking = $hotelBookings[0];
+        $hotel = $hotelBooking->hotel;
+
+        if (!$hotel) {
+            $this->Flash->error('Hotel data not found for this booking.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        // Extract data from original booking
+        $countryId = $hotel->country_id;
+        $city = $hotel->city;
+        
+        // Calculate duration of original stay
+        $originalCheckIn = $hotelBooking->check_in_date;
+        $originalCheckOut = $hotelBooking->check_out_date;
+        $nights = $originalCheckOut->diff($originalCheckIn)->days;
+        
+        // Start from today
+        $today = new \DateTimeImmutable('today');
+        $checkIn = $today->format('Y-m-d');
+        $checkOut = $today->modify("+{$nights} days")->format('Y-m-d');
+        $guests = $hotelBooking->guests ?? '1';
+        $minStar = '';
+        $maxPrice = '';
+
+        // Build search criteria
+        $searchCriteria = [
+            'country_id' => $countryId,
+            'city' => $city,
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
+            'guests' => $guests,
+            'min_star' => $minStar,
+            'max_price' => $maxPrice,
+        ];
+
+        $this->request->getSession()->write('HotelSearch', $searchCriteria);
+
+        return $this->redirect(['controller' => 'Hotels', 'action' => 'results']);
     }
 
     /**

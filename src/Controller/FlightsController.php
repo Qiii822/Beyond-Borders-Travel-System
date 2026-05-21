@@ -237,6 +237,24 @@ class FlightsController extends AppController
         $passengers = $searchCriteria['passengers'];
         $trip_type = $searchCriteria['trip_type'];
 
+        // Validate dates are not in the past
+        $today = new \DateTimeImmutable('today');
+        $departDate = \DateTimeImmutable::createFromFormat('Y-m-d', $departure_date);
+        if (!$departDate || $departDate < $today) {
+            $this->Flash->error('Departure date cannot be in the past. Please start a new search.');
+            $this->request->getSession()->delete('FlightSearch');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+        }
+
+        if ($trip_type === 'return' && !empty($return_date)) {
+            $returnDateObj = \DateTimeImmutable::createFromFormat('Y-m-d', $return_date);
+            if (!$returnDateObj || $returnDateObj < $today) {
+                $this->Flash->error('Return date cannot be in the past. Please start a new search.');
+                $this->request->getSession()->delete('FlightSearch');
+                return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+            }
+        }
+
         // Get step and selections from URL (these can be manipulated but we'll validate them)
         $query = $this->request->getQuery();
         $selectedOutboundId = $query['selected_outbound'] ?? null;
@@ -491,23 +509,37 @@ class FlightsController extends AppController
                 if (!$fromAirport || !$toAirport) {
                     $invalidMessage = 'Invalid departure or arrival airport selection. Please choose an airport from the suggestions.';
                 } else {
-                    // Store validated search criteria in session for security
-                    $searchCriteria = [
-                        'from'        => $from,
-                        'to'          => $to,
-                        'from_code'   => $fromCode,
-                        'to_code'     => $toCode,
-                        'depart'      => $depart,
-                        'return-date' => $return_date,
-                        'airline_id'  => $airline_id,
-                        'seat_type'   => $seat_type,
-                        'passengers'  => $passengers,
-                        'max_price'   => $max_price,
-                        'trip_type'   => $trip_type,
-                    ];
+                    // Validate departure date is not in the past
+                    $today = new \DateTimeImmutable('today');
+                    $departDate = \DateTimeImmutable::createFromFormat('Y-m-d', $depart);
+                    if ($departDate < $today) {
+                        $invalidMessage = 'Departure date cannot be in the past.';
+                    } elseif ($trip_type === 'return' && !empty($return_date)) {
+                        $returnDateObj = \DateTimeImmutable::createFromFormat('Y-m-d', $return_date);
+                        if ($returnDateObj < $today) {
+                            $invalidMessage = 'Return date cannot be in the past.';
+                        }
+                    }
 
-                    $this->request->getSession()->write('FlightSearch', $searchCriteria);
-                    return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
+                    if (empty($invalidMessage)) {
+                        // Store validated search criteria in session for security
+                        $searchCriteria = [
+                            'from'        => $from,
+                            'to'          => $to,
+                            'from_code'   => $fromCode,
+                            'to_code'     => $toCode,
+                            'depart'      => $depart,
+                            'return-date' => $return_date,
+                            'airline_id'  => $airline_id,
+                            'seat_type'   => $seat_type,
+                            'passengers'  => $passengers,
+                            'max_price'   => $max_price,
+                            'trip_type'   => $trip_type,
+                        ];
+
+                        $this->request->getSession()->write('FlightSearch', $searchCriteria);
+                        return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
+                    }
                 }
             }
 
@@ -557,6 +589,27 @@ class FlightsController extends AppController
         if (!$searchCriteria) {
             $this->Flash->error('Search criteria not found. Please start a new search.');
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+        }
+
+        // Validate dates are not in the past
+        $today = new \DateTimeImmutable('today');
+        $departure_date = $searchCriteria['depart'];
+        $return_date = $searchCriteria['return-date'];
+        
+        $departDate = \DateTimeImmutable::createFromFormat('Y-m-d', $departure_date);
+        if (!$departDate || $departDate < $today) {
+            $this->Flash->error('Departure date is in the past. Please start a new search.');
+            $this->request->getSession()->delete('FlightSearch');
+            return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+        }
+
+        if (!empty($return_date)) {
+            $returnDateObj = \DateTimeImmutable::createFromFormat('Y-m-d', $return_date);
+            if (!$returnDateObj || $returnDateObj < $today) {
+                $this->Flash->error('Return date is in the past. Please start a new search.');
+                $this->request->getSession()->delete('FlightSearch');
+                return $this->redirect(['controller' => 'Flights', 'action' => 'search']);
+            }
         }
 
         // Get selected flights from URL parameters (these will be validated)
@@ -698,6 +751,97 @@ class FlightsController extends AppController
         ]));
 
         return $this->response;
+    }
+
+    public function rebook($bookingId = null)
+    {
+        if (!$bookingId) {
+            $this->Flash->error('Booking not found.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        $user = $this->request->getAttribute('identity');
+
+        // Get booking with flight booking details
+        $booking = $this->fetchTable('Bookings')
+            ->find()
+            ->contain(['FlightBookings' => ['FlightBookingFlights']])
+            ->where(['Bookings.id' => $bookingId])
+            ->first();
+
+        // Ownership guard — admins bypass
+        if (!$booking || !$user || ($user->roles !== 'admin' && $booking->user_id !== $user->id)) {
+            throw new ForbiddenException('You are not authorised to rebook this booking.');
+        }
+
+        // Get flight booking
+        $flightBookings = $booking->flight_bookings;
+        if (empty($flightBookings)) {
+            $this->Flash->error('No flights found for this booking.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        $flightBooking = $flightBookings[0];
+        $flightData = !empty($flightBooking->flight_booking_flights) ? $flightBooking->flight_booking_flights[0] : null;
+
+        if (!$flightData) {
+            $this->Flash->error('Flight data not found for this booking.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        // Extract airport codes from denormalized flight data
+        $fromCode = $flightData->outbound_departure_airport;
+        $toCode = $flightData->outbound_arrival_airport;
+        
+        // Calculate duration of original trip to maintain same length
+        $originalDeparture = $flightData->outbound_departure_time;
+        $originalReturn = $flightData->return_departure_time;
+        
+        // Start from today
+        $today = new \DateTimeImmutable('today');
+        $departure_date = $today->format('Y-m-d');
+        
+        // If return flight exists, calculate duration and apply to new dates
+        if ($originalReturn) {
+            $duration = $originalDeparture->diff($originalReturn)->days;
+            $newReturnDate = $today->modify("+{$duration} days");
+            $return_date = $newReturnDate->format('Y-m-d');
+        } else {
+            $return_date = '';
+        }
+
+        // Look up airport details for labels
+        $airports = $this->fetchTable('Airports');
+        $fromAirport = $airports->find()
+            ->where(['code' => $fromCode])
+            ->first();
+        $toAirport = $airports->find()
+            ->where(['code' => $toCode])
+            ->first();
+
+        if (!$fromAirport || !$toAirport) {
+            $this->Flash->error('Airport data not found.');
+            return $this->redirect(['controller' => 'Bookings', 'action' => 'index']);
+        }
+
+        // Build search criteria
+        $searchCriteria = [
+            'from'        => $fromCode,
+            'to'          => $toCode,
+            'from_code'   => $fromCode,
+            'to_code'     => $toCode,
+            'depart'      => $departure_date,
+            'return-date' => $return_date,
+            'airline_id'  => '',
+            'seat_type'   => $flightBooking->cabin_type ?? 'ECONOMY',
+            'passengers'  => $flightBooking->number_of_passengers ?? '1',
+            'max_price'   => '',
+            'trip_type'   => $flightBooking->trip_type ?? 'oneway',
+        ];
+
+        $this->request->getSession()->write('FlightSearch', $searchCriteria);
+
+        return $this->redirect(['controller' => 'Flights', 'action' => 'results']);
     }
 
     public function information()

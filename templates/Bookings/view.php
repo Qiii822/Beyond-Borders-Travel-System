@@ -59,16 +59,21 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
     <!--  Flight Bookings  -->
     <?php foreach ($booking->flight_bookings as $flightBooking): ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
-        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
-            <span style="font-size: 1.4rem;">✈️</span>
-            <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
-                Flight Booking
-                <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
-                    <?= h(ucfirst(str_replace('-', ' ', $flightBooking->trip_type))) ?>
-                    &nbsp;·&nbsp; <?= h($flightBooking->number_of_passengers) ?> passenger<?= $flightBooking->number_of_passengers !== 1 ? 's' : '' ?>
-                    &nbsp;·&nbsp; <?= h(ucfirst($flightBooking->cabin_type)) ?>
-                </span>
-            </h2>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.4rem;">✈️</span>
+                <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
+                    Flight Booking
+                    <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
+                        <?= h(ucfirst(str_replace('-', ' ', $flightBooking->trip_type))) ?>
+                        &nbsp;·&nbsp; <?= h($flightBooking->number_of_passengers) ?> passenger<?= $flightBooking->number_of_passengers !== 1 ? 's' : '' ?>
+                        &nbsp;·&nbsp; <?= h(ucfirst($flightBooking->cabin_type)) ?>
+                    </span>
+                </h2>
+            </div>
+            <div>
+                <?= $this->Html->link('Rebook', ['controller' => 'Flights', 'action' => 'rebook', $booking->id], ['class' => 'btn btn-secondary']) ?>
+            </div>
         </div>
 
         <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
@@ -152,19 +157,24 @@ $isAdmin = $this->request->getAttribute('identity')?->roles === 'admin';
         $nights   = ($checkIn && $checkOut) ? $checkOut->diff($checkIn)->days : null;
     ?>
     <div class="admin-card" style="margin-bottom: 1.5rem;">
-        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
-            <span style="font-size: 1.4rem;">🏨</span>
-            <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
-                Hotel Booking
-                <?php if ($hotelBooking->hasValue('hotel')): ?>
-                <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
-                    <?= h($hotelBooking->hotel->name) ?>
-                    <?php if ($nights !== null): ?>
-                        &nbsp;·&nbsp; <?= $nights ?> night<?= $nights !== 1 ? 's' : '' ?>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.4rem;">🏨</span>
+                <h2 style="margin: 0; font-size: 1.15rem; color: #0B1F3B;">
+                    Hotel Booking
+                    <?php if ($hotelBooking->hasValue('hotel')): ?>
+                    <span style="font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-left: 0.5rem;">
+                        <?= h($hotelBooking->hotel->name) ?>
+                        <?php if ($nights !== null): ?>
+                            &nbsp;·&nbsp; <?= $nights ?> night<?= $nights !== 1 ? 's' : '' ?>
+                        <?php endif; ?>
+                    </span>
                     <?php endif; ?>
-                </span>
-                <?php endif; ?>
-            </h2>
+                </h2>
+            </div>
+            <div>
+                <?= $this->Html->link('Rebook', ['controller' => 'Hotels', 'action' => 'rebook', $booking->id], ['class' => 'btn btn-secondary']) ?>
+            </div>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">

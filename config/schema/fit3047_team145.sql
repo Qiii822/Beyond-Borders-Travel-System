@@ -309,6 +309,42 @@ CREATE TABLE IF NOT EXISTS `package_bookings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
+-- CakePHP Tables
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `content_blocks` (
+  `id` int(11) NOT NULL,
+  `parent` varchar(128) NOT NULL,
+  `slug` varchar(128) NOT NULL,
+  `label` varchar(255) NOT NULL,
+  `description` varchar(255) NOT NULL,
+  `type` varchar(32) NOT NULL,
+  `value` text DEFAULT NULL,
+  `previous_value` text DEFAULT NULL,
+  `modified` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+ALTER TABLE `content_blocks`
+  ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `content_blocks`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+COMMIT;
+
+CREATE TABLE IF NOT EXISTS `content_blocks_phinxlog` (
+  `version` bigint(20) NOT NULL,
+  `migration_name` varchar(100) DEFAULT NULL,
+  `start_time` timestamp NULL DEFAULT NULL,
+  `end_time` timestamp NULL DEFAULT NULL,
+  `breakpoint` tinyint(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+ALTER TABLE `content_blocks_phinxlog`
+  ADD PRIMARY KEY (`version`);
+
+ALTER TABLE `content_blocks_phinxlog`
+  ADD PRIMARY KEY (`version`);
+-- --------------------------------------------------------
 -- Indexes
 -- --------------------------------------------------------
 

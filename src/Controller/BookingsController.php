@@ -792,10 +792,26 @@ class BookingsController extends AppController
         }
 
         // Mark booking as paid (idempotent — safe to hit twice if user refreshes)
-        if ($booking->status !== 'paid') {
-            $booking->status = 'paid';
-            $this->Bookings->save($booking);
+    if ($booking->status !== 'paid') {
+        $booking->status = 'paid';
+        $this->Bookings->save($booking);
+
+        // Send confirmation email using template
+        try {
+            $mailer = new \Cake\Mailer\Mailer('default');
+            $mailer
+                ->setTo($booking->email)
+                ->setFrom(\Cake\Core\Configure::read('EnquiryMail.from'))
+                ->setSubject('Booking Confirmation #' . $booking->id)
+                ->setViewVars(['booking' => $booking])
+                ->viewBuilder()
+                    ->setTemplate('booking_confirmation')
+                    ->setLayout('default');
+            $mailer->deliver();
+        } catch (\Exception $e) {
+            \Cake\Log\Log::error('Confirmation email failed: ' . $e->getMessage());
         }
+    }
 
         $this->Flash->success('Payment successful! Your booking is confirmed.');
         $this->set(compact('booking'));
