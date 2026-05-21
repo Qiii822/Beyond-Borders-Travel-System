@@ -201,8 +201,9 @@ class PaymentComponent extends Component
     /**
      * Creates a Stripe Checkout session for a package booking.
      *
-     * Fetches package details, builds line items for flights, hotels, and extras,
-     * then delegates to createCheckoutSession().
+     * Uses the package base_price directly as the amount to charge.
+     * Includes a summary of included flights in the product description.
+     * The base_price should be set by the admin to the desired package deal price.
      *
      * @param int         $bookingId     The saved Booking ID (unified booking).
      * @param array       $packageData   Package data including base_price.
@@ -217,94 +218,62 @@ class PaymentComponent extends Component
         ?string $customerEmail
     ): ?string {
         $packagesTable = $this->getController()->fetchTable('Packages');
-        $packageId     = $packageData['id'];
+        $packageId = $packageData['id'];
+        $baseCents = (int)round((float)$packageData['base_price'] * 100);
 
+        // Fetch full package data to get flight/hotel/item details for the summary
         $package = $packagesTable->get($packageId, [
             'contain' => [
-                'PackageFlights' => ['Flights' => ['Airlines', 'DepartureAirports', 'ArrivalAirports']],
+                'PackageFlights' => ['Flights' => ['DepartureAirports', 'ArrivalAirports']],
                 'PackageHotels'  => ['Hotels'],
                 'PackageItems'   => ['Items'],
             ],
         ]);
 
-        $lineItems = [];
+        // Build a descriptive product name with summary of what's included
+        $description = 'Package: ' . $packageData['name'];
+        $includedItems = [];
 
-        // Add flights to line items
         if (!empty($package->package_flights)) {
+            $flightCount = count($package->package_flights);
+            $includedItems[] = $flightCount . ' flight' . ($flightCount === 1 ? '' : 's');
+            
+            // Add flight details to description
             foreach ($package->package_flights as $pf) {
-                if ($pf->flight) {
-                    $lineItems[] = $this->_flightLineItem(
-                        'Package Flight',
-                        $pf->flight,
-                        $passengers,
-                        'Economy'
+                if ($pf->flight && $pf->flight->departure_airport && $pf->flight->arrival_airport) {
+                    $includedItems[] = sprintf(
+                        '%s (%s) → %s (%s)',
+                        $pf->flight->departure_airport->code,
+                        $pf->flight->departure_airport->name,
+                        $pf->flight->arrival_airport->code,
+                        $pf->flight->arrival_airport->name
                     );
                 }
             }
         }
 
-        // Add hotel to line items
         if (!empty($package->package_hotels)) {
-            foreach ($package->package_hotels as $ph) {
-                if ($ph->hotel) {
-                    $nightsCents = (int)round((float)($ph->hotel->price_per_night ?? 0) * 100);
-                    $hotelCents  = $nightsCents * ($ph->nights ?? 1);
-
-                    $lineItems[] = [
-                        'price_data' => [
-                            'currency'     => 'aud',
-                            'product_data' => [
-                                'name' => sprintf(
-                                    'Package Hotel: %s — %d night%s',
-                                    $ph->hotel->name,
-                                    $ph->nights ?? 1,
-                                    ($ph->nights ?? 1) === 1 ? '' : 's'
-                                ),
-                            ],
-                            'unit_amount' => $hotelCents,
-                        ],
-                        'quantity' => 1,
-                    ];
-                }
-            }
+            $hotelCount = count($package->package_hotels);
+            $includedItems[] = $hotelCount . ' hotel' . ($hotelCount === 1 ? '' : 's');
         }
 
-        // Add extras/items to line items
         if (!empty($package->package_items)) {
-            foreach ($package->package_items as $pi) {
-                if ($pi->item) {
-                    $itemCents = (int)round((float)($pi->item->price ?? 0) * 100);
-
-                    $lineItems[] = [
-                        'price_data' => [
-                            'currency'     => 'aud',
-                            'product_data' => [
-                                'name' => sprintf(
-                                    'Package Extra: %s (Qty: %d)',
-                                    $pi->item->name,
-                                    $pi->quantity ?? 1
-                                ),
-                            ],
-                            'unit_amount' => $itemCents,
-                        ],
-                        'quantity' => $pi->quantity ?? 1,
-                    ];
-                }
-            }
+            $itemCount = count($package->package_items);
+            $includedItems[] = $itemCount . ' extra' . ($itemCount === 1 ? '' : 's');
         }
 
-        // If no items were added, use the base price
-        if (empty($lineItems)) {
-            $baseCents = (int)round((float)$package->base_price * 100);
-            $lineItems[] = [
-                'price_data' => [
-                    'currency'     => 'aud',
-                    'product_data' => ['name' => 'Package: ' . $package->name],
-                    'unit_amount'  => $baseCents,
-                ],
-                'quantity' => 1,
-            ];
+        if (!empty($includedItems)) {
+            $description .= ' - Includes: ' . implode(', ', $includedItems);
         }
+
+        $lineItems = [[
+            'price_data' => [
+                'currency'     => 'aud',
+                'product_data' => ['name' => $description],
+                'unit_amount'  => $baseCents,
+            ],
+            'quantity' => 1,
+        ]];
 
         $successUrl = Router::url([
                 'controller' => 'Bookings',
