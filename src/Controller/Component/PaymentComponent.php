@@ -237,7 +237,7 @@ class PaymentComponent extends Component
         if (!empty($package->package_flights)) {
             $flightCount = count($package->package_flights);
             $includedItems[] = $flightCount . ' flight' . ($flightCount === 1 ? '' : 's');
-            
+
             // Add flight details to description
             foreach ($package->package_flights as $pf) {
                 if ($pf->flight && $pf->flight->departure_airport && $pf->flight->arrival_airport) {
