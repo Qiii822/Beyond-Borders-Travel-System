@@ -80,11 +80,20 @@ class UsersController extends AppController
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
+        $this->requireAdmin();
+
         $user = $this->Users->get($id);
+
+        // Prevent deleting admin accounts
+        if ($user->roles === 'admin') {
+            $this->Flash->error(__('Admin accounts cannot be deleted.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
         if ($this->Users->delete($user)) {
             $this->Flash->success(__('The user has been deleted.'));
         } else {
-            $this->Flash->error(__('The user could not be deleted. Please, try again.'));
+            $this->Flash->error(__('The user could not be deleted. They may have existing bookings or enquiries.'));
         }
 
         return $this->redirect(['action' => 'index']);

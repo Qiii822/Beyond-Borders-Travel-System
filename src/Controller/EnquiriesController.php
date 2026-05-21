@@ -158,9 +158,10 @@ class EnquiriesController extends AppController
      */
     public function mark($id = null)
     {
+        $this->request->allowMethod(['post']);
         $enquiry = $this->Enquiries->get($id);
         if ($enquiry->email_sent) {
-            $this->Flash->error(__('This enquiry is already marked as sent. '));
+            $this->Flash->error(__('This enquiry is already marked as sent.'));
         } else {
             $enquiry->email_sent = true;
             if ($this->Enquiries->save($enquiry)) {
@@ -169,9 +170,9 @@ class EnquiriesController extends AppController
                 $this->Flash->error(__('The enquiry could not be marked as sent. Please, try again.'));
             }
         }
-
         return $this->redirect(['action' => 'index']);
     }
+
     /**
      * Delete method
      *

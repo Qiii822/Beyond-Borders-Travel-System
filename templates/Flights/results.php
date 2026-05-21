@@ -51,11 +51,20 @@
         <div class="row g-4">
 
             <!--  Sidebar filters  -->
+            <?php
+            $hasAirlineFilter   = count($airlines) > 1;
+            $hasPriceFilter     = $minPrice !== $maxPrice;
+            $hasDurationFilter  = $minDuration !== $maxDuration;
+            $hasAnyFilter       = $hasAirlineFilter || $hasPriceFilter || $hasDurationFilter;
+            ?>
+
+            <?php if ($hasAnyFilter): ?>
             <aside class="col-lg-3">
                 <div class="card filter-panel shadow-sm">
                     <div class="card-body">
                         <h5 class="card-title mb-4">Filters</h5>
 
+                        <?php if ($hasAirlineFilter): ?>
                         <div class="mb-3">
                             <label for="filter-airline" class="form-label">Airline</label>
                             <select class="form-select" id="filter-airline">
@@ -65,36 +74,43 @@
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <?php endif; ?>
 
+                        <?php if ($hasPriceFilter): ?>
                         <div class="mb-3">
                             <label class="form-label">Price Range</label>
                             <div class="row g-2">
                                 <div class="col-6">
                                     <label for="min-price" class="form-label small">Min: $<span id="min-price-value"><?= h($minPrice) ?></span></label>
                                     <input type="range" class="form-range" id="min-price"
-                                           min="<?= h($minPrice) ?>" max="<?= h($maxPrice) ?>" value="<?= h($minPrice) ?>"
-                                           oninput="document.getElementById('min-price-value').textContent=this.value">
+                                        min="<?= h($minPrice) ?>" max="<?= h($maxPrice) ?>" value="<?= h($minPrice) ?>"
+                                        oninput="document.getElementById('min-price-value').textContent=this.value">
                                 </div>
                                 <div class="col-6">
                                     <label for="max-price" class="form-label small">Max: $<span id="max-price-value"><?= h($maxPrice) ?></span></label>
                                     <input type="range" class="form-range" id="max-price"
-                                           min="<?= h($minPrice) ?>" max="<?= h($maxPrice) ?>" value="<?= h($maxPrice) ?>"
-                                           oninput="document.getElementById('max-price-value').textContent=this.value">
+                                        min="<?= h($minPrice) ?>" max="<?= h($maxPrice) ?>" value="<?= h($maxPrice) ?>"
+                                        oninput="document.getElementById('max-price-value').textContent=this.value">
                                 </div>
                             </div>
                         </div>
+                        <?php endif; ?>
 
+                        <?php if ($hasDurationFilter): ?>
                         <div class="mb-3">
                             <label for="max-duration" class="form-label">
                                 Max Duration: <span id="duration-value"><?= h(floor($maxDuration/60)) ?>h <?= h($maxDuration%60) ?>m</span>
                             </label>
                             <input type="range" class="form-range" id="max-duration"
-                                   min="<?= h($minDuration) ?>" max="<?= h($maxDuration) ?>" value="<?= h($maxDuration) ?>"
-                                   oninput="const m=this.value;document.getElementById('duration-value').textContent=Math.floor(m/60)+'h '+(m%60)+'m'">
+                                min="<?= h($minDuration) ?>" max="<?= h($maxDuration) ?>" value="<?= h($maxDuration) ?>"
+                                oninput="const m=this.value;document.getElementById('duration-value').textContent=Math.floor(m/60)+'h '+(m%60)+'m'">
                         </div>
+                        <?php endif; ?>
+
                     </div>
                 </div>
             </aside>
+            <?php endif; ?>
 
             <!--  Flight list  -->
             <div class="col-lg-9">
@@ -221,10 +237,11 @@
         const cards          = document.querySelectorAll('.flight-results-card, .flight-card');
 
         function filterFlights() {
-            const airline  = airlineFilter.value;
-            const minPrice = parseInt(minPriceFilter.value);
-            const maxPrice = parseInt(maxPriceFilter.value);
-            const maxDur   = parseInt(maxDurFilter.value);
+            const airline  = airlineFilter  ? airlineFilter.value  : '';
+            const minPrice = minPriceFilter ? parseInt(minPriceFilter.value) : 0;
+            const maxPrice = maxPriceFilter ? parseInt(maxPriceFilter.value) : Infinity;
+            const maxDur   = maxDurFilter   ? parseInt(maxDurFilter.value)   : Infinity;
+
             cards.forEach(c => {
                 const show = (airline === '' || c.dataset.airline === airline)
                     && parseInt(c.dataset.price)    >= minPrice
@@ -234,10 +251,10 @@
             });
         }
 
-        airlineFilter.addEventListener('change', filterFlights);
-        minPriceFilter.addEventListener('input',  filterFlights);
-        maxPriceFilter.addEventListener('input',  filterFlights);
-        maxDurFilter.addEventListener('input',    filterFlights);
+        if (airlineFilter)  airlineFilter.addEventListener('change', filterFlights);
+        if (minPriceFilter) minPriceFilter.addEventListener('input',  filterFlights);
+        if (maxPriceFilter) maxPriceFilter.addEventListener('input',  filterFlights);
+        if (maxDurFilter)   maxDurFilter.addEventListener('input',    filterFlights);
     });
     </script>
 </section>

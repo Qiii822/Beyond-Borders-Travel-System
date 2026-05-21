@@ -239,53 +239,6 @@ class FlightBookingsController extends AppController
     }
 
     /**
-     * Handles Stripe's redirect back after a successful payment.
-     *
-     * Verifies the session with Stripe, marks the booking as 'paid',
-     * then renders the confirmation view.
-     *
-     * @param string|null $id FlightBooking id (passed in the success URL).
-     * @return \Cake\Http\Response|null|void
-     */
-    public function paymentSuccess($id = null)
-    {
-        $user      = $this->request->getAttribute('identity');
-        $sessionId = $this->request->getQuery('session_id');
-
-        if (empty($sessionId)) {
-            $this->Flash->error('Invalid payment session.');
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
-        }
-
-        $flightBooking = $this->FlightBookings->get($id, [
-            'contain' => ['Users', 'BookingPassengers', 'FlightBookingFlights'],
-        ]);
-
-        // Only the booking owner (or an admin) may land here
-        if (!$user || ($user->roles !== 'admin' && $flightBooking->user_id !== $user->id)) {
-            throw new ForbiddenException('You are not authorised to view this page.');
-        }
-
-        $stripeSession = $this->Payment->getStripeSession($sessionId);
-
-        if (!$stripeSession || $stripeSession->payment_status !== 'paid') {
-            $this->Flash->error('Payment could not be verified. Please contact us if you were charged.');
-            return $this->redirect(['action' => 'confirmation', $id]);
-        }
-
-        // Mark booking as paid (idempotent — safe to hit twice if user refreshes)
-        if ($flightBooking->status !== 'paid') {
-            $flightBooking->status = 'paid';
-            $this->FlightBookings->save($flightBooking);
-        }
-
-        $this->Flash->success('Payment successful! Your booking is confirmed.');
-        $this->set(compact('flightBooking'));
-        // renders templates/FlightBookings/payment_success.php
-        // (or reuse confirmation.php — see note in PaymentComponent README)
-    }
-
-    /**
      * Confirmation page — shown after submission (no-payment fallback).
      *
      * @param string|null $id FlightBooking id.
